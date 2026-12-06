@@ -199,8 +199,8 @@ defmodule Tiki.Accounts do
       %Ecto.Changeset{data: %User{}}
 
   """
-  def change_user_email(user, attrs \\ %{}) do
-    User.email_changeset(user, attrs, validate_email: false)
+  def change_user_email(user, attrs \\ %{}, opts \\ [validate_email: false]) do
+    User.email_changeset(user, attrs, opts)
   end
 
   @doc """
@@ -208,6 +208,9 @@ defmodule Tiki.Accounts do
 
   If the token matches, the user email is updated and the token is deleted.
   The confirmed_at date is also updated to the current time.
+
+  Returns `:error` for an invalid or expired token, or `{:error, changeset}`
+  if the email could not be updated.
   """
   def update_user_email(user, token) do
     context = "change:#{user.email}"
@@ -217,7 +220,9 @@ defmodule Tiki.Accounts do
          {:ok, _} <- Repo.transaction(user_email_multi(user, email, context)) do
       :ok
     else
-      _ -> :error
+      {:error, :user, changeset, _changes} -> {:error, changeset}
+      :error -> :error
+      nil -> :error
     end
   end
 

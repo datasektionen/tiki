@@ -309,6 +309,19 @@ defmodule Tiki.AccountsTest do
       assert Repo.get_by(UserToken, user_id: user.id)
     end
 
+    test "returns the update error when the new email is taken", %{
+      user: user,
+      token: token,
+      email: email
+    } do
+      user_fixture(email: email)
+
+      assert {:error, changeset} = Accounts.update_user_email(user, token)
+      assert %{email: ["has already been taken"]} = errors_on(changeset)
+      assert Repo.get!(User, user.id).email == user.email
+      assert Repo.get_by(UserToken, user_id: user.id)
+    end
+
     test "does not update email if user email changed", %{user: user, token: token} do
       assert Accounts.update_user_email(%{user | email: "current@example.com"}, token) == :error
       assert Repo.get!(User, user.id).email == user.email
