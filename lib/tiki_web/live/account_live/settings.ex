@@ -151,7 +151,7 @@ defmodule TikiWeb.AccountLive.Settings do
     %{"user" => user_params} = params
     user = socket.assigns.current_user
 
-    case Accounts.change_user_email(user, user_params, validate_email: true) do
+    case Accounts.change_user_email_unique(user, user_params) do
       %{valid?: true} = changeset ->
         Accounts.deliver_user_update_email_instructions(
           Ecto.Changeset.apply_action!(changeset, :insert),

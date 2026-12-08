@@ -199,8 +199,18 @@ defmodule Tiki.Accounts do
       %Ecto.Changeset{data: %User{}}
 
   """
-  def change_user_email(user, attrs \\ %{}, opts \\ [validate_email: false]) do
-    User.email_changeset(user, attrs, opts)
+  def change_user_email(user, attrs \\ %{}) do
+    User.email_changeset(user, attrs, validate_email: false)
+  end
+
+  @doc """
+  Like `change_user_email/2`, but also checks that the email isn't already taken.
+
+  Use it where telling the user that an email is taken is acceptable
+  (e.g. account settings).
+  """
+  def change_user_email_unique(user, attrs) do
+    User.email_changeset(user, attrs)
   end
 
   @doc """
