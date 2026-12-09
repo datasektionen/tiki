@@ -44,7 +44,7 @@ defmodule Tiki.FormsTest do
       assert {:error, %Ecto.Changeset{valid?: false}} = Tiki.Forms.create_form(event.id, %{})
     end
 
-    test "create_form/1 with different number of options in English and Swedish returns an invalid changeset" do
+    test "create_form/1 with a blank option label in one language returns an invalid changeset" do
       event = Tiki.EventsFixtures.event_fixture()
 
       attrs = %{
@@ -55,8 +55,10 @@ defmodule Tiki.FormsTest do
             name: "Quesiton name",
             name_sv: "Frågans namn",
             type: "select",
-            options: ["option 1", "option 2"],
-            options_sv: ["alternativ 1"]
+            options: [
+              %{label: "option 1", label_sv: "alternativ 1"},
+              %{label: "option 2", label_sv: ""}
+            ]
           }
         ]
       }
@@ -98,16 +100,20 @@ defmodule Tiki.FormsTest do
             name: "Quesiton 2",
             name_sv: "Fråga 2",
             type: "select",
-            options: ["option 1", "option 2"],
-            options_sv: ["alternativ 1", "alternativ 2"]
+            options: [
+              %{label: "option 1", label_sv: "alternativ 1"},
+              %{label: "option 2", label_sv: "alternativ 2"}
+            ]
           },
           %{
             name: "Quesiton 3",
             name_sv: "Fråga 3",
             type: "multi_select",
             required: true,
-            options: ["alternative 1", "alternative 2"],
-            options_sv: ["alternativ 1", "alternativ 2"]
+            options: [
+              %{label: "alternative 1", label_sv: "alternativ 1"},
+              %{label: "alternative 2", label_sv: "alternativ 2"}
+            ]
           }
         ]
       }
@@ -136,16 +142,20 @@ defmodule Tiki.FormsTest do
             name: "Quesiton 2",
             name_sv: "Fråga 2",
             type: "select",
-            options: ["option 1", "option 2"],
-            options_sv: ["alternativ 1", "alternativ 2"]
+            options: [
+              %{label: "option 1", label_sv: "alternativ 1"},
+              %{label: "option 2", label_sv: "alternativ 2"}
+            ]
           },
           %{
             name: "Quesiton 3",
             name_sv: "Fråga 3",
             type: "multi_select",
             required: true,
-            options: ["alternative 1", "alternative 2"],
-            options_sv: ["svarsalternativ 1", "svarsalternativ 2"]
+            options: [
+              %{label: "alternative 1", label_sv: "svarsalternativ 1"},
+              %{label: "alternative 2", label_sv: "svarsalternativ 2"}
+            ]
           }
         ]
       }
@@ -174,8 +184,10 @@ defmodule Tiki.FormsTest do
             name_sv: "Fråga 3",
             type: "multi_select",
             required: true,
-            options: ["option 1", "option 2"],
-            options_sv: ["alternativ 1", "alternativ 2"]
+            options: [
+              %{label: "option 1", label_sv: "alternativ 1"},
+              %{label: "option 2", label_sv: "alternativ 2"}
+            ]
           }
         ]
       }
@@ -202,8 +214,10 @@ defmodule Tiki.FormsTest do
             name: "Quesiton 3",
             name_sv: "Fråga 3",
             type: "select",
-            options: ["option 1", "option 2"],
-            options_sv: ["alternativ 1", "alternativ 2"]
+            options: [
+              %{label: "option 1", label_sv: "alternativ 1"},
+              %{label: "option 2", label_sv: "alternativ 2"}
+            ]
           }
         ]
       }
@@ -233,8 +247,10 @@ defmodule Tiki.FormsTest do
             name: "Quesiton 3",
             name_sv: "Fråga 3",
             type: "multi_select",
-            options: ["option 1", "option 2"],
-            options_sv: ["alternativ 1", "alternativ 2"],
+            options: [
+              %{label: "option 1", label_sv: "alternativ 1"},
+              %{label: "option 2", label_sv: "alternativ 2"}
+            ],
             required: true
           }
         ]
@@ -265,8 +281,10 @@ defmodule Tiki.FormsTest do
             name: "Quesiton 3",
             name_sv: "Fråga 3",
             type: "multi_select",
-            options: ["option 1", "option 2"],
-            options_sv: ["alternativ 1", "alternativ 2"],
+            options: [
+              %{label: "option 1", label_sv: "alternativ 1"},
+              %{label: "option 2", label_sv: "alternativ 2"}
+            ],
             required: true
           }
         ]
@@ -300,8 +318,10 @@ defmodule Tiki.FormsTest do
             name: "Quesiton name 2",
             name_sv: "Frågans namn 2",
             type: "multi_select",
-            options: ["option 1", "option 2"],
-            options_sv: ["alternativ 1", "alternativ 2"]
+            options: [
+              %{label: "option 1", label_sv: "alternativ 1"},
+              %{label: "option 2", label_sv: "alternativ 2"}
+            ]
           }
         ]
       }
@@ -432,6 +452,59 @@ defmodule Tiki.FormsTest do
                Phoenix.HTML.Safe.to_iodata(%Tiki.Forms.QuestionResponse{
                  question_id: 1
                })
+    end
+  end
+
+  describe "structured options" do
+    test "a select question without options is invalid" do
+      event = Tiki.EventsFixtures.event_fixture()
+
+      attrs = %{
+        description: "d",
+        name: "n",
+        questions: [%{name: "Q", name_sv: "F", type: "select", options: []}]
+      }
+
+      assert {:error, %Ecto.Changeset{valid?: false}} = Tiki.Forms.create_form(event.id, attrs)
+    end
+
+    test "options get stable ids that survive an update" do
+      event = Tiki.EventsFixtures.event_fixture()
+
+      {:ok, form} =
+        Tiki.Forms.create_form(event.id, %{
+          description: "d",
+          name: "n",
+          questions: [
+            %{
+              name: "Q",
+              name_sv: "F",
+              type: "select",
+              options: [%{label: "a", label_sv: "A"}, %{label: "b", label_sv: "B"}]
+            }
+          ]
+        })
+
+      [question] = Tiki.Forms.get_form!(form.id).questions
+      [a, b] = question.options
+      assert a.id && b.id && a.id != b.id
+
+      {:ok, _} =
+        Tiki.Forms.update_form(Tiki.Forms.get_active_form!(form.id), %{
+          "questions" => %{
+            "0" => %{
+              "id" => question.id,
+              "options" => %{
+                "0" => %{"id" => a.id, "label" => "a renamed", "label_sv" => "A"},
+                "1" => %{"id" => b.id, "label" => "b", "label_sv" => "B"}
+              }
+            }
+          }
+        })
+
+      [question] = Tiki.Forms.get_form!(form.id).questions
+      assert [%{id: id1, label: "a renamed"}, %{id: id2}] = question.options
+      assert {id1, id2} == {a.id, b.id}
     end
   end
 

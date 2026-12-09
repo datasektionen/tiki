@@ -15,8 +15,7 @@ defmodule Tiki.Forms.Question do
     field :type, Ecto.Enum,
       values: [:text, :text_area, :select, :multi_select, :email, :attendee_name]
 
-    field :options, {:array, :string}
-    field :options_sv, {:array, :string}
+    embeds_many :options, Tiki.Forms.Option, on_replace: :delete
 
     # Set from list order by Form.changeset/2, never cast from params.
     field :position, :integer, default: 0
@@ -37,12 +36,11 @@ defmodule Tiki.Forms.Question do
       :description,
       :description_sv,
       :required,
-      :form_id,
-      :options,
-      :options_sv
+      :form_id
     ])
+    |> cast_embed(:options, sort_param: :options_sort, drop_param: :options_drop)
     |> validate_required([:name, :name_sv, :type])
-    |> validate_equal_num_options()
+    |> validate_options_present()
   end
 
   @doc "The question name, suffixed when the question has been archived."
@@ -51,33 +49,12 @@ defmodule Tiki.Forms.Question do
   def display_name(%__MODULE__{name: name}),
     do: name <> " " <> gettext("(archived)")
 
-  defp validate_equal_num_options(changeset) do
-    options = get_field(changeset, :options)
-    options_sv = get_field(changeset, :options_sv)
-    type = get_field(changeset, :type)
-
-    case {type, options, options_sv} do
-      {_, nil, nil} ->
-        changeset
-
-      {_, _, nil} ->
-        add_error(changeset, :options, gettext("Number of options must be equal"))
-        |> add_error(:options_sv, gettext("Number of options must be equal"))
-
-      {_, nil, _} ->
-        add_error(changeset, :options, gettext("Number of options must be equal"))
-        |> add_error(:options_sv, gettext("Number of options must be equal"))
-
-      {type, options, options_sv} when type in [:select, :multi_select] ->
-        if length(options) != length(options_sv) do
-          add_error(changeset, :options, gettext("Number of options must be equal"))
-          |> add_error(:options_sv, gettext("Number of options must be equal"))
-        else
-          changeset
-        end
-
-      _ ->
-        changeset
+  defp validate_options_present(changeset) do
+    if get_field(changeset, :type) in [:select, :multi_select] and
+         get_field(changeset, :options) == [] do
+      add_error(changeset, :options, gettext("Add at least one option"))
+    else
+      changeset
     end
   end
 end
@@ -88,7 +65,7 @@ defimpl Tiki.Localization, for: Tiki.Forms.Question do
       question
       | name: question.name_sv,
         description: question.description_sv,
-        options: question.options_sv
+        options: Enum.map(question.options, &%Tiki.Forms.Option{&1 | label: &1.label_sv})
     }
   end
 

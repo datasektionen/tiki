@@ -20,6 +20,72 @@ defmodule TikiWeb.Forms.BuilderTest do
     |> LazyHTML.attribute("value")
   end
 
+  describe "options" do
+    setup %{conn: conn, user: user} do
+      event = Tiki.EventsFixtures.event_fixture()
+      %{event: event, conn: FormsLiveHelpers.as_team_admin(conn, user, event)}
+    end
+
+    defp select_params(options, extra) do
+      %{
+        "form" => %{
+          "name" => "n",
+          "questions" => %{
+            "0" =>
+              Map.merge(
+                %{"name" => "Q", "name_sv" => "F", "type" => "select", "options" => options},
+                extra
+              )
+          },
+          "questions_sort" => ["0"]
+        }
+      }
+    end
+
+    test "can add and remove an option", %{conn: conn, event: event} do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
+
+      render_change(view, "validate", select_params(%{}, %{"options_sort" => ["new", "new"]}))
+      assert has_element?(view, ~s|input[name="form[questions][0][options][0][label]"]|)
+      assert has_element?(view, ~s|input[name="form[questions][0][options][1][label]"]|)
+
+      render_change(
+        view,
+        "validate",
+        select_params(
+          %{
+            "0" => %{"label" => "a", "label_sv" => "A"},
+            "1" => %{"label" => "b", "label_sv" => "B"}
+          },
+          %{"options_sort" => ["0", "1"], "options_drop" => ["0"]}
+        )
+      )
+
+      refute has_element?(view, ~s|input[name="form[questions][0][options][1][label]"]|)
+
+      assert has_element?(
+               view,
+               ~s|input[name="form[questions][0][options][0][label]"][value="b"]|
+             )
+    end
+
+    test "a blank option label is rejected", %{conn: conn, event: event} do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
+      before = Tiki.Repo.aggregate(Tiki.Forms.Form, :count)
+
+      html =
+        render_submit(
+          view,
+          "save",
+          select_params(%{"0" => %{"label" => "a", "label_sv" => ""}}, %{"options_sort" => ["0"]})
+        )
+
+      assert html =~ "form-form"
+      assert has_element?(view, ~s|input[name="form[questions][0][options][0][label_sv]"]|)
+      assert Tiki.Repo.aggregate(Tiki.Forms.Form, :count) == before
+    end
+  end
+
   describe "new form" do
     setup %{conn: conn, user: user} do
       event = Tiki.EventsFixtures.event_fixture()
