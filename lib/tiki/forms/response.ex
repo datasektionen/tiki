@@ -16,5 +16,6 @@ defmodule Tiki.Forms.Response do
     response
     |> cast(attrs, [:form_id, :ticket_id])
     |> validate_required([:form_id, :ticket_id])
+    |> unique_constraint(:ticket_id)
   end
 end

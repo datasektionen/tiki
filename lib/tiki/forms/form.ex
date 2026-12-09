@@ -8,7 +8,11 @@ defmodule Tiki.Forms.Form do
     field :description_sv, :string
 
     belongs_to :event, Tiki.Events.Event, type: :binary_id
-    has_many :questions, Tiki.Forms.Question, on_replace: :delete
+
+    has_many :questions, Tiki.Forms.Question,
+      on_replace: :delete,
+      preload_order: [asc: :position, asc: :id]
+
     has_many :responses, Tiki.Forms.Response, on_replace: :delete
     has_many :ticket_types, Tiki.Tickets.TicketType, on_replace: :delete
 
@@ -21,7 +25,40 @@ defmodule Tiki.Forms.Form do
     |> cast(attrs, [:name, :description, :description_sv])
     |> validate_required([:name, :description, :event_id])
     |> foreign_key_constraint(:event_id)
-    |> cast_assoc(:questions, sort_param: :questions_sort, drop_param: :questions_drop)
+    |> cast_assoc(:questions,
+      with: &question_changeset/2,
+      sort_param: :questions_sort,
+      drop_param: :questions_drop
+    )
+    |> assign_question_positions()
+  end
+
+  # Ecto discards child changesets without changes, which would also discard a
+  # reorder-only edit. Forcing a change on `position` keeps them (and their order);
+  # the real value is assigned in assign_question_positions/1.
+  defp question_changeset(question, attrs) do
+    question
+    |> Tiki.Forms.Question.changeset(attrs)
+    |> force_change(:position, question.position)
+  end
+
+  # Positions follow the order of the questions in the changeset.
+  defp assign_question_positions(changeset) do
+    case Map.has_key?(changeset.changes, :questions) &&
+           get_assoc(changeset, :questions, :changeset) do
+      falsy when falsy in [false, []] ->
+        changeset
+
+      questions ->
+        {kept, removed} = Enum.split_with(questions, &(&1.action in [:insert, :update]))
+
+        kept =
+          kept
+          |> Enum.with_index()
+          |> Enum.map(fn {question, i} -> put_change(question, :position, i) end)
+
+        put_assoc(changeset, :questions, kept ++ removed)
+    end
   end
 end
 

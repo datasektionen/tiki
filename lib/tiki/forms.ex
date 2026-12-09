@@ -47,6 +47,7 @@ defmodule Tiki.Forms do
       from f in Form,
         where: f.id == ^id,
         left_join: q in assoc(f, :questions),
+        order_by: [asc: q.position, asc: q.id],
         preload: [questions: q]
     )
   end
@@ -142,6 +143,7 @@ defmodule Tiki.Forms do
       from f in Form,
         where: f.id == ^form_id,
         left_join: q in assoc(f, :questions),
+        order_by: [asc: q.position, asc: q.id],
         preload: [questions: q]
 
     case Repo.one(query) do
@@ -419,6 +421,7 @@ defmodule Tiki.Forms do
       left_join: fr in assoc(f, :responses),
       left_join: qr in assoc(fr, :question_responses),
       left_join: q in assoc(f, :questions),
+      order_by: [asc: q.position, asc: q.id],
       preload: [
         responses: {fr, question_responses: qr},
         questions: q
