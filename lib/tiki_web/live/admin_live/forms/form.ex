@@ -56,31 +56,46 @@ defmodule TikiWeb.AdminLive.Forms.Form do
               class="col-span-6"
             />
 
-            <div :if={select?(f_nested[:type])} class="col-span-6">
-              <.label>{gettext("%{label} (English)", label: gettext("Options"))}</.label>
-              <div :for={option <- f_nested[:options].value || []} class="flex flex-row items-center">
-                <.input
-                  class="w-full"
-                  type="text"
-                  name={"form[questions][#{f_nested.index}][options][]"}
-                  value={option}
-                />
-                <button
-                  class="mt-2 ml-2"
-                  name={"form[questions][#{f_nested.index}][options_drop][]"}
-                  value={option}
-                  phx-click={JS.dispatch("change")}
-                  type="button"
-                >
-                  <.icon name="hero-x-mark" class="h-6 w-6" />
-                </button>
-              </div>
+            <div :if={select?(f_nested[:type])} class="col-span-6" id={"options-#{f_nested.index}"}>
+              <.label>{gettext("Options")}</.label>
+              <.inputs_for :let={opt} field={f_nested[:options]}>
+                <div class="flex flex-row items-start gap-2">
+                  <input
+                    type="hidden"
+                    name={"form[questions][#{f_nested.index}][options_sort][]"}
+                    value={opt.index}
+                  />
+                  <.input
+                    class="w-full"
+                    type="text"
+                    field={opt[:label]}
+                    placeholder={gettext("English")}
+                  />
+                  <.input
+                    class="w-full"
+                    type="text"
+                    field={opt[:label_sv]}
+                    placeholder={gettext("Swedish")}
+                  />
+                  <button
+                    class="mt-2"
+                    name={"form[questions][#{f_nested.index}][options_drop][]"}
+                    value={opt.index}
+                    phx-click={JS.dispatch("change")}
+                    type="button"
+                    id={"remove-option-#{f_nested.index}-#{opt.index}"}
+                  >
+                    <.icon name="hero-x-mark" class="h-6 w-6" />
+                  </button>
+                </div>
+              </.inputs_for>
 
               <button
                 name={"form[questions][#{f_nested.index}][options_sort][]"}
                 value="new"
                 phx-click={JS.dispatch("change")}
                 type="button"
+                id={"add-option-#{f_nested.index}"}
                 class="text-muted-foreground mt-3 flex flex-row items-center gap-2 text-sm"
               >
                 <.icon name="hero-plus-circle" class="h-5 w-5" />{gettext("New option")}
@@ -88,43 +103,6 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
               <div :if={f_nested[:options].errors != []}>
                 <.error :for={error <- f_nested[:options].errors}>{translate_error(error)}</.error>
-              </div>
-            </div>
-
-            <div :if={select?(f_nested[:type])} class="col-span-6">
-              <.label>{gettext("%{label} (Swedish)", label: gettext("Options"))}</.label>
-              <div
-                :for={option <- f_nested[:options_sv].value || []}
-                class="flex flex-row items-center"
-              >
-                <.input
-                  class="w-full"
-                  type="text"
-                  name={"form[questions][#{f_nested.index}][options_sv][]"}
-                  value={option}
-                />
-                <button
-                  class="mt-2 ml-2"
-                  name={"form[questions][#{f_nested.index}][options_sv_drop][]"}
-                  value={option}
-                  phx-click={JS.dispatch("change")}
-                  type="button"
-                >
-                  <.icon name="hero-x-mark" class="h-6 w-6" />
-                </button>
-              </div>
-              <button
-                name={"form[questions][#{f_nested.index}][options_sv_sort][]"}
-                value="new"
-                phx-click={JS.dispatch("change")}
-                type="button"
-                class="text-muted-foreground mt-3 flex flex-row items-center gap-2 text-sm"
-              >
-                <.icon name="hero-plus-circle" class="h-5 w-5" />{gettext("New option")}
-              </button>
-
-              <div :if={f_nested[:options_sv].errors != []}>
-                <.error :for={error <- f_nested[:options_sv].errors}>{translate_error(error)}</.error>
               </div>
             </div>
 
@@ -239,8 +217,6 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
   @impl Phoenix.LiveView
   def handle_event("validate", %{"form" => params}, socket) do
-    params = merge_options(params)
-
     changeset =
       Forms.change_form(socket.assigns.form, params)
       |> Map.put(:action, :validate)
@@ -375,8 +351,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 "id" => question.id,
                 "name" => question.name,
                 "name_sv" => question.name_sv,
-                "options" => question.options,
-                "options_sv" => question.options_sv,
+                "options" => options_params(question.options),
                 "required" => question.required,
                 "type" => question.type
               }
@@ -399,8 +374,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 "id" => question.id,
                 "name" => question.name,
                 "name_sv" => question.name_sv,
-                "options" => question.options,
-                "options_sv" => question.options_sv,
+                "options" => options_params(question.options),
                 "required" => question.required,
                 "type" => question.type
               }
@@ -415,6 +389,14 @@ defmodule TikiWeb.AdminLive.Forms.Form do
           end)
         end)
     end
+  end
+
+  defp options_params(options) do
+    options
+    |> Enum.with_index(fn o, i ->
+      {"#{i}", %{"id" => o.id, "label" => o.label, "label_sv" => o.label_sv}}
+    end)
+    |> Map.new()
   end
 
   defp get_source_text(params, from, index) do
@@ -442,7 +424,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
   end
 
   defp save_form(socket, :edit, form_params) do
-    case Forms.update_form(socket.assigns.form, merge_options(form_params)) do
+    case Forms.update_form(socket.assigns.form, form_params) do
       {:ok, form} ->
         {:noreply,
          socket
@@ -463,69 +445,6 @@ defmodule TikiWeb.AdminLive.Forms.Form do
   defp select?(form_field) do
     form_field.value == "select" || form_field.value == "multi_select" ||
       form_field.value == :select || form_field.value == :multi_select
-  end
-
-  defp merge_options(form_params) do
-    Map.update(
-      form_params,
-      "questions",
-      %{},
-      fn qs ->
-        Enum.map(qs, &replace_options/1)
-        |> Enum.into(%{})
-      end
-    )
-  end
-
-  defp replace_options({index, question}) do
-    drop = question["options_drop"] || []
-    sort = question["options_sort"] || []
-
-    drop_sv = question["options_sv_drop"] || []
-    sort_sv = question["options_sv_sort"] || []
-
-    question =
-      Map.update(
-        question,
-        "options",
-        [],
-        fn options ->
-          options
-          |> Enum.reject(fn option -> option in drop end)
-          |> Enum.map(fn option ->
-            if option == "" do
-              nil
-            else
-              option
-            end
-          end)
-        end
-      )
-      |> Map.update("options_sv", [], fn options ->
-        options
-        |> Enum.reject(fn option -> option in drop_sv end)
-        |> Enum.map(fn option ->
-          if option == "" do
-            nil
-          else
-            option
-          end
-        end)
-      end)
-
-    question =
-      case sort do
-        ["new" | _] -> Map.update!(question, "options", fn o -> o ++ [nil] end)
-        _ -> question
-      end
-
-    question =
-      case sort_sv do
-        ["new" | _] -> Map.update!(question, "options_sv", fn o -> o ++ [nil] end)
-        _ -> question
-      end
-
-    {index, question}
   end
 
   defp return_path(form), do: ~p"/admin/events/#{form.event_id}/forms"

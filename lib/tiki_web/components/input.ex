@@ -374,7 +374,12 @@ defmodule TikiWeb.Component.Input do
   def form_input(%{question: %{type: :select}} = assigns) do
     ~H"""
     <div class={@class}>
-      <.input field={@field} type="select" options={@question.options} label={@question.name} />
+      <.input
+        field={@field}
+        type="select"
+        options={Enum.map(@question.options, & &1.label)}
+        label={@question.name}
+      />
     </div>
     """
   end
@@ -388,7 +393,7 @@ defmodule TikiWeb.Component.Input do
         {@question.name}
       </label>
       <div class="mt-2 flex flex-col gap-1">
-        <div :for={option <- @question.options}>
+        <div :for={option <- Enum.map(@question.options, & &1.label)}>
           <.input
             name={"#{@name}[#{option}]"}
             type="checkbox"

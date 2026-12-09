@@ -199,6 +199,11 @@ defmodule Tiki.Forms do
     Ecto.Changeset.validate_required(changeset, required)
   end
 
+  # Temporary: answers are stored as label text until the response rewrite (#45).
+  defp option_labels(question) do
+    Enum.flat_map(question.options, &[&1.label, &1.label_sv])
+  end
+
   defp validate_options(changeset, questions) do
     Enum.reduce(questions, changeset, fn q, acc ->
       field = String.to_atom("#{q.id}")
@@ -207,7 +212,7 @@ defmodule Tiki.Forms do
         :select ->
           acc
           |> Ecto.Changeset.validate_change(field, fn field, value ->
-            case value in q.options || value in q.options_sv do
+            case value in option_labels(q) do
               true -> []
               false -> [{field, "value must be an available option"}]
             end
@@ -216,8 +221,9 @@ defmodule Tiki.Forms do
         :multi_select ->
           acc
           |> Ecto.Changeset.validate_change(field, fn field, values ->
-            case Enum.all?(values, &Enum.member?(q.options, &1)) ||
-                   Enum.all?(values, &Enum.member?(q.options_sv, &1)) do
+            labels = option_labels(q)
+
+            case Enum.all?(values, &(&1 in labels)) do
               true -> []
               false -> [{field, "all values must be available options"}]
             end
