@@ -14,20 +14,32 @@ defmodule Tiki.FormsFixtures do
     form
   end
 
+  @doc """
+  Params for `Tiki.Forms.change_response/3` as the browser would send them.
+  `answers` maps a question id to a string or a list of strings.
+  """
+  def response_params(answers \\ %{}, extra \\ %{}) do
+    Map.merge(
+      %{
+        "attendee_name" => "Test Attendee",
+        "attendee_email" => "attendee@example.com",
+        "answers" =>
+          answers
+          |> Enum.with_index(fn {question_id, value}, index ->
+            {"#{index}", %{"question_id" => "#{question_id}", "values" => List.wrap(value)}}
+          end)
+          |> Map.new()
+      },
+      extra
+    )
+  end
+
+  @doc "A saved response on a form with the given questions, all answered with text."
   def response_fixture(attrs \\ %{}) do
-    form = form_fixture(Map.get(attrs, :form, %{}))
-    ticket = Tiki.OrdersFixtures.ticket_fixture()
+    {ticket, form} = ticket_with_form_fixture(get_in(attrs, [:form, :questions]) || [])
 
-    question_ids = Tiki.Forms.get_form!(form.id).questions |> Enum.map(& &1.id)
-
-    response = %Tiki.Forms.Response{
-      question_responses:
-        Enum.map(question_ids, fn id ->
-          %{question_id: id, answer: "answer #{id}"}
-        end)
-    }
-
-    {:ok, response} = Tiki.Forms.submit_response(form.id, ticket.id, response)
+    answers = Map.new(form.questions, &{&1.id, "answer #{&1.id}"})
+    {:ok, response} = Tiki.Forms.save_response(ticket, response_params(answers))
 
     response
   end
@@ -44,7 +56,7 @@ defmodule Tiki.FormsFixtures do
     |> Ecto.Changeset.change(form_id: form.id)
     |> Tiki.Repo.update!()
 
-    {ticket, Tiki.Forms.get_form!(form.id)}
+    {Tiki.Repo.reload!(ticket), Tiki.Forms.get_form!(form.id)}
   end
 
   @doc "Archives a question without going through the builder."

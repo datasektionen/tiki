@@ -41,8 +41,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 {gettext("Long text"), :text_area},
                 {gettext("Select"), :select},
                 {gettext("Multiple select"), :multi_select},
-                {gettext("Email"), :email},
-                {gettext("Attendee Name"), :attendee_name}
+                {gettext("Email"), :email}
               ]}
             />
 
@@ -195,12 +194,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
   end
 
   defp apply_action(socket, :new, _) do
-    form = %Forms.Form{
-      questions: [
-        %Tiki.Forms.Question{name: gettext("Name"), required: true, type: :attendee_name},
-        %Tiki.Forms.Question{name: gettext("Email"), required: true, type: :email}
-      ]
-    }
+    form = %Forms.Form{questions: []}
 
     changeset = Forms.change_form(form)
     %{event: event} = socket.assigns

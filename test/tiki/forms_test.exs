@@ -5,6 +5,26 @@ defmodule Tiki.FormsTest do
   describe "form" do
     import Tiki.FormsFixtures
 
+    defp text_q(name, opts \\ []),
+      do: Map.merge(%{name: name, name_sv: name, type: "text"}, Map.new(opts))
+
+    defp select_q(name, opts \\ []),
+      do:
+        Map.merge(
+          %{
+            name: name,
+            name_sv: name,
+            type: "select",
+            options: [
+              %{label: "Yes", label_sv: "Ja"},
+              %{label: "No", label_sv: "Nej"}
+            ]
+          },
+          Map.new(opts)
+        )
+
+    defp multi_q(name, opts), do: select_q(name, Map.new([{:type, "multi_select"} | opts]))
+
     test "list_forms_for_event/1 returns all forms" do
       form = form_fixture()
       assert form in Tiki.Forms.list_forms_for_event(form.event_id)
@@ -87,371 +107,197 @@ defmodule Tiki.FormsTest do
       assert %Ecto.Changeset{} = Tiki.Forms.change_form(form)
     end
 
-    test "get_form_changeset!/2 with valid data returns a valid changeset" do
-      attrs = %{
-        questions: [
-          %{
-            name: "Quesiton name",
-            name_sv: "Frågans namn",
-            type: "text",
-            required: true
-          },
-          %{
-            name: "Quesiton 2",
-            name_sv: "Fråga 2",
-            type: "select",
-            options: [
-              %{label: "option 1", label_sv: "alternativ 1"},
-              %{label: "option 2", label_sv: "alternativ 2"}
-            ]
-          },
-          %{
-            name: "Quesiton 3",
-            name_sv: "Fråga 3",
-            type: "multi_select",
-            required: true,
-            options: [
-              %{label: "alternative 1", label_sv: "alternativ 1"},
-              %{label: "alternative 2", label_sv: "alternativ 2"}
-            ]
-          }
-        ]
-      }
+    test "change_response/3 pre-fills one answer per active question, in order" do
+      {ticket, form} = ticket_with_form_fixture([text_q("a"), text_q("b"), text_q("gone")])
+      archive_question!(List.last(form.questions))
+      {form, response} = Tiki.Forms.form_and_response(ticket)
 
-      form = form_fixture(attrs)
-      question_ids = Enum.map(form.questions, & &1.id)
+      changeset = Tiki.Forms.change_response(form, response)
+      answers = Ecto.Changeset.get_field(changeset, :answers)
 
-      response = %Tiki.Forms.Response{
-        question_responses: [
-          %{question_id: Enum.at(question_ids, 0), answer: "Answer 1"},
-          %{question_id: Enum.at(question_ids, 1), answer: "option 1"},
-          %{
-            question_id: Enum.at(question_ids, 2),
-            answer: ["alternative 1", "alternative 2"]
-          }
-        ]
-      }
-
-      assert %Ecto.Changeset{valid?: true} = Tiki.Forms.get_form_changeset!(form.id, response)
+      assert Enum.map(answers, & &1.question_id) == Enum.map(form.questions, & &1.id)
+      assert length(answers) == 2
     end
 
-    test "get_form_changeset!/2 with valid bilingual data returns a valid changeset" do
-      attrs = %{
-        questions: [
-          %{
-            name: "Quesiton 2",
-            name_sv: "Fråga 2",
-            type: "select",
-            options: [
-              %{label: "option 1", label_sv: "alternativ 1"},
-              %{label: "option 2", label_sv: "alternativ 2"}
-            ]
-          },
-          %{
-            name: "Quesiton 3",
-            name_sv: "Fråga 3",
-            type: "multi_select",
-            required: true,
-            options: [
-              %{label: "alternative 1", label_sv: "svarsalternativ 1"},
-              %{label: "alternative 2", label_sv: "svarsalternativ 2"}
-            ]
-          }
-        ]
-      }
+    test "save_response/2 stores answers, name and email" do
+      {ticket, form} = ticket_with_form_fixture([text_q("a"), text_q("b")])
+      [a, b] = form.questions
 
-      form = form_fixture(attrs)
-      question_ids = Enum.map(form.questions, & &1.id)
+      assert {:ok, response} =
+               Tiki.Forms.save_response(
+                 ticket,
+                 response_params(%{a.id => " one ", b.id => "two"})
+               )
 
-      response = %Tiki.Forms.Response{
-        question_responses: [
-          %{question_id: Enum.at(question_ids, 0), answer: "alternativ 1"},
-          %{
-            question_id: Enum.at(question_ids, 1),
-            answer: ["svarsalternativ 1", "svarsalternativ 2"]
-          }
-        ]
-      }
-
-      assert %Ecto.Changeset{valid?: true} = Tiki.Forms.get_form_changeset!(form.id, response)
+      assert response.attendee_name == "Test Attendee"
+      assert response.attendee_email == "attendee@example.com"
+      assert [%{values: ["one"]}, %{values: ["two"]}] = response.answers
     end
 
-    test "get_form_changeset!/2 without required data returns an invalid changeset" do
-      attrs = %{
-        questions: [
-          %{
-            name: "Quesiton 3",
-            name_sv: "Fråga 3",
-            type: "multi_select",
-            required: true,
-            options: [
-              %{label: "option 1", label_sv: "alternativ 1"},
-              %{label: "option 2", label_sv: "alternativ 2"}
-            ]
-          }
-        ]
-      }
+    test "name and email are required" do
+      {ticket, _form} = ticket_with_form_fixture([])
 
-      form = form_fixture(attrs)
+      assert {:error, changeset} =
+               Tiki.Forms.save_response(ticket, %{"attendee_name" => "", "attendee_email" => "x"})
 
-      response = %Tiki.Forms.Response{
-        question_responses: []
-      }
-
-      assert %Ecto.Changeset{valid?: false} =
-               changeset = Tiki.Forms.get_form_changeset!(form.id, response)
-
-      assert Enum.count(changeset.errors) == 1
-
-      assert [{"can't be blank", [validation: :required]}] ==
-               Enum.map(changeset.errors, fn {_, value} -> value end)
+      assert %{attendee_name: ["can't be blank"], attendee_email: [_]} = errors_on(changeset)
     end
 
-    test "get_form_changeset!/2 with invalid option returns an invalid changeset" do
-      attrs = %{
-        questions: [
-          %{
-            name: "Quesiton 3",
-            name_sv: "Fråga 3",
-            type: "select",
-            options: [
-              %{label: "option 1", label_sv: "alternativ 1"},
-              %{label: "option 2", label_sv: "alternativ 2"}
-            ]
-          }
-        ]
-      }
+    test "a required question left out of the params is still validated" do
+      {ticket, form} = ticket_with_form_fixture([text_q("a", required: true)])
 
-      form = form_fixture(attrs)
-      question_ids = Enum.map(form.questions, & &1.id)
-
-      response = %Tiki.Forms.Response{
-        question_responses: [
-          %{question_id: Enum.at(question_ids, 0), answer: "Not a valid option"}
-        ]
-      }
-
-      assert %Ecto.Changeset{valid?: false} =
-               changeset = Tiki.Forms.get_form_changeset!(form.id, response)
-
-      assert Enum.count(changeset.errors) == 1
-
-      assert [{"value must be an available option", _}] =
-               Enum.map(changeset.errors, fn {_, value} -> value end)
+      assert {:error, changeset} = Tiki.Forms.save_response(ticket, response_params())
+      assert [%{values: ["Can't be blank"]}] = errors_on(changeset).answers
+      assert Tiki.Repo.aggregate(Tiki.Forms.Response, :count) == 0
+      assert form
     end
 
-    test "get_form_changeset!/2 with no selected multi_select option returns an invalid changeset" do
-      attrs = %{
-        questions: [
-          %{
-            name: "Quesiton 3",
-            name_sv: "Fråga 3",
-            type: "multi_select",
-            options: [
-              %{label: "option 1", label_sv: "alternativ 1"},
-              %{label: "option 2", label_sv: "alternativ 2"}
-            ],
-            required: true
-          }
-        ]
-      }
+    test "select answers are option ids and must be one of the options" do
+      {ticket, form} = ticket_with_form_fixture([select_q("pick")])
+      [question] = form.questions
+      [yes, no] = question.options
 
-      form = form_fixture(attrs)
-      question_ids = Enum.map(form.questions, & &1.id)
+      assert {:error, changeset} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => "nope"}))
 
-      response = %Tiki.Forms.Response{
-        question_responses: [
-          %{question_id: Enum.at(question_ids, 0), answer: ["option 1", "not an option"]}
-        ]
-      }
+      assert [%{values: ["must be an available option"]}] = errors_on(changeset).answers
 
-      assert %Ecto.Changeset{valid?: false} =
-               changeset = Tiki.Forms.get_form_changeset!(form.id, response)
+      assert {:error, _} =
+               Tiki.Forms.save_response(
+                 ticket,
+                 response_params(%{question.id => [yes.id, no.id]})
+               )
 
-      assert Enum.count(changeset.errors) == 1
+      assert {:ok, %{answers: [%{values: [id]}]}} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => yes.id}))
 
-      assert [{"all values must be available options", _}] =
-               Enum.map(changeset.errors, fn {_, value} -> value end)
+      assert id == yes.id
     end
 
-    test "get_form_changeset!/2 with invalid selected multi_select option returns an invalid changeset" do
-      attrs = %{
-        questions: [
-          %{
-            name: "Quesiton 3",
-            name_sv: "Fråga 3",
-            type: "multi_select",
-            options: [
-              %{label: "option 1", label_sv: "alternativ 1"},
-              %{label: "option 2", label_sv: "alternativ 2"}
-            ],
-            required: true
-          }
-        ]
-      }
+    test "a required multi select needs at least one option" do
+      {ticket, form} = ticket_with_form_fixture([multi_q("pick", required: true)])
+      [question] = form.questions
+      [a, b] = question.options
 
-      form = form_fixture(attrs)
+      assert {:error, _} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => [""]}))
 
-      response = %Tiki.Forms.Response{
-        question_responses: []
-      }
+      assert {:ok, %{answers: [%{values: values}]}} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => [a.id, b.id]}))
 
-      assert %Ecto.Changeset{valid?: false} =
-               changeset = Tiki.Forms.get_form_changeset!(form.id, response)
-
-      assert Enum.count(changeset.errors) == 1
-
-      assert [{"can't be blank", _}] =
-               Enum.map(changeset.errors, fn {_, value} -> value end)
+      assert values == [a.id, b.id]
     end
 
-    test "submit_response/3 with valid data submits the form" do
-      attrs = %{
-        questions: [
-          %{
-            name: "Quesiton name",
-            name_sv: "Frågans namn",
-            type: "text",
-            required: true
-          },
-          %{
-            name: "Quesiton name 2",
-            name_sv: "Frågans namn 2",
-            type: "multi_select",
-            options: [
-              %{label: "option 1", label_sv: "alternativ 1"},
-              %{label: "option 2", label_sv: "alternativ 2"}
-            ]
-          }
-        ]
-      }
+    test "an email question must contain an email" do
+      {ticket, form} = ticket_with_form_fixture([text_q("mail", type: "email")])
+      [question] = form.questions
 
-      form = form_fixture(attrs)
-      ticket = Tiki.OrdersFixtures.ticket_fixture()
-      question_ids = Enum.map(form.questions, & &1.id)
+      assert {:error, _} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => "nope"}))
 
-      response = %Tiki.Forms.Response{
-        form_id: form.id,
-        question_responses: [
-          %{question_id: Enum.at(question_ids, 0), answer: "Answer 1"},
-          %{question_id: Enum.at(question_ids, 1), answer: ["option 1", "option 2"]}
-        ]
-      }
-
-      assert {:ok, %Tiki.Forms.Response{} = response} =
-               Tiki.Forms.submit_response(form.id, ticket.id, response)
-
-      assert Enum.count(response.question_responses) == 2
-      assert Enum.at(response.question_responses, 0).answer == "Answer 1"
-      assert Enum.at(response.question_responses, 1).multi_answer == ["option 1", "option 2"]
-      assert response.ticket_id == ticket.id
-      assert response.form_id == form.id
+      assert {:ok, _} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => "a@b.se"}))
     end
 
-    test "submit_response/3 with invalid data returns a changeset" do
-      attrs = %{
-        questions: [
-          %{
-            name: "Quesiton name",
-            name_sv: "Frågans namn",
-            type: "text",
-            required: true
-          }
-        ]
-      }
+    test "an answer to an unknown question is rejected" do
+      {ticket, _form} = ticket_with_form_fixture([text_q("a")])
 
-      form = form_fixture(attrs)
-      ticket = Tiki.OrdersFixtures.ticket_fixture()
+      params =
+        response_params(%{}, %{
+          "answers" => %{"0" => %{"question_id" => "999999", "values" => ["x"]}}
+        })
 
-      response = %{question_responses: []}
-
-      assert {:error, %Ecto.Changeset{valid?: false}} =
-               Tiki.Forms.submit_response(form.id, ticket.id, response)
+      assert {:error, _} = Tiki.Forms.save_response(ticket, params)
     end
 
-    test "submit_response/3 with invalid form returns a changeset" do
-      response = %{
-        question_responses: []
-      }
+    test "saving again updates the same response" do
+      {ticket, form} = ticket_with_form_fixture([text_q("a")])
+      [a] = form.questions
 
-      assert {:error, "form not found"} = Tiki.Forms.submit_response(123_123, 1231, response)
+      {:ok, first} = Tiki.Forms.save_response(ticket, response_params(%{a.id => "one"}))
+      {:ok, second} = Tiki.Forms.save_response(ticket, response_params(%{a.id => "two"}))
+
+      assert first.id == second.id
+      assert [%{values: ["two"]}] = second.answers
+      assert Tiki.Repo.aggregate(Tiki.Forms.Response, :count) == 1
     end
 
-    test "update_form_response/3 with valid data updates the form response" do
-      attrs = %{
-        form: %{
-          questions: [
-            %{
-              name: "Quesiton name",
-              name_sv: "Frågans namn",
-              type: "text",
-              required: true
-            }
-          ]
-        }
-      }
+    test "a response keeps the form it was answered on" do
+      {ticket, form} = ticket_with_form_fixture([text_q("a")])
+      [a] = form.questions
+      {:ok, response} = Tiki.Forms.save_response(ticket, response_params(%{a.id => "one"}))
 
-      response = response_fixture(attrs)
-      form = Tiki.Forms.get_form!(response.form_id) |> Tiki.Repo.preload(:questions)
-      question_ids = Enum.map(form.questions, & &1.id)
+      other = form_fixture(%{questions: [text_q("other")]})
 
-      response_attrs = %Tiki.Forms.Response{
-        form_id: form.id,
-        question_responses: [
-          %{question_id: Enum.at(question_ids, 0), answer: "Coolest answer ever"}
-        ]
-      }
+      ticket
+      |> Tiki.Repo.preload(:ticket_type)
+      |> Map.fetch!(:ticket_type)
+      |> Ecto.Changeset.change(form_id: other.id)
+      |> Tiki.Repo.update!()
 
-      assert {:ok, %Tiki.Forms.Response{} = response} =
-               Tiki.Forms.update_form_response(response, response_attrs)
-
-      assert Enum.count(response.question_responses) == 1
-      assert Enum.at(response.question_responses, 0).answer == "Coolest answer ever"
+      {used, _} = Tiki.Forms.form_and_response(ticket)
+      assert used.id == response.form_id
+      assert {:ok, _} = Tiki.Forms.save_response(ticket, response_params(%{a.id => "two"}))
     end
 
-    test "update_form_response/3 with invalid data returns an invalid changeset" do
-      attrs = %{
-        form: %{
-          questions: [
-            %{
-              name: "Quesiton name",
-              name_sv: "Frågans namn",
-              type: "text",
-              required: true
-            }
-          ]
-        }
-      }
+    test "changing a question's type after answering does not break display or summary" do
+      {ticket, form} = ticket_with_form_fixture([text_q("a")])
+      [a] = form.questions
+      {:ok, response} = Tiki.Forms.save_response(ticket, response_params(%{a.id => "free text"}))
 
-      response = response_fixture(attrs)
-      form = Tiki.Forms.get_form!(response.form_id)
+      Tiki.Repo.get!(Tiki.Forms.Question, a.id)
+      |> Ecto.Changeset.change(
+        type: :select,
+        options: [%Tiki.Forms.Option{id: Ecto.UUID.generate(), label: "Yes", label_sv: "Ja"}]
+      )
+      |> Tiki.Repo.update!()
 
-      response_attrs = %Tiki.Forms.Response{
-        form_id: form.id,
-        question_responses: []
-      }
-
-      assert {:error, %Ecto.Changeset{valid?: false}} =
-               Tiki.Forms.update_form_response(response, response_attrs)
+      response = Tiki.Repo.preload(response, [form: :questions], force: true)
+      assert [%{values: ["free text"]}] = Tiki.Forms.answer_rows(response)
+      assert %{} = Tiki.Forms.summarize(%{Tiki.Forms.get_form!(form.id) | responses: [response]})
     end
 
-    test "Tiki.Forms.QuestionResponse implements Phoenix.HTML.Safe" do
-      assert "Answer 1" ==
-               Phoenix.HTML.Safe.to_iodata(%Tiki.Forms.QuestionResponse{
-                 question_id: 1,
-                 answer: "Answer 1"
-               })
+    test "the summary counts the same option together in both languages" do
+      {ticket, form} = ticket_with_form_fixture([select_q("pick")])
+      [question] = form.questions
+      [yes, _no] = question.options
 
-      assert "Answer 1, Answer 2" ==
-               Phoenix.HTML.Safe.to_iodata(%Tiki.Forms.QuestionResponse{
-                 question_id: 1,
-                 multi_answer: ["Answer 1", "Answer 2"]
-               })
+      {:ok, r1} = Tiki.Forms.save_response(ticket, response_params(%{question.id => yes.id}))
 
-      assert "" ==
-               Phoenix.HTML.Safe.to_iodata(%Tiki.Forms.QuestionResponse{
-                 question_id: 1
-               })
+      localized = fn locale ->
+        Gettext.with_locale(TikiWeb.Gettext, locale, fn ->
+          form = Tiki.Forms.get_form!(form.id) |> Tiki.Localizer.localize()
+          Tiki.Forms.summarize(%{form | responses: [r1, r1]})
+        end)
+      end
+
+      assert %{question.id => [{"Yes", 2}]} == localized.("en")
+      assert %{question.id => [{"Ja", 2}]} == localized.("sv")
+    end
+
+    test "unknown option ids are shown as they are" do
+      {ticket, form} = ticket_with_form_fixture([select_q("pick")])
+      [question] = form.questions
+
+      answer = %Tiki.Forms.Answer{question_id: question.id, values: ["legacy text"]}
+      assert Tiki.Forms.display_values(question, answer) == ["legacy text"]
+      assert ticket
+    end
+
+    test "export quotes formulas and names the zip without spaces" do
+      assert Tiki.Forms.csv_cell("=1+1") == "'=1+1"
+      assert Tiki.Forms.csv_cell("@x") == "'@x"
+      assert Tiki.Forms.csv_cell("hello") == "hello"
+
+      {ticket, form} = ticket_with_form_fixture([text_q("a")])
+      [a] = form.questions
+      {:ok, _} = Tiki.Forms.save_response(ticket, response_params(%{a.id => "=1+1"}))
+      event_id = Tiki.Forms.get_form!(form.id).event_id
+
+      assert {:ok, {name, binary}} = Tiki.Forms.export_event_forms(event_id)
+      refute List.to_string(name) =~ ~r/[\s:]/
+      {:ok, files} = :zip.extract(binary, [:memory])
+      assert Enum.any?(files, fn {_, csv} -> csv =~ "'=1+1" end)
     end
   end
 
@@ -556,11 +402,11 @@ defmodule Tiki.FormsTest do
       response = response_fixture()
 
       assert {:error, changeset} =
-               %Tiki.Forms.Response{}
-               |> Tiki.Forms.Response.changeset(%{
-                 form_id: response.form_id,
-                 ticket_id: response.ticket_id
-               })
+               %Tiki.Forms.Response{form_id: response.form_id, ticket_id: response.ticket_id}
+               |> Tiki.Forms.Response.changeset(
+                 %{"attendee_name" => "n", "attendee_email" => "a@b.se"},
+                 %{}
+               )
                |> Tiki.Repo.insert()
 
       assert %{ticket_id: ["has already been taken"]} = errors_on(changeset)
@@ -601,10 +447,8 @@ defmodule Tiki.FormsTest do
       archived = Tiki.Repo.get!(Tiki.Forms.Question, a.id)
       assert archived.archived_at
 
-      assert Tiki.Repo.aggregate(
-               from(qr in Tiki.Forms.QuestionResponse, where: qr.question_id == ^a.id),
-               :count
-             ) == 1
+      response = Tiki.Repo.get_by!(Tiki.Forms.Response, form_id: form.id)
+      assert Enum.any?(response.answers, &(&1.question_id == a.id))
 
       assert [%{id: id}] = Tiki.Forms.get_active_form!(form.id).questions
       assert id == b.id
@@ -645,9 +489,6 @@ defmodule Tiki.FormsTest do
   describe "archived questions for attendees" do
     import Tiki.FormsFixtures
 
-    defp text_q(name, opts \\ []),
-      do: Map.merge(%{name: name, name_sv: name, type: "text"}, Map.new(opts))
-
     test "an archived required question does not block submitting" do
       {ticket, form} =
         ticket_with_form_fixture([text_q("old", required: true), text_q("current")])
@@ -656,11 +497,9 @@ defmodule Tiki.FormsTest do
       archive_question!(old)
 
       assert {:ok, response} =
-               Tiki.Forms.submit_response(form.id, ticket.id, %{
-                 "#{current.id}" => "hello"
-               })
+               Tiki.Forms.save_response(ticket, response_params(%{current.id => "hello"}))
 
-      assert [%{question_id: id, answer: "hello"}] = response.question_responses
+      assert [%{question_id: id, values: ["hello"]}] = response.answers
       assert id == current.id
     end
 
@@ -669,57 +508,53 @@ defmodule Tiki.FormsTest do
       [old, current] = form.questions
       archive_question!(old)
 
-      assert {:ok, response} =
-               Tiki.Forms.submit_response(form.id, ticket.id, %{
-                 "#{old.id}" => "stale",
-                 "#{current.id}" => "fresh"
-               })
+      assert {:error, _} =
+               Tiki.Forms.save_response(
+                 ticket,
+                 response_params(%{old.id => "stale", current.id => "fresh"})
+               )
 
-      assert [%{answer: "fresh"}] = response.question_responses
+      assert {:ok, response} =
+               Tiki.Forms.save_response(ticket, response_params(%{current.id => "fresh"}))
+
+      assert [%{values: ["fresh"]}] = response.answers
     end
 
     test "re-submitting drops the answer to a question archived in the meantime" do
       {ticket, form} = ticket_with_form_fixture([text_q("old"), text_q("current")])
       [old, current] = form.questions
 
-      {:ok, response} =
-        Tiki.Forms.submit_response(form.id, ticket.id, %{
-          "#{old.id}" => "a",
-          "#{current.id}" => "b"
-        })
+      {:ok, _} =
+        Tiki.Forms.save_response(ticket, response_params(%{old.id => "a", current.id => "b"}))
 
       archive_question!(old)
 
       assert {:ok, updated} =
-               Tiki.Forms.update_form_response(response, %{"#{current.id}" => "c"})
+               Tiki.Forms.save_response(ticket, response_params(%{current.id => "c"}))
 
-      assert [%{answer: "c"}] = updated.question_responses
+      assert [%{values: ["c"]}] = updated.answers
     end
 
-    test "ordered_question_responses/2 sorts by position and hides archived by default" do
+    test "answer_rows/2 sorts by position and hides archived by default" do
       {ticket, form} =
         ticket_with_form_fixture([text_q("first"), text_q("second"), text_q("third")])
 
       [first, second, third] = form.questions
 
-      # answered out of order
       {:ok, response} =
-        Tiki.Forms.submit_response(form.id, ticket.id, %{
-          "#{third.id}" => "3",
-          "#{first.id}" => "1",
-          "#{second.id}" => "2"
-        })
+        Tiki.Forms.save_response(
+          ticket,
+          response_params(%{third.id => "3", first.id => "1", second.id => "2"})
+        )
 
       archive_question!(second)
+      response = Tiki.Repo.preload(response, [form: :questions], force: true)
 
-      response = Tiki.Repo.preload(response, [question_responses: :question], force: true)
-
-      assert response |> Tiki.Forms.ordered_question_responses() |> Enum.map(& &1.answer) ==
-               ["1", "3"]
+      assert response |> Tiki.Forms.answer_rows() |> Enum.map(& &1.values) == [["1"], ["3"]]
 
       assert response
-             |> Tiki.Forms.ordered_question_responses(include_archived: true)
-             |> Enum.map(& &1.answer) == ["1", "2", "3"]
+             |> Tiki.Forms.answer_rows(include_archived: true)
+             |> Enum.map(& &1.values) == [["1"], ["2"], ["3"]]
     end
   end
 end

@@ -57,12 +57,12 @@ defmodule TikiWeb.OrderLive.Ticket do
           id="ticket-information"
           class="text-sm/6 grid grid-cols-1 sm:grid-cols-[min(50%,theme(spacing.80))_auto] sm:text-sm/6"
         >
-          <%= for qr <- Tiki.Forms.ordered_question_responses(@ticket.form_response) do %>
+          <%= for row <- Tiki.Forms.answer_rows(@ticket.form_response) do %>
             <dt class="border-border text-muted-foreground col-start-1 border-t pt-3 first:border-none sm:py-3">
-              {Localizer.localize(qr.question).name}
+              {row.question.name}
             </dt>
             <dd class="text-foreground pt-1 pb-3 sm:border-border sm:[&amp;:nth-child(2)]:border-none sm:border-t sm:py-3">
-              {qr}
+              {Enum.join(row.values, ", ")}
             </dd>
           <% end %>
         </dl>
@@ -82,10 +82,7 @@ defmodule TikiWeb.OrderLive.Ticket do
     # TODO: fix this preloading nonsense
     ticket =
       Orders.get_ticket!(ticket_id)
-      |> Tiki.Repo.preload(
-        form_response: [question_responses: :question],
-        ticket_type: [ticket_batch: :event]
-      )
+      |> Tiki.Repo.preload(ticket_type: [ticket_batch: :event])
 
     order_url =
       case socket.assigns.live_action do

@@ -89,10 +89,7 @@ defmodule Tiki.EventsTest do
       assert form.name =~ "Default form"
       assert form.description =~ "We need some information to organize our event"
 
-      assert [
-               %{name: "Name", required: true, type: :attendee_name},
-               %{name: "Email", required: true, type: :email}
-             ] = form.questions
+      assert form.questions == []
     end
 
     test "create_event/1 with invalid data returns error changeset" do

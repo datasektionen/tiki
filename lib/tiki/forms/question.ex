@@ -40,6 +40,8 @@ defmodule Tiki.Forms.Question do
     ])
     |> cast_embed(:options, sort_param: :options_sort, drop_param: :options_drop)
     |> validate_required([:name, :name_sv, :type])
+    # Name is a fixed field on the response now. Existing rows keep the type.
+    |> validate_exclusion(:type, [:attendee_name])
     |> validate_options_present()
   end
 

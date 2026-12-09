@@ -361,23 +361,33 @@ defmodule TikiWeb.Component.Input do
   end
 
   @doc """
-  A generic form component that works with Changesets generated from Haj.Form.
+  Renders the input for one answer of a response form.
 
-  Question types are: :select, :multi_select, :text_area, :text, :email, :attendee_name
+  `field` is the `:values` field of an answer (`<.inputs_for field={@form[:answers]}>`).
+  Every answer is a list of strings, so every input posts to `...[values][]`.
+  `question` should be localized: select options are `%Tiki.Forms.Option{}` with
+  `id` as the submitted value and `label` as the shown text.
+
+  Question types are: :select, :multi_select, :text_area, :text, :email
   """
 
   attr :question, :any, required: true
-  attr :field, :any, required: true
+  attr :field, Phoenix.HTML.FormField, required: true
   attr :class, :string, default: ""
-  attr :default, :any
 
   def form_input(%{question: %{type: :select}} = assigns) do
+    assigns =
+      assigns
+      |> assign(:single, single_field(assigns.field))
+      |> assign(:options, Enum.map(assigns.question.options, &{&1.label, &1.id}))
+
     ~H"""
     <div class={@class}>
       <.input
-        field={@field}
+        field={@single}
         type="select"
-        options={Enum.map(@question.options, & &1.label)}
+        options={@options}
+        prompt={gettext("Choose an option")}
         label={@question.name}
       />
     </div>
@@ -385,7 +395,15 @@ defmodule TikiWeb.Component.Input do
   end
 
   def form_input(%{question: %{type: :multi_select}} = assigns) do
-    assigns = prepare_assign(assigns)
+    assigns =
+      assign(assigns,
+        selected: assigns.field.value || [],
+        errors:
+          if(Phoenix.Component.used_input?(assigns.field),
+            do: Enum.map(assigns.field.errors, &TikiWeb.CoreComponents.translate_error/1),
+            else: []
+          )
+      )
 
     ~H"""
     <div class={@class}>
@@ -393,14 +411,19 @@ defmodule TikiWeb.Component.Input do
         {@question.name}
       </label>
       <div class="mt-2 flex flex-col gap-1">
-        <div :for={option <- Enum.map(@question.options, & &1.label)}>
-          <.input
-            name={"#{@name}[#{option}]"}
+        <%!-- Keeps the key in the params when nothing is ticked --%>
+        <input type="hidden" name={@field.name <> "[]"} value="" />
+        <label :for={option <- @question.options} class="flex items-center gap-4 text-sm">
+          <input
             type="checkbox"
-            value={@value && option in @value}
-            label={option}
+            id={"#{@field.id}_#{option.id}"}
+            name={@field.name <> "[]"}
+            value={option.id}
+            checked={option.id in @selected}
+            class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
           />
-        </div>
+          {option.label}
+        </label>
         <.error :for={msg <- @errors}>{msg}</.error>
       </div>
     </div>
@@ -408,27 +431,38 @@ defmodule TikiWeb.Component.Input do
   end
 
   def form_input(%{question: %{type: :text_area}} = assigns) do
+    assigns = assign(assigns, :single, single_field(assigns.field))
+
     ~H"""
     <div class={@class}>
-      <.input field={@field} type="textarea" label={@question.name} />
+      <.input field={@single} type="textarea" label={@question.name} />
     </div>
     """
   end
 
   def form_input(%{question: %{type: :email}} = assigns) do
+    assigns = assign(assigns, :single, single_field(assigns.field))
+
     ~H"""
     <div class={@class}>
-      <.input field={@field} type="email" label={@question.name} default={@default} />
+      <.input field={@single} type="email" label={@question.name} />
     </div>
     """
   end
 
   def form_input(assigns) do
+    assigns = assign(assigns, :single, single_field(assigns.field))
+
     ~H"""
     <div class={@class}>
-      <.input field={@field} type="text" label={@question.name} default={@default} />
+      <.input field={@single} type="text" label={@question.name} />
     </div>
     """
+  end
+
+  # A `values` field as a field holding one string, still posting a list.
+  defp single_field(%Phoenix.HTML.FormField{} = field) do
+    %{field | name: field.name <> "[]", value: List.first(List.wrap(field.value))}
   end
 
   defp normalize_value("datetime-local", %DateTime{} = datetime) do

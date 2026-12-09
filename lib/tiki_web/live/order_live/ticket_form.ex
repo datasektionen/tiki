@@ -28,22 +28,28 @@ defmodule TikiWeb.OrderLive.TicketForm do
         class="w-full"
       >
         <div class="border-border mt-4 grid grid-cols-1 gap-6 border-b pb-8 sm:grid-cols-6">
-          <div :for={question <- @form.questions} class={styling_for_question(question)}>
-            <.form_input
-              question={question}
-              field={@response_form[String.to_atom("#{question.id}")]}
-              default={
-                case question.type do
-                  :email -> @ticket.order.user.email
-                  :attendee_name -> @ticket.order.user.full_name
-                  _ -> nil
-                end
-              }
-            />
-            <div :if={question.description} class="text-muted-foreground mt-2 text-sm">
-              {question.description}
+          <.input
+            field={@response_form[:attendee_name]}
+            type="text"
+            label={gettext("Name")}
+            class="sm:col-span-3"
+          />
+          <.input
+            field={@response_form[:attendee_email]}
+            type="email"
+            label={gettext("Email")}
+            class="sm:col-span-3"
+          />
+
+          <.inputs_for :let={answer} field={@response_form[:answers]}>
+            <% question = @questions[answer.data.question_id] %>
+            <div :if={question} id={"question-#{question.id}"} class={styling_for_question(question)}>
+              <.form_input question={question} field={answer[:values]} />
+              <div :if={question.description} class="text-muted-foreground mt-2 text-sm">
+                {question.description}
+              </div>
             </div>
-          </div>
+          </.inputs_for>
         </div>
         <div class="mt-4 flex flex-row justify-end">
           <.button phx-disable-with={gettext("Saving...")}>
@@ -61,78 +67,51 @@ defmodule TikiWeb.OrderLive.TicketForm do
       Orders.get_ticket!(id)
       |> Map.update!(:ticket_type, &Localizer.localize/1)
 
-    form =
-      Forms.get_active_form!(ticket.ticket_type.form_id)
-      |> Tiki.Localizer.localize()
+    # A response always belongs to the form it was answered on.
+    {form, response} = Forms.form_and_response(ticket)
 
-    changeset =
-      Forms.get_form_changeset!(
-        ticket.ticket_type.form_id,
-        ticket.form_response || %{}
-      )
+    response =
+      if response.id do
+        response
+      else
+        %{
+          response
+          | attendee_name: ticket.order.user.full_name,
+            attendee_email: ticket.order.user.email
+        }
+      end
+
+    questions =
+      form.questions
+      |> Localizer.localize()
+      |> Map.new(&{&1.id, &1})
 
     {:ok,
      assign(socket, :ticket, ticket)
      |> assign(return_to: params["return_to"] || ~p"/orders/#{ticket.order_id}")
-     |> assign(:form, form)
-     |> assign(:response, ticket.form_response)
-     |> assign_form(changeset)}
+     |> assign(form: form, response: response, questions: questions)
+     |> assign_form(Forms.change_response(form, response))}
   end
 
   @impl true
   def handle_event("validate", %{"form_response" => response_params}, socket) do
-    response_params = flatten_response(response_params)
-
     changeset =
-      Forms.get_form_changeset!(socket.assigns.form.id, response_params)
+      Forms.change_response(socket.assigns.form, socket.assigns.response, response_params)
       |> Map.put(:action, :validate)
 
     {:noreply, assign_form(socket, changeset)}
   end
 
   def handle_event("save", %{"form_response" => response_params}, socket) do
-    save_form(socket, socket.assigns.response, response_params)
-  end
-
-  defp save_form(socket, nil = _prev_response, attrs) do
-    attrs = flatten_response(attrs)
-
-    case Forms.submit_response(socket.assigns.form.id, socket.assigns.ticket.id, attrs) do
+    case Forms.save_response(socket.assigns.ticket, response_params) do
       {:ok, _response} ->
         {:noreply,
          put_flash(socket, :info, gettext("Saved response"))
          |> push_navigate(to: socket.assigns.return_to)}
 
-      {:error, changeset} ->
+      {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign_form(socket, changeset)}
     end
-  end
-
-  defp save_form(socket, prev_response, attrs) do
-    attrs = flatten_response(attrs)
-
-    case Forms.update_form_response(prev_response, attrs) do
-      {:ok, _response} ->
-        {:noreply,
-         put_flash(socket, :info, gettext("Saved response"))
-         |> push_navigate(to: socket.assigns.return_to)}
-
-      {:error, changeset} ->
-        {:noreply, assign_form(socket, changeset) |> put_flash(:error, "Could not submit form")}
-    end
-  end
-
-  defp flatten_response(response) do
-    Enum.reduce(response, response, fn {q, a}, acc ->
-      case a do
-        a when is_map(a) ->
-          list = Map.filter(a, fn {_, sel} -> sel == "true" end) |> Map.keys()
-          Map.put(acc, q, list)
-
-        _ ->
-          acc
-      end
-    end)
   end
 
   defp assign_form(socket, %Ecto.Changeset{} = changeset) do
@@ -144,5 +123,4 @@ defmodule TikiWeb.OrderLive.TicketForm do
   defp styling_for_question(%{type: :text_area}), do: "sm:col-span-6"
   defp styling_for_question(%{type: :text}), do: "sm:col-span-3"
   defp styling_for_question(%{type: :email}), do: "sm:col-span-3"
-  defp styling_for_question(%{type: :attendee_name}), do: "sm:col-span-3"
 end
