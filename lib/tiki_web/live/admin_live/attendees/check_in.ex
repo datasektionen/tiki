@@ -249,16 +249,19 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
                 </div>
 
                 <%= if @ticket.form_response do %>
+                  <.list_item name={gettext("Attendee name")}>
+                    {@ticket.form_response.attendee_name}
+                  </.list_item>
+                  <.list_item name={gettext("Attendee email")}>
+                    {@ticket.form_response.attendee_email}
+                  </.list_item>
                   <.list_item
                     :for={
-                      qr <-
-                        Tiki.Forms.ordered_question_responses(@ticket.form_response,
-                          include_archived: true
-                        )
+                      row <- Tiki.Forms.answer_rows(@ticket.form_response, include_archived: true)
                     }
-                    name={Tiki.Forms.Question.display_name(Localizer.localize(qr.question))}
+                    name={Tiki.Forms.Question.display_name(row.question)}
                   >
-                    {qr}
+                    {Enum.join(row.values, ", ")}
                   </.list_item>
                 <% end %>
               </dl>

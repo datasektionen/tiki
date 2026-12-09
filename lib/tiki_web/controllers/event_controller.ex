@@ -8,7 +8,7 @@ defmodule TikiWeb.EventController do
          {:ok, {name, binary}} <- Tiki.Forms.export_event_forms(event_id) do
       conn
       |> put_resp_content_type("application/zip")
-      |> put_resp_header("content-disposition", ~s(attachment; filename=#{name}))
+      |> put_resp_header("content-disposition", ~s(attachment; filename="#{name}"))
       |> send_resp(200, binary)
     else
       {:error, :unauthorized} -> conn |> put_status(403) |> text("Unauthorized")

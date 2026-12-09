@@ -6,10 +6,10 @@ defmodule Tiki.Forms do
   import Ecto.Query, warn: false
   alias Tiki.Orders
   alias Tiki.Repo
-  alias Ecto.Multi
 
+  alias Tiki.Forms.Answer
   alias Tiki.Forms.Form
-  alias Tiki.Forms.QuestionResponse
+  alias Tiki.Forms.Question
   alias Tiki.Forms.Response
 
   @doc """
@@ -134,201 +134,137 @@ defmodule Tiki.Forms do
   end
 
   @doc """
-  Returns a changeset for a form submission, raises on error
+  Returns the changeset for a response to `form`: the changeset that is both
+  rendered and saved.
+
+  The response is pre-filled with one answer per active question, in position
+  order. Answers to archived questions are dropped, so they are removed the
+  next time the attendee submits. The form must have its questions loaded
+  (use `get_active_form!/1`).
   """
-  def get_form_changeset!(form_id, response) do
-    {:ok, changeset} = get_form_changeset(form_id, response)
-    changeset
+  def change_response(%Form{} = form, %Response{} = response, params \\ %{}) do
+    active = active_questions(form)
+    questions_by_id = Map.new(active, &{&1.id, &1})
+    existing = Map.new(response.answers, &{&1.question_id, &1})
+
+    answers = Enum.map(active, &(existing[&1.id] || %Answer{question_id: &1.id}))
+    response = %{response | answers: answers}
+
+    Response.changeset(response, fill_missing_answers(params, active), questions_by_id)
+  end
+
+  # A forged or partial submission must not skip validation of a question just
+  # because its answer was left out of the params.
+  defp fill_missing_answers(params, _active) when params == %{}, do: params
+
+  defp fill_missing_answers(params, active) do
+    given = params |> Map.get("answers", %{}) |> normalize_answers()
+
+    present =
+      MapSet.new(given, fn {_, a} -> to_string(Map.get(a, "question_id")) end)
+
+    missing =
+      for q <- active, not MapSet.member?(present, to_string(q.id)), into: %{} do
+        {"missing-#{q.id}", %{"question_id" => to_string(q.id), "values" => []}}
+      end
+
+    Map.put(params, "answers", Map.merge(Map.new(given), missing))
+  end
+
+  defp normalize_answers(answers) when is_map(answers), do: Enum.to_list(answers)
+
+  defp normalize_answers(answers) when is_list(answers),
+    do: Enum.with_index(answers, fn a, i -> {"#{i}", a} end)
+
+  defp normalize_answers(_), do: []
+
+  defp active_questions(%Form{questions: questions}) do
+    questions |> Enum.reject(& &1.archived_at) |> Enum.sort_by(&{&1.position, &1.id})
   end
 
   @doc """
-  Returns a changeset for a form submission
-  """
-  def get_form_changeset(form_id, %Response{} = response) do
-    attrs =
-      response.question_responses
-      |> Enum.reduce(%{}, fn qr, acc ->
-        Map.put(acc, String.to_atom("#{qr.question_id}"), qr.answer || qr.multi_answer)
-      end)
+  Saves the response of a ticket, creating it or updating the existing one.
 
-    get_form_changeset(form_id, attrs)
+  A response always belongs to the form it was first answered on, so changing
+  the form of a ticket type only affects tickets without a response.
+  """
+  def save_response(%Orders.Ticket{} = ticket, params) do
+    {form, response} = form_and_response(ticket)
+
+    form
+    |> change_response(response, params)
+    |> Repo.insert_or_update()
   end
 
-  def get_form_changeset(form_id, attrs) do
-    query =
-      from f in Form,
-        where: f.id == ^form_id,
-        left_join: q in assoc(f, :questions),
-        on: is_nil(q.archived_at),
-        order_by: [asc: q.position, asc: q.id],
-        preload: [questions: q]
+  @doc """
+  The form and response a ticket's attendee should see: the form of the existing
+  response if there is one, otherwise the ticket type's form. The response is a
+  new, unsaved `%Response{}` when the ticket has none.
+  """
+  def form_and_response(%Orders.Ticket{} = ticket) do
+    ticket = Repo.preload(ticket, [:ticket_type, :form_response], force: true)
 
-    case Repo.one(query) do
+    case ticket.form_response do
       nil ->
-        {:error, "form not found"}
+        form = get_active_form!(ticket.ticket_type.form_id)
+        {form, %Response{form_id: form.id, ticket_id: ticket.id}}
 
-      form ->
-        data = %{}
-
-        types =
-          Enum.reduce(form.questions, %{}, fn q, acc ->
-            case q.type do
-              :multi_select ->
-                Map.put(acc, String.to_atom("#{q.id}"), {:array, :string})
-
-              _ ->
-                Map.put(acc, String.to_atom("#{q.id}"), :string)
-            end
-          end)
-
-        changeset =
-          {data, types}
-          |> Ecto.Changeset.cast(attrs, Map.keys(types))
-          |> validate_required(form.questions)
-          |> validate_options(form.questions)
-
-        {:ok, changeset}
+      response ->
+        {get_active_form!(response.form_id), response}
     end
   end
 
-  defp validate_required(changeset, questions) do
-    required =
-      Enum.filter(questions, fn %{required: req} -> req end)
-      |> Enum.map(fn %{id: id} -> String.to_atom("#{id}") end)
+  @doc """
+  The answers of a response as `[%{question: question, values: [display_value]}]`,
+  in question position order.
 
-    Ecto.Changeset.validate_required(changeset, required)
+  The response needs its `:form` and the form's `:questions` preloaded. Answers
+  whose question no longer exists are skipped, answers to archived questions are
+  left out unless `include_archived: true` is passed (use that for admin views).
+  Pass localized questions to get localized option labels.
+  """
+  def answer_rows(%Response{} = response, opts \\ []) do
+    include_archived? = Keyword.get(opts, :include_archived, false)
+    answers = Map.new(response.answers, &{&1.question_id, &1})
+
+    for question <- Enum.sort_by(response.form.questions, &{&1.position, &1.id}),
+        include_archived? or is_nil(question.archived_at),
+        answer = answers[question.id],
+        answer.values != [] do
+      question = Tiki.Localizer.localize(question)
+      %{question: question, values: display_values(question, answer)}
+    end
   end
 
-  # Temporary: answers are stored as label text until the response rewrite (#45).
-  defp option_labels(question) do
-    Enum.flat_map(question.options, &[&1.label, &1.label_sv])
+  @doc """
+  The values of an answer as shown to people: option ids become option labels,
+  any other value (for example an option that was removed) is shown as is.
+  """
+  def display_values(%Question{type: type} = question, %Answer{values: values})
+      when type in [:select, :multi_select] do
+    labels = Map.new(question.options, &{&1.id, &1.label})
+    Enum.map(values, &Map.get(labels, &1, &1))
   end
 
-  defp validate_options(changeset, questions) do
-    Enum.reduce(questions, changeset, fn q, acc ->
-      field = String.to_atom("#{q.id}")
+  def display_values(%Question{}, %Answer{values: values}), do: values
 
-      case q.type do
-        :select ->
-          acc
-          |> Ecto.Changeset.validate_change(field, fn field, value ->
-            case value in option_labels(q) do
-              true -> []
-              false -> [{field, "value must be an available option"}]
-            end
-          end)
+  @doc """
+  Counts the answers to each question of a form, as
+  `%{question_id => [{display_value, count}]}` with the most common first.
+  The form needs its questions and responses loaded. Answers to unknown
+  questions are skipped. Pass a localized form to get localized labels.
+  """
+  def summarize(%Form{} = form) do
+    questions = Map.new(form.questions, &{&1.id, &1})
 
-        :multi_select ->
-          acc
-          |> Ecto.Changeset.validate_change(field, fn field, values ->
-            labels = option_labels(q)
-
-            case Enum.all?(values, &(&1 in labels)) do
-              true -> []
-              false -> [{field, "all values must be available options"}]
-            end
-          end)
-
-        _ ->
-          acc
-      end
+    form.responses
+    |> Enum.flat_map(& &1.answers)
+    |> Enum.filter(&Map.has_key?(questions, &1.question_id))
+    |> Enum.group_by(& &1.question_id, &display_values(questions[&1.question_id], &1))
+    |> Map.new(fn {question_id, values} ->
+      counts = values |> List.flatten() |> Enum.frequencies() |> Enum.sort_by(&elem(&1, 1), :desc)
+      {question_id, counts}
     end)
-  end
-
-  @doc """
-  Submits a form response for a user and form. Creates a response, as well as
-  all the question responses for the form.
-
-  ## Examples
-
-      iex> submit_response(123, %Response{question_responses: [%{question_id: 1, answer: "Answer 1"}]})
-      {:ok, %Response{}}
-
-      iex> submit_response(456, %Response{})
-      {:error, %Ecto.Changeset{}}
-
-  """
-  def submit_response(form_id, ticket_id, attrs) do
-    with {:ok, changeset} <- get_form_changeset(form_id, attrs),
-         {:ok, data} <- Ecto.Changeset.apply_action(changeset, :create) do
-      multi =
-        Multi.new()
-        |> Multi.one(:form, from(f in Form, where: f.id == ^form_id))
-        |> Multi.insert(:response, fn %{form: form} ->
-          Response.changeset(%Response{}, %{form_id: form.id, ticket_id: ticket_id})
-        end)
-        |> Multi.merge(fn %{response: response} ->
-          Enum.reduce(data, Multi.new(), fn {key, val}, acc ->
-            id = Atom.to_string(key) |> String.to_integer()
-
-            Multi.insert(acc, "question_response_#{key}", fn _ ->
-              QuestionResponse.from_answer(response, id, val)
-            end)
-          end)
-        end)
-        |> Multi.run(:preloaded_response, fn repo, %{response: response} ->
-          {:ok, repo.preload(response, :question_responses)}
-        end)
-
-      case Repo.transaction(multi) do
-        {:ok, %{preloaded_response: response}} ->
-          {:ok, response}
-      end
-    else
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
-  @doc """
-  Updates a form response for a form. Modifies the response, as well as
-  replaces all the question responses with new answers.
-
-  ## Examples
-
-      iex> update_form_response(123, form_response, %{field: new_value})
-      {:ok, %Response{}}
-
-      iex> update_form_response(123, form_response, %{field: bad_value})
-      {:error, %Ecto.Changeset{}}
-
-  """
-  def update_form_response(form_response, attrs) do
-    form_id = form_response.form_id
-
-    with {:ok, changeset} <- get_form_changeset(form_id, attrs),
-         {:ok, data} <- Ecto.Changeset.apply_action(changeset, :create) do
-      multi =
-        Multi.new()
-        |> Multi.one(:form, from(f in Form, where: f.id == ^form_id))
-        |> Multi.one(:response, from(r in Response, where: r.id == ^form_response.id))
-        |> Multi.delete_all(
-          :question_responses,
-          fn %{response: response} ->
-            from(qr in QuestionResponse, where: qr.response_id == ^response.id)
-          end
-        )
-        |> Multi.merge(fn %{response: response} ->
-          Enum.reduce(data, Multi.new(), fn {key, val}, acc ->
-            id = Atom.to_string(key) |> String.to_integer()
-
-            Multi.insert(acc, "question_response_#{key}", fn _ ->
-              QuestionResponse.from_answer(response, id, val)
-            end)
-          end)
-        end)
-        |> Multi.run(:preloaded_response, fn repo, %{response: response} ->
-          {:ok, repo.preload(response, :question_responses)}
-        end)
-
-      case Repo.transaction(multi) do
-        {:ok, %{preloaded_response: response}} ->
-          {:ok, response}
-      end
-    else
-      {:error, reason} ->
-        {:error, reason}
-    end
   end
 
   @doc """
@@ -356,40 +292,56 @@ defmodule Tiki.Forms do
       |> join(:left, [..., t], tt in assoc(t, :ticket_type))
       |> join(:left, [..., t, _], o in assoc(t, :order))
       |> join(:left, [..., o], u in assoc(o, :user))
-      |> preload([_, fr, _, _, t, tt, o, u],
+      |> preload([_, fr, _, t, tt, o, u],
         responses: {fr, ticket: {t, ticket_type: tt, order: {o, user: u}}}
       )
       |> Repo.all()
       |> Enum.map(fn form ->
-        questions = [
-          "Order id",
-          "Order name",
-          "Order email",
-          "Ticket type"
-          | Enum.map(form.questions, &Tiki.Forms.Question.display_name/1)
-        ]
+        # Archived questions are only exported if someone answered them.
+        answered_ids =
+          form.responses |> Enum.flat_map(& &1.answers) |> MapSet.new(& &1.question_id)
 
-        responses =
+        questions =
+          Enum.filter(form.questions, &(is_nil(&1.archived_at) or &1.id in answered_ids))
+
+        header =
+          [
+            "Order id",
+            "Order name",
+            "Order email",
+            "Ticket type",
+            "Attendee name",
+            "Attendee email"
+            | Enum.map(questions, &Question.display_name/1)
+          ]
+
+        rows =
           Enum.map(form.responses, fn response ->
-            response_map =
-              Enum.reduce(response.question_responses, %{}, fn qr, acc ->
-                Map.put(acc, qr.question_id, qr.answer || qr.multi_answer)
-              end)
+            answers = Map.new(response.answers, &{&1.question_id, &1})
 
-            # Ensure all questions have a response
             [
               response.ticket.order.id,
               response.ticket.order.user.full_name,
               response.ticket.order.user.email,
-              response.ticket.ticket_type.name
-              | Enum.map(form.questions, fn question ->
-                  Map.get(response_map, question.id, "")
+              response.ticket.ticket_type.name,
+              response.attendee_name,
+              response.attendee_email
+              | Enum.map(questions, fn question ->
+                  case answers[question.id] do
+                    nil -> ""
+                    answer -> display_values(question, answer) |> Enum.join(", ")
+                  end
                 end)
             ]
           end)
 
-        {~c"#{form.name}-responses.csv",
-         [questions | responses] |> CsvParser.dump_to_iodata() |> IO.iodata_to_binary()}
+        csv =
+          [header | rows]
+          |> Enum.map(fn row -> Enum.map(row, &csv_cell/1) end)
+          |> CsvParser.dump_to_iodata()
+          |> IO.iodata_to_binary()
+
+        {String.to_charlist(safe_file_name(form.name) <> "-responses.csv"), csv}
       end)
 
     # Also export all tickets that have not gotten a form response
@@ -413,6 +365,7 @@ defmodule Tiki.Forms do
           t.order.user.email,
           t.ticket_type.name
         ]
+        |> Enum.map(&csv_cell/1)
       end)
 
     non_answered =
@@ -431,36 +384,35 @@ defmodule Tiki.Forms do
 
     forms = forms ++ [{~c"non-answered.csv", non_answered}]
 
+    # No spaces or colons, the name ends up in a Content-Disposition header.
+    stamp = Calendar.strftime(DateTime.utc_now(), "%Y%m%d-%H%M%S")
+
     :zip.create(
       # just a name for internal bookkeeping
-      ~c"tiki-event-#{event_id}-export-#{DateTime.utc_now() |> DateTime.to_string()}.zip",
+      ~c"tiki-event-#{event_id}-export-#{stamp}.zip",
       forms,
       [:memory]
     )
   end
 
-  @doc """
-  The question responses of a response, ordered by the position of their question.
-
-  The questions must be preloaded. Answers to archived questions are left out
-  unless `include_archived: true` is passed; use that for admin views.
-  """
-  def ordered_question_responses(%Response{question_responses: question_responses}, opts \\ []) do
-    include_archived? = Keyword.get(opts, :include_archived, false)
-
-    question_responses
-    |> Enum.filter(&(include_archived? or is_nil(&1.question.archived_at)))
-    |> Enum.sort_by(&{&1.question.position, &1.question.id})
+  # Prefix cells that a spreadsheet would interpret as a formula.
+  @doc false
+  def csv_cell(value) when is_binary(value) do
+    if String.starts_with?(value, ["=", "+", "-", "@", "\t", "\r"]), do: "'" <> value, else: value
   end
+
+  def csv_cell(nil), do: ""
+  def csv_cell(value), do: value
+
+  defp safe_file_name(name), do: String.replace(name, ["/", "\\"], "-")
 
   defp form_responses_query() do
     from f in Form,
       left_join: fr in assoc(f, :responses),
-      left_join: qr in assoc(fr, :question_responses),
       left_join: q in assoc(f, :questions),
       order_by: [asc: q.position, asc: q.id],
       preload: [
-        responses: {fr, question_responses: qr},
+        responses: fr,
         questions: q
       ]
   end

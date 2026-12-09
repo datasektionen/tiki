@@ -242,7 +242,7 @@ defmodule Tiki.OrdersTest do
     test "get_ticket!/1 returns the ticket with given id" do
       ticket =
         ticket_fixture()
-        |> Tiki.Repo.preload([:ticket_type, order: [:user], form_response: [:question_responses]])
+        |> Tiki.Repo.preload([:ticket_type, order: [:user], form_response: []])
 
       assert Orders.get_ticket!(ticket.id) == ticket
     end

@@ -83,12 +83,12 @@ defmodule Tiki.Orders do
         join: o in assoc(t, :order),
         join: u in assoc(o, :user),
         left_join: fr in assoc(t, :form_response),
-        left_join: fqr in assoc(fr, :question_responses),
-        left_join: q in assoc(fqr, :question),
+        left_join: f in assoc(fr, :form),
+        left_join: q in assoc(f, :questions),
         preload: [
           ticket_type: tt,
           order: {o, user: u},
-          form_response: {fr, question_responses: {fqr, question: q}}
+          form_response: {fr, form: {f, questions: q}}
         ]
 
     Repo.one!(query)
@@ -496,20 +496,6 @@ defmodule Tiki.Orders do
       join: tt in assoc(t, :ticket_type),
       join: u in assoc(o, :user),
       left_join: fr in assoc(t, :form_response),
-      left_join:
-        response in subquery(
-          from r in Tiki.Forms.Response,
-            join: qr in assoc(r, :question_responses),
-            join: q in assoc(qr, :question),
-            where: q.type == :attendee_name or q.type == :email,
-            select: %{
-              ticket_id: r.ticket_id,
-              name: fragment("MAX(CASE WHEN ? = 'attendee_name' THEN ? END)", q.type, qr.answer),
-              email: fragment("MAX(CASE WHEN ? = 'email' THEN ? END)", q.type, qr.answer)
-            },
-            group_by: r.ticket_id
-        ),
-      on: response.ticket_id == t.id,
       order_by: [desc: o.inserted_at],
       preload: [
         ticket_type: tt,
@@ -517,8 +503,8 @@ defmodule Tiki.Orders do
         form_response: fr
       ],
       select_merge: %{
-        name: fragment("COALESCE(?, ?)", response.name, u.full_name),
-        email: fragment("COALESCE(?, ?)", response.email, u.email)
+        name: fragment("COALESCE(?, ?)", fr.attendee_name, u.full_name),
+        email: fragment("COALESCE(?, ?)", fr.attendee_email, u.email)
       }
     )
   end

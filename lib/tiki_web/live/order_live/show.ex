@@ -77,7 +77,7 @@ defmodule TikiWeb.OrderLive.Show do
                   </dt>
                   <dd class="text-muted-foreground mt-3">
                     <span class="block">
-                      {response_name(ticket.form_response)}
+                      {ticket.form_response.attendee_name}
                     </span>
                   </dd>
                 </div>
@@ -87,7 +87,7 @@ defmodule TikiWeb.OrderLive.Show do
                   </dt>
                   <dd class="text-muted-foreground mt-3 space-y-3">
                     <p>
-                      {response_email(ticket.form_response)}
+                      {ticket.form_response.attendee_email}
                     </p>
                   </dd>
                 </div>
@@ -260,7 +260,7 @@ defmodule TikiWeb.OrderLive.Show do
     # TODO: fix this preloading nonsense
     order =
       Orders.get_order!(id)
-      |> Tiki.Repo.preload(tickets: [form_response: [question_responses: [:question]]])
+      |> Tiki.Repo.preload(tickets: :form_response)
 
     {:ok,
      assign(socket, order: order)
@@ -300,20 +300,6 @@ defmodule TikiWeb.OrderLive.Show do
   end
 
   def handle_params(_, _, socket), do: {:noreply, socket}
-
-  defp response_name(response) do
-    response
-    |> Tiki.Forms.ordered_question_responses()
-    |> Enum.find(%{}, fn qr -> qr.question.type == :attendee_name end)
-    |> Map.get(:answer, "")
-  end
-
-  defp response_email(response) do
-    response
-    |> Tiki.Forms.ordered_question_responses()
-    |> Enum.find(%{}, fn qr -> qr.question.type == :email end)
-    |> Map.get(:answer, "")
-  end
 
   defp payment_method(
          %{payment_method: %Stripe.PaymentMethod{card: _card}} =

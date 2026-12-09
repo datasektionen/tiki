@@ -33,7 +33,10 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
     </div>
 
     <div class="mt-4 flex flex-col gap-4 lg:mt-8">
-      <div class="bg-muted text-muted-foreground hidden h-10 items-center justify-center rounded-md p-1 lg:inline-flex xl:max-w-2xl">
+      <div
+        :if={@forms != []}
+        class="bg-muted text-muted-foreground hidden h-10 items-center justify-center rounded-md p-1 lg:inline-flex xl:max-w-2xl"
+      >
         <button
           :for={form <- @forms}
           class={[
@@ -46,7 +49,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
         </button>
       </div>
 
-      <div class="flex flex-col gap-2 lg:hidden">
+      <div :if={@forms != []} class="flex flex-col gap-2 lg:hidden">
         <p class="text-foreground text-sm font-medium">{gettext("Form")}</p>
         <.form for={%{}} phx-change="set_form" id="form-select-form">
           <.select
@@ -69,7 +72,16 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
         </.form>
       </div>
 
-      <div :for={question <- @form.questions} :if={@form} class="rounded-lg border p-4 text-sm">
+      <p :if={@forms == []} id="no-forms" class="text-muted-foreground text-sm">
+        {gettext("This event has no forms.")}
+      </p>
+
+      <div
+        :for={question <- @form.questions}
+        :if={@form}
+        id={"question-#{question.id}"}
+        class="rounded-lg border p-4 text-sm"
+      >
         <span class=" font-semibold">{Tiki.Forms.Question.display_name(question)}</span>
         <div class="mt-2 flex max-h-64 flex-col divide-y overflow-y-auto border-t pt-2">
           <%= if @response_counts[question.id] do %>
@@ -133,26 +145,22 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
        |> put_flash(:error, gettext("Invalid form for event"))
        |> push_patch(to: ~p"/admin/events/#{socket.assigns.event.id}/attendees/form-answers")}
     else
-      response_counts =
-        Enum.reject(form.responses, &is_nil/1)
-        |> Enum.flat_map(& &1.question_responses)
-        |> Enum.group_by(& &1.question_id, &(&1.answer || &1.multi_answer))
-        |> Enum.map(fn {key, values} ->
-          {key, Enum.frequencies(List.flatten(values)) |> Enum.sort_by(fn {_, c} -> c end, &>=/2)}
-        end)
-        |> Enum.into(%{})
-
-      {:noreply, assign(socket, form: form, response_counts: response_counts)}
+      {:noreply, assign(socket, form: form, response_counts: Tiki.Forms.summarize(form))}
     end
   end
 
   def handle_params(_params, _uri, socket) do
-    form = socket.assigns.forms |> List.first()
+    case socket.assigns.forms do
+      [] ->
+        {:noreply,
+         assign(socket, form: %{id: nil, name: "", questions: []}, response_counts: %{})}
 
-    {:noreply,
-     push_patch(socket,
-       to: ~p"/admin/events/#{socket.assigns.event.id}/attendees/form-answers?form=#{form.id}"
-     )}
+      [form | _] ->
+        {:noreply,
+         push_patch(socket,
+           to: ~p"/admin/events/#{socket.assigns.event.id}/attendees/form-answers?form=#{form.id}"
+         )}
+    end
   end
 
   def handle_event("set_form", %{"form_id" => form_id}, socket) do

@@ -2,7 +2,6 @@ defmodule TikiWeb.Forms.BuilderTest do
   use TikiWeb.ConnCase
 
   import Phoenix.LiveViewTest
-  import Ecto.Query
   import Tiki.FormsFixtures
 
   alias Tiki.Forms.Question
@@ -92,13 +91,11 @@ defmodule TikiWeb.Forms.BuilderTest do
       %{event: event, conn: FormsLiveHelpers.as_team_admin(conn, user, event)}
     end
 
-    test "starts with name and email questions", %{conn: conn, event: event} do
+    test "starts without questions", %{conn: conn, event: event} do
       {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
 
       assert has_element?(view, "#form-form")
-      assert has_element?(view, ~s|input[name="form[questions][0][name]"]|)
-      assert has_element?(view, ~s|input[name="form[questions][1][name]"]|)
-      refute has_element?(view, ~s|input[name="form[questions][2][name]"]|)
+      refute has_element?(view, ~s|input[name="form[questions][0][name]"]|)
     end
 
     test "shows validation errors for a blank name", %{conn: conn, event: event} do
@@ -126,19 +123,17 @@ defmodule TikiWeb.Forms.BuilderTest do
     test "creates the form and returns to the list", %{conn: conn, event: event} do
       {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
 
-      view
-      |> form("#form-form",
-        form: %{
-          name: "Registration",
-          description: "Tell us about you",
-          description_sv: "Berätta om dig",
-          questions: %{
-            "0" => %{name: "Name", name_sv: "Namn"},
-            "1" => %{name: "Email", name_sv: "E-post"}
-          }
+      render_submit(view, "save", %{
+        "form" => %{
+          "name" => "Registration",
+          "description" => "Tell us about you",
+          "description_sv" => "Berätta om dig",
+          "questions" => %{
+            "0" => %{"name" => "Diet", "name_sv" => "Kost", "type" => "text"}
+          },
+          "questions_sort" => ["0"]
         }
-      )
-      |> render_submit()
+      })
 
       assert_redirect(view, ~p"/admin/events/#{event}/forms")
 
@@ -148,7 +143,7 @@ defmodule TikiWeb.Forms.BuilderTest do
         |> Map.fetch!(:id)
         |> Tiki.Forms.get_form!()
 
-      assert Enum.map(form.questions, & &1.name) == ["Name", "Email"]
+      assert Enum.map(form.questions, & &1.name) == ["Diet"]
     end
   end
 
@@ -246,10 +241,8 @@ defmodule TikiWeb.Forms.BuilderTest do
       assert_redirect(view, ~p"/admin/events/#{event}/forms")
       assert Tiki.Repo.get!(Question, a.id).archived_at
 
-      assert Tiki.Repo.aggregate(
-               from(qr in Tiki.Forms.QuestionResponse, where: qr.question_id == ^a.id),
-               :count
-             ) == 1
+      response = Tiki.Repo.get_by!(Tiki.Forms.Response, form_id: form.id)
+      assert Enum.any?(response.answers, &(&1.question_id == a.id))
 
       {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
       assert question_names(view) == ["second", "third"]
