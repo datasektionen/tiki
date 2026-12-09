@@ -18,7 +18,7 @@ defmodule Tiki.FormsFixtures do
     form = form_fixture(Map.get(attrs, :form, %{}))
     ticket = Tiki.OrdersFixtures.ticket_fixture()
 
-    question_ids = Enum.map(form.questions, & &1.id)
+    question_ids = Tiki.Forms.get_form!(form.id).questions |> Enum.map(& &1.id)
 
     response = %Tiki.Forms.Response{
       question_responses:

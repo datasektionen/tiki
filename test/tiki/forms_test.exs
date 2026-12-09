@@ -433,4 +433,73 @@ defmodule Tiki.FormsTest do
                })
     end
   end
+
+  describe "form schema schema refactor" do
+    import Tiki.FormsFixtures
+
+    defp q(name), do: %{name: name, name_sv: name, type: "text"}
+
+    test "questions keep the order they were submitted in" do
+      event = Tiki.EventsFixtures.event_fixture()
+
+      {:ok, form} =
+        Tiki.Forms.create_form(event.id, %{
+          name: "n",
+          description: "d",
+          questions: [q("c"), q("a"), q("b")]
+        })
+
+      assert Enum.map(form.questions, & &1.position) == [0, 1, 2]
+      assert Enum.map(Tiki.Forms.get_form!(form.id).questions, & &1.name) == ["c", "a", "b"]
+    end
+
+    test "update_form/2 reassigns positions from the new order" do
+      event = Tiki.EventsFixtures.event_fixture()
+
+      {:ok, form} =
+        Tiki.Forms.create_form(event.id, %{
+          name: "n",
+          description: "d",
+          questions: [q("a"), q("b"), q("c")]
+        })
+
+      [a, b, c] = form.questions
+
+      {:ok, _} =
+        Tiki.Forms.update_form(form, %{
+          "questions" => %{
+            "0" => %{"id" => a.id},
+            "1" => %{"id" => b.id},
+            "2" => %{"id" => c.id}
+          },
+          "questions_sort" => ["2", "0", "1"]
+        })
+
+      assert Enum.map(Tiki.Forms.get_form!(form.id).questions, & &1.name) == ["c", "a", "b"]
+    end
+
+    test "a ticket can only have one response" do
+      response = response_fixture()
+
+      assert {:error, changeset} =
+               %Tiki.Forms.Response{}
+               |> Tiki.Forms.Response.changeset(%{
+                 form_id: response.form_id,
+                 ticket_id: response.ticket_id
+               })
+               |> Tiki.Repo.insert()
+
+      assert %{ticket_id: ["has already been taken"]} = errors_on(changeset)
+    end
+
+    test "deleting an event's default form nilifies events.default_form_id" do
+      form = form_fixture()
+      event = Tiki.Events.get_event!(form.event_id)
+      {:ok, _} = event |> Ecto.Changeset.change(default_form_id: form.id) |> Tiki.Repo.update()
+
+      {:ok, _} = Tiki.Forms.delete_form(form)
+
+      assert Tiki.Events.get_event!(event.id).default_form_id == nil
+    end
+  end
 end

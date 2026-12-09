@@ -18,6 +18,10 @@ defmodule Tiki.Forms.Question do
     field :options, {:array, :string}
     field :options_sv, {:array, :string}
 
+    # Set from list order by Form.changeset/2, never cast from params.
+    field :position, :integer, default: 0
+    field :archived_at, :utc_datetime
+
     belongs_to :form, Tiki.Forms.Form
 
     timestamps()
