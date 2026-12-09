@@ -77,6 +77,22 @@ defmodule TikiWeb.UserSettingsLiveTest do
       # for some reason, this fails, but we will remove this whole functionality anyways so why bother fixing it?
       # assert result =~ "is not valid"
     end
+
+    test "rejects an email already used by another account", %{conn: conn, user: user} do
+      other_user = user_fixture()
+      {:ok, lv, _html} = live(conn, ~p"/account/settings")
+
+      lv
+      |> form("#email_form", %{"user" => %{"email" => other_user.email}})
+      |> render_submit()
+
+      assert has_element?(lv, "#email_form", "Has already been taken")
+
+      refute Tiki.Repo.get_by(Accounts.UserToken,
+               user_id: user.id,
+               context: "change:#{user.email}"
+             )
+    end
   end
 
   describe "confirm email" do
@@ -122,6 +138,23 @@ defmodule TikiWeb.UserSettingsLiveTest do
       assert path == ~p"/account/settings"
       assert %{"error" => message} = flash
       assert message == "Email change link is invalid or it has expired."
+      assert Accounts.get_user_by_email(user.email)
+    end
+
+    test "reports when the new email becomes unavailable", %{
+      conn: conn,
+      user: user,
+      token: token,
+      email: email
+    } do
+      user_fixture(email: email)
+
+      {:error, {:live_redirect, %{flash: flash}}} =
+        live(conn, ~p"/account/settings/confirm_email/#{token}")
+
+      assert %{"error" => "Email could not be changed. The address may already be in use."} =
+               flash
+
       assert Accounts.get_user_by_email(user.email)
     end
 

@@ -84,6 +84,13 @@ defmodule TikiWeb.AccountLive.Settings do
 
         :error ->
           put_flash(socket, :error, gettext("Email change link is invalid or it has expired."))
+
+        {:error, _changeset} ->
+          put_flash(
+            socket,
+            :error,
+            gettext("Email could not be changed. The address may already be in use.")
+          )
       end
 
     {:ok, push_navigate(socket, to: ~p"/account/settings")}
@@ -144,7 +151,7 @@ defmodule TikiWeb.AccountLive.Settings do
     %{"user" => user_params} = params
     user = socket.assigns.current_user
 
-    case Accounts.change_user_email(user, user_params) do
+    case Accounts.change_user_email_unique(user, user_params) do
       %{valid?: true} = changeset ->
         Accounts.deliver_user_update_email_instructions(
           Ecto.Changeset.apply_action!(changeset, :insert),

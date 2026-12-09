@@ -204,10 +204,23 @@ defmodule Tiki.Accounts do
   end
 
   @doc """
+  Like `change_user_email/2`, but also checks that the email isn't already taken.
+
+  Use it where telling the user that an email is taken is acceptable
+  (e.g. account settings).
+  """
+  def change_user_email_unique(user, attrs) do
+    User.email_changeset(user, attrs)
+  end
+
+  @doc """
   Updates the user email using the given token.
 
   If the token matches, the user email is updated and the token is deleted.
   The confirmed_at date is also updated to the current time.
+
+  Returns `:error` for an invalid or expired token, or `{:error, changeset}`
+  if the email could not be updated.
   """
   def update_user_email(user, token) do
     context = "change:#{user.email}"
@@ -217,7 +230,9 @@ defmodule Tiki.Accounts do
          {:ok, _} <- Repo.transaction(user_email_multi(user, email, context)) do
       :ok
     else
-      _ -> :error
+      {:error, :user, changeset, _changes} -> {:error, changeset}
+      :error -> :error
+      nil -> :error
     end
   end
 
