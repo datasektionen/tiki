@@ -153,7 +153,7 @@ msgstr "Plats"
 #: lib/tiki_web/live/admin_live/event/index.ex:92
 #: lib/tiki_web/live/admin_live/event/show.ex:154
 #: lib/tiki_web/live/admin_live/forms/form.ex:11
-#: lib/tiki_web/live/admin_live/forms/form.ex:215
+#: lib/tiki_web/live/admin_live/forms/form.ex:222
 #: lib/tiki_web/live/admin_live/forms/index.ex:23
 #: lib/tiki_web/live/admin_live/orders/show.ex:15
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:26
@@ -282,7 +282,7 @@ msgid "Event updated successfully"
 msgstr "Evenemang uppdaterades"
 
 #: lib/tiki_web/live/admin_live/event/form_component.ex:76
-#: lib/tiki_web/live/admin_live/forms/form.ex:163
+#: lib/tiki_web/live/admin_live/forms/form.ex:170
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:69
 #: lib/tiki_web/live/admin_live/team/form.ex:22
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:33
@@ -446,7 +446,7 @@ msgstr "från förra månaden"
 #: lib/tiki_web/live/account_live/settings.ex:22
 #: lib/tiki_web/live/admin_live/attendees/show.ex:200
 #: lib/tiki_web/live/admin_live/forms/form.ex:44
-#: lib/tiki_web/live/admin_live/forms/form.ex:216
+#: lib/tiki_web/live/admin_live/forms/form.ex:223
 #: lib/tiki_web/live/admin_live/orders/show.ex:16
 #: lib/tiki_web/live/admin_live/team/members.ex:60
 #: lib/tiki_web/live/admin_live/team/show.ex:21
@@ -687,7 +687,7 @@ msgstr "Biljetttypen raderades"
 msgid "Ticket type updated successfully"
 msgstr "Biljetttypen uppdaterades"
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:157
+#: lib/tiki_web/live/admin_live/attendees/index.ex:161
 #, elixir-autogen, elixir-format
 msgid "Purchased"
 msgstr "Köpt"
@@ -797,12 +797,12 @@ msgstr "Din epost"
 msgid "Your name"
 msgstr "Ditt namn"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:429
+#: lib/tiki_web/live/admin_live/forms/form.ex:436
 #, elixir-autogen, elixir-format
 msgid "Form created successfully"
 msgstr "Formulär skapades"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:442
+#: lib/tiki_web/live/admin_live/forms/form.ex:449
 #, elixir-autogen, elixir-format
 msgid "Form updated successfully"
 msgstr "Formulär uppdaterades"
@@ -839,7 +839,7 @@ msgstr "Nytt formulär"
 msgid "New option"
 msgstr "Nytt alternativ"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:159
+#: lib/tiki_web/live/admin_live/forms/form.ex:166
 #, elixir-autogen, elixir-format
 msgid "New question"
 msgstr "Ny fråga"
@@ -870,7 +870,7 @@ msgstr "Frågor"
 msgid "Required"
 msgstr "Obligatorisk"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:164
+#: lib/tiki_web/live/admin_live/forms/form.ex:171
 #, elixir-autogen, elixir-format
 msgid "Save form"
 msgstr "Spara formulär"
@@ -975,7 +975,7 @@ msgstr "Beställningsinformation"
 msgid "Order number"
 msgstr "Ordernummer"
 
-#: lib/tiki_web/live/event_live/show.ex:232
+#: lib/tiki_web/live/event_live/show.ex:233
 #, elixir-autogen, elixir-format
 msgid "Order paid!"
 msgstr "Beställningen är betald!"
@@ -1293,8 +1293,8 @@ msgstr "Ladda upp en fil"
 #: lib/tiki_web/live/admin_live/event/index.ex:23
 #: lib/tiki_web/live/admin_live/event/show.ex:30
 #: lib/tiki_web/live/admin_live/event/status.ex:28
-#: lib/tiki_web/live/admin_live/forms/form.ex:186
-#: lib/tiki_web/live/admin_live/forms/form.ex:207
+#: lib/tiki_web/live/admin_live/forms/form.ex:193
+#: lib/tiki_web/live/admin_live/forms/form.ex:214
 #: lib/tiki_web/live/admin_live/forms/index.ex:62
 #: lib/tiki_web/live/admin_live/forms/index.ex:77
 #: lib/tiki_web/live/admin_live/orders/show.ex:175
@@ -1550,7 +1550,7 @@ msgstr "För närvarande stöds två betalningsmetoder: Stripe och Swish. Båda 
 msgid "What is Tiki?"
 msgstr "Vad är Tiki?"
 
-#: lib/tiki_web/live/account_live/settings.ex:155
+#: lib/tiki_web/live/account_live/settings.ex:162
 #, elixir-autogen, elixir-format
 msgid "A link to confirm your email change has been sent to the new address."
 msgstr "En länk för att bekräfta din e-postadress har skickats till den nya adressen."
@@ -1600,11 +1600,6 @@ msgstr "Skapar konto..."
 #, elixir-autogen, elixir-format
 msgid "Email change link is invalid or it has expired."
 msgstr "Länken för att ändra e-postadressen är ogiltig eller har gått ut."
-
-#: lib/tiki_web/live/account_live/settings.ex
-#, elixir-autogen, elixir-format
-msgid "Email could not be changed. The address may already be in use."
-msgstr "E-postadressen kunde inte ändras. Adressen kanske redan används."
 
 #: lib/tiki_web/live/account_live/settings.ex:83
 #, elixir-autogen, elixir-format
@@ -1823,7 +1818,7 @@ msgstr "Dina biljetter till %{event}"
 msgid "If your email is in our system, you will receive instructions for logging in shortly."
 msgstr "Om adressen finns i systemet så skickas instruktioner för att logga in."
 
-#: lib/tiki_web/live/account_live/settings.ex:121
+#: lib/tiki_web/live/account_live/settings.ex:128
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Profile updated successfully"
 msgstr "Profil uppdaterades"
@@ -2074,8 +2069,8 @@ msgid "Ticket not valid for event"
 msgstr "Biljetten är inte giltig för evenemanget"
 
 #: lib/tiki_web/live/admin_live/event/form_component.ex:133
-#: lib/tiki_web/live/admin_live/forms/form.ex:322
-#: lib/tiki_web/live/admin_live/forms/form.ex:338
+#: lib/tiki_web/live/admin_live/forms/form.ex:329
+#: lib/tiki_web/live/admin_live/forms/form.ex:345
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:119
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:168
 #, elixir-autogen, elixir-format
@@ -2088,12 +2083,12 @@ msgstr "Kunde inte generera översättning: %{reason}"
 msgid "Generate translation"
 msgstr "Generera översättning"
 
-#: lib/tiki/forms/question.ex:54
-#: lib/tiki/forms/question.ex:55
-#: lib/tiki/forms/question.ex:58
-#: lib/tiki/forms/question.ex:59
-#: lib/tiki/forms/question.ex:63
 #: lib/tiki/forms/question.ex:64
+#: lib/tiki/forms/question.ex:65
+#: lib/tiki/forms/question.ex:68
+#: lib/tiki/forms/question.ex:69
+#: lib/tiki/forms/question.ex:73
+#: lib/tiki/forms/question.ex:74
 #, elixir-autogen, elixir-format
 msgid "Number of options must be equal"
 msgstr "Antalet alternativ måste vara lika"
@@ -2105,8 +2100,8 @@ msgid "Please provide an input text to translate first."
 msgstr "Vänligen fyll i en text att översätta först."
 
 #: lib/tiki_web/live/admin_live/event/form_component.ex:189
-#: lib/tiki_web/live/admin_live/forms/form.ex:269
-#: lib/tiki_web/live/admin_live/forms/form.ex:274
+#: lib/tiki_web/live/admin_live/forms/form.ex:276
+#: lib/tiki_web/live/admin_live/forms/form.ex:281
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:170
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:189
 #, elixir-autogen, elixir-format
@@ -2600,27 +2595,27 @@ msgstr "Den här funktionen är inte aktiverad."
 msgid "Ticket type changed successfully"
 msgstr "Biljetttypen ändrades"
 
-#: lib/tiki/orders.ex:711
+#: lib/tiki/orders.ex:716
 #, elixir-autogen, elixir-format
 msgid "new ticket type not found"
 msgstr "ny biljetttyp hittades inte"
 
-#: lib/tiki/orders.ex:714
+#: lib/tiki/orders.ex:719
 #, elixir-autogen, elixir-format
 msgid "not enough tickets available for the new ticket type"
 msgstr "inte tillräckligt med biljetter tillgängliga"
 
-#: lib/tiki/orders.ex:622
+#: lib/tiki/orders.ex:627
 #, elixir-autogen, elixir-format
 msgid "ticket not found"
 msgstr "biljett hittades inte"
 
-#: lib/tiki/orders.ex:640
+#: lib/tiki/orders.ex:645
 #, elixir-autogen, elixir-format
 msgid "ticket type does not belong to the same event"
 msgstr "biljetttypen tillhör inte samma event"
 
-#: lib/tiki/orders.ex:652
+#: lib/tiki/orders.ex:657
 #, elixir-autogen, elixir-format
 msgid "ticket type is already set to this value"
 msgstr "biljetttypen är samma som innan"
@@ -2645,17 +2640,17 @@ msgstr "Tid användare har på sig att köpa tilldelade biljetter."
 msgid "Time users have to signup before tickets are allocated."
 msgstr "Tid användare har på sig att anmäla sig innan biljetter fördelas."
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:372
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:366
 #, elixir-autogen, elixir-format
 msgid "Cannot request ticket ticket types with different releases"
 msgstr "Kan inte önska biljetter som tillhör olika biljettsläpp"
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:396
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:390
 #, elixir-autogen, elixir-format
 msgid "Buy tickets"
 msgstr "Köp biljetter"
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:395
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:389
 #, elixir-autogen, elixir-format
 msgid "Request tickets"
 msgstr "Önska biljetter"
@@ -2805,7 +2800,7 @@ msgstr "Status:"
 msgid "The signup window has already closed."
 msgstr "Anmälningsfönstret har redan stängt."
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:384
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:378
 #, elixir-autogen, elixir-format
 msgid "This release is no longer accepting sign ups"
 msgstr "Detta biljettsläpp tar inte längre emot anmälningar"
@@ -2855,7 +2850,7 @@ msgstr "Du har %{count} minuter på dig att slutföra din beställning."
 msgid "You have been selected. Be sure to pay within the allocated time to claim your tickets."
 msgstr "Du har blivit vald. Se till att betala inom den angivna tiden för att säkra dina biljetter."
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:375
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:369
 #, elixir-autogen, elixir-format
 msgid "You need to be signed in to sign up for this release"
 msgstr "Du behöver vara inloggad för att anmäla dig till detta biljettsläpp"
@@ -2870,12 +2865,32 @@ msgstr "Du är i kön och väntar på tilldelning. Kolla in igen senare."
 msgid "You've been selected! Pay before %{time} to claim your spot."
 msgstr "Du har blivit vald! Betala innan %{time} för att säkra din plats."
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:378
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:372
 #, elixir-autogen, elixir-format
 msgid "You've requested too many of one ticket type"
 msgstr "Du har önskat för många av en biljetttyp"
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:381
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:375
 #, elixir-autogen, elixir-format
 msgid "You've requested too many tickets"
 msgstr "Du har önskat för många biljetter"
+
+#: lib/tiki/forms/question.ex:52
+#, elixir-autogen, elixir-format
+msgid "(archived)"
+msgstr "(arkiverad)"
+
+#: lib/tiki_web/live/account_live/settings.ex:92
+#, elixir-autogen, elixir-format
+msgid "Email could not be changed. The address may already be in use."
+msgstr "E-postadressen kunde inte ändras. Adressen kanske redan används."
+
+#: lib/tiki_web/live/admin_live/attendees/index.ex:152
+#, elixir-autogen, elixir-format
+msgid "Has not filled in ticket information"
+msgstr "Har inte fyllt i biljettinformation"
+
+#: lib/tiki_web/live/admin_live/forms/form.ex:144
+#, elixir-autogen, elixir-format
+msgid "Remove this question? It will be hidden from the form. Existing answers are kept."
+msgstr "Ta bort den här frågan? Den döljs i formuläret, men befintliga svar sparas."

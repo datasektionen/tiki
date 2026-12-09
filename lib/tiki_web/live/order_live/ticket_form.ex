@@ -20,7 +20,13 @@ defmodule TikiWeb.OrderLive.TicketForm do
           {gettext("We need some information from you to help us organize the event.")}
         </p>
       </div>
-      <.form for={@response_form} phx-submit="save" phx-change="validate" class="w-full">
+      <.form
+        for={@response_form}
+        id="ticket-form"
+        phx-submit="save"
+        phx-change="validate"
+        class="w-full"
+      >
         <div class="border-border mt-4 grid grid-cols-1 gap-6 border-b pb-8 sm:grid-cols-6">
           <div :for={question <- @form.questions} class={styling_for_question(question)}>
             <.form_input
@@ -56,7 +62,7 @@ defmodule TikiWeb.OrderLive.TicketForm do
       |> Map.update!(:ticket_type, &Localizer.localize/1)
 
     form =
-      Forms.get_form!(ticket.ticket_type.form_id)
+      Forms.get_active_form!(ticket.ticket_type.form_id)
       |> Tiki.Localizer.localize()
 
     changeset =

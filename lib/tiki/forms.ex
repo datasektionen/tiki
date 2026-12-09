@@ -53,6 +53,21 @@ defmodule Tiki.Forms do
   end
 
   @doc """
+  Gets a form with only its active (non-archived) questions, in position order.
+  Used by the form builder and by the attendee-facing form.
+  """
+  def get_active_form!(id) do
+    Repo.one!(
+      from f in Form,
+        where: f.id == ^id,
+        left_join: q in assoc(f, :questions),
+        on: is_nil(q.archived_at),
+        order_by: [asc: q.position, asc: q.id],
+        preload: [questions: q]
+    )
+  end
+
+  @doc """
   Creates a form.
 
   ## Examples
@@ -85,6 +100,7 @@ defmodule Tiki.Forms do
   def update_form(%Form{} = form, attrs) do
     form
     |> Form.changeset(attrs)
+    |> Form.archive_removed_questions()
     |> Repo.update()
   end
 
@@ -143,6 +159,7 @@ defmodule Tiki.Forms do
       from f in Form,
         where: f.id == ^form_id,
         left_join: q in assoc(f, :questions),
+        on: is_nil(q.archived_at),
         order_by: [asc: q.position, asc: q.id],
         preload: [questions: q]
 
@@ -343,7 +360,7 @@ defmodule Tiki.Forms do
           "Order name",
           "Order email",
           "Ticket type"
-          | Enum.map(form.questions, fn question -> question.name end)
+          | Enum.map(form.questions, &Tiki.Forms.Question.display_name/1)
         ]
 
         responses =
@@ -414,6 +431,20 @@ defmodule Tiki.Forms do
       forms,
       [:memory]
     )
+  end
+
+  @doc """
+  The question responses of a response, ordered by the position of their question.
+
+  The questions must be preloaded. Answers to archived questions are left out
+  unless `include_archived: true` is passed; use that for admin views.
+  """
+  def ordered_question_responses(%Response{question_responses: question_responses}, opts \\ []) do
+    include_archived? = Keyword.get(opts, :include_archived, false)
+
+    question_responses
+    |> Enum.filter(&(include_archived? or is_nil(&1.question.archived_at)))
+    |> Enum.sort_by(&{&1.question.position, &1.question.id})
   end
 
   defp form_responses_query() do

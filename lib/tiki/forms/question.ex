@@ -45,6 +45,12 @@ defmodule Tiki.Forms.Question do
     |> validate_equal_num_options()
   end
 
+  @doc "The question name, suffixed when the question has been archived."
+  def display_name(%__MODULE__{archived_at: nil, name: name}), do: name
+
+  def display_name(%__MODULE__{name: name}),
+    do: name <> " " <> gettext("(archived)")
+
   defp validate_equal_num_options(changeset) do
     options = get_field(changeset, :options)
     options_sv = get_field(changeset, :options_sv)

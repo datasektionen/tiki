@@ -70,7 +70,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
       </div>
 
       <div :for={question <- @form.questions} :if={@form} class="rounded-lg border p-4 text-sm">
-        <span class=" font-semibold">{question.name}</span>
+        <span class=" font-semibold">{Tiki.Forms.Question.display_name(question)}</span>
         <div class="mt-2 flex max-h-64 flex-col divide-y overflow-y-auto border-t pt-2">
           <%= if @response_counts[question.id] do %>
             <div

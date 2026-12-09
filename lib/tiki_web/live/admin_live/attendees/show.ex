@@ -180,8 +180,11 @@ defmodule TikiWeb.AdminLive.Attendees.Show do
           </div>
         </:item>
         <:item
-          :for={qr <- @ticket.form_response.question_responses}
-          name={Localizer.localize(qr.question).name}
+          :for={
+            qr <-
+              Tiki.Forms.ordered_question_responses(@ticket.form_response, include_archived: true)
+          }
+          name={Tiki.Forms.Question.display_name(Localizer.localize(qr.question))}
         >
           {qr}
         </:item>

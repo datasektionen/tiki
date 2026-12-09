@@ -13,8 +13,8 @@ defmodule Tiki.Forms.Form do
       on_replace: :delete,
       preload_order: [asc: :position, asc: :id]
 
-    has_many :responses, Tiki.Forms.Response, on_replace: :delete
-    has_many :ticket_types, Tiki.Tickets.TicketType, on_replace: :delete
+    has_many :responses, Tiki.Forms.Response
+    has_many :ticket_types, Tiki.Tickets.TicketType
 
     timestamps()
   end
@@ -33,6 +33,30 @@ defmodule Tiki.Forms.Form do
     |> assign_question_positions()
   end
 
+  # Questions removed in the builder are archived instead of deleted, so their
+  # answers are kept. Questions that were never saved just disappear.
+  def archive_removed_questions(changeset) do
+    case changeset.changes do
+      %{questions: questions} ->
+        now = DateTime.utc_now(:second)
+
+        questions =
+          Enum.map(questions, fn
+            %{action: :replace, data: %{id: id}} = question when not is_nil(id) ->
+              %{question | action: :update} |> change(archived_at: now)
+
+            question ->
+              question
+          end)
+
+        # Not put_assoc/3: Ecto refuses to re-put changesets that were already built.
+        %{changeset | changes: %{changeset.changes | questions: questions}}
+
+      _ ->
+        changeset
+    end
+  end
+
   # Ecto discards child changesets without changes, which would also discard a
   # reorder-only edit. Forcing a change on `position` keeps them (and their order);
   # the real value is assigned in assign_question_positions/1.
@@ -42,22 +66,24 @@ defmodule Tiki.Forms.Form do
     |> force_change(:position, question.position)
   end
 
-  # Positions follow the order of the questions in the changeset.
+  # Positions follow the order of the questions in the changeset. Works on the
+  # already-built changes (not put_assoc/3, which refuses :replace changesets).
   defp assign_question_positions(changeset) do
-    case Map.has_key?(changeset.changes, :questions) &&
-           get_assoc(changeset, :questions, :changeset) do
-      falsy when falsy in [false, []] ->
+    case changeset.changes do
+      %{questions: questions} ->
+        {questions, _} =
+          Enum.map_reduce(questions, 0, fn
+            %{action: action} = question, i when action in [:insert, :update] ->
+              {put_change(question, :position, i), i + 1}
+
+            question, i ->
+              {question, i}
+          end)
+
+        %{changeset | changes: %{changeset.changes | questions: questions}}
+
+      _ ->
         changeset
-
-      questions ->
-        {kept, removed} = Enum.split_with(questions, &(&1.action in [:insert, :update]))
-
-        kept =
-          kept
-          |> Enum.with_index()
-          |> Enum.map(fn {question, i} -> put_change(question, :position, i) end)
-
-        put_assoc(changeset, :questions, kept ++ removed)
     end
   end
 end

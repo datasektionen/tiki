@@ -1,5 +1,6 @@
 defmodule Tiki.FormsTest do
   use Tiki.DataCase
+  import Ecto.Query
 
   describe "form" do
     import Tiki.FormsFixtures
@@ -500,6 +501,152 @@ defmodule Tiki.FormsTest do
       {:ok, _} = Tiki.Forms.delete_form(form)
 
       assert Tiki.Events.get_event!(event.id).default_form_id == nil
+    end
+  end
+
+  describe "archiving questions" do
+    import Tiki.FormsFixtures
+
+    defp question_attrs(name), do: %{name: name, name_sv: name, type: "text"}
+
+    test "removing an answered question archives it and keeps its answers" do
+      response =
+        response_fixture(%{form: %{questions: [question_attrs("a"), question_attrs("b")]}})
+
+      form = Tiki.Forms.get_active_form!(response.form_id)
+      [a, b] = form.questions
+
+      assert {:ok, _} =
+               Tiki.Forms.update_form(form, %{
+                 "questions" => %{
+                   "0" => %{"id" => a.id},
+                   "1" => %{"id" => b.id}
+                 },
+                 "questions_drop" => ["0"]
+               })
+
+      archived = Tiki.Repo.get!(Tiki.Forms.Question, a.id)
+      assert archived.archived_at
+
+      assert Tiki.Repo.aggregate(
+               from(qr in Tiki.Forms.QuestionResponse, where: qr.question_id == ^a.id),
+               :count
+             ) == 1
+
+      assert [%{id: id}] = Tiki.Forms.get_active_form!(form.id).questions
+      assert id == b.id
+
+      # still available for summaries and exports, labelled as archived
+      all = Tiki.Forms.get_form!(form.id).questions
+      assert Enum.map(all, & &1.id) == [a.id, b.id]
+      assert Tiki.Forms.Question.display_name(archived) =~ "archived"
+    end
+
+    test "removing a never-saved question just drops it" do
+      event = Tiki.EventsFixtures.event_fixture()
+
+      {:ok, form} =
+        Tiki.Forms.create_form(event.id, %{
+          name: "n",
+          description: "d",
+          questions: [question_attrs("a")]
+        })
+
+      [a] = form.questions
+
+      assert {:ok, form} =
+               Tiki.Forms.update_form(form, %{
+                 "questions" => %{"0" => %{"id" => a.id}, "1" => question_attrs("new")},
+                 "questions_drop" => ["1"]
+               })
+
+      assert [%{name: "a"}] = Tiki.Forms.get_form!(form.id).questions
+
+      assert Tiki.Repo.aggregate(
+               from(q in Tiki.Forms.Question, where: q.form_id == ^form.id),
+               :count
+             ) == 1
+    end
+  end
+
+  describe "archived questions for attendees" do
+    import Tiki.FormsFixtures
+
+    defp text_q(name, opts \\ []),
+      do: Map.merge(%{name: name, name_sv: name, type: "text"}, Map.new(opts))
+
+    test "an archived required question does not block submitting" do
+      {ticket, form} =
+        ticket_with_form_fixture([text_q("old", required: true), text_q("current")])
+
+      [old, current] = form.questions
+      archive_question!(old)
+
+      assert {:ok, response} =
+               Tiki.Forms.submit_response(form.id, ticket.id, %{
+                 "#{current.id}" => "hello"
+               })
+
+      assert [%{question_id: id, answer: "hello"}] = response.question_responses
+      assert id == current.id
+    end
+
+    test "answers to archived questions are not stored when submitting" do
+      {ticket, form} = ticket_with_form_fixture([text_q("old"), text_q("current")])
+      [old, current] = form.questions
+      archive_question!(old)
+
+      assert {:ok, response} =
+               Tiki.Forms.submit_response(form.id, ticket.id, %{
+                 "#{old.id}" => "stale",
+                 "#{current.id}" => "fresh"
+               })
+
+      assert [%{answer: "fresh"}] = response.question_responses
+    end
+
+    test "re-submitting drops the answer to a question archived in the meantime" do
+      {ticket, form} = ticket_with_form_fixture([text_q("old"), text_q("current")])
+      [old, current] = form.questions
+
+      {:ok, response} =
+        Tiki.Forms.submit_response(form.id, ticket.id, %{
+          "#{old.id}" => "a",
+          "#{current.id}" => "b"
+        })
+
+      archive_question!(old)
+
+      assert {:ok, updated} =
+               Tiki.Forms.update_form_response(response, %{"#{current.id}" => "c"})
+
+      assert [%{answer: "c"}] = updated.question_responses
+    end
+
+    test "ordered_question_responses/2 sorts by position and hides archived by default" do
+      {ticket, form} =
+        ticket_with_form_fixture([text_q("first"), text_q("second"), text_q("third")])
+
+      [first, second, third] = form.questions
+
+      # answered out of order
+      {:ok, response} =
+        Tiki.Forms.submit_response(form.id, ticket.id, %{
+          "#{third.id}" => "3",
+          "#{first.id}" => "1",
+          "#{second.id}" => "2"
+        })
+
+      archive_question!(second)
+
+      response = Tiki.Repo.preload(response, [question_responses: :question], force: true)
+
+      assert response |> Tiki.Forms.ordered_question_responses() |> Enum.map(& &1.answer) ==
+               ["1", "3"]
+
+      assert response
+             |> Tiki.Forms.ordered_question_responses(include_archived: true)
+             |> Enum.map(& &1.answer) == ["1", "2", "3"]
     end
   end
 end

@@ -302,13 +302,15 @@ defmodule TikiWeb.OrderLive.Show do
   def handle_params(_, _, socket), do: {:noreply, socket}
 
   defp response_name(response) do
-    response.question_responses
+    response
+    |> Tiki.Forms.ordered_question_responses()
     |> Enum.find(%{}, fn qr -> qr.question.type == :attendee_name end)
     |> Map.get(:answer, "")
   end
 
   defp response_email(response) do
-    response.question_responses
+    response
+    |> Tiki.Forms.ordered_question_responses()
     |> Enum.find(%{}, fn qr -> qr.question.type == :email end)
     |> Map.get(:answer, "")
   end
