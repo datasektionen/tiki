@@ -53,8 +53,11 @@ defmodule TikiWeb.OrderLive.Ticket do
           {gettext("Ticket information")}
         </h2>
         <hr role="presentation" class="border-border mt-4 w-full border-t" />
-        <dl class="text-sm/6 grid grid-cols-1 sm:grid-cols-[min(50%,theme(spacing.80))_auto] sm:text-sm/6">
-          <%= for qr <- @ticket.form_response.question_responses do %>
+        <dl
+          id="ticket-information"
+          class="text-sm/6 grid grid-cols-1 sm:grid-cols-[min(50%,theme(spacing.80))_auto] sm:text-sm/6"
+        >
+          <%= for qr <- Tiki.Forms.ordered_question_responses(@ticket.form_response) do %>
             <dt class="border-border text-muted-foreground col-start-1 border-t pt-3 first:border-none sm:py-3">
               {Localizer.localize(qr.question).name}
             </dt>

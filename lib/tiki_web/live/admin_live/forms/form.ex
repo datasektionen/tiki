@@ -139,8 +139,15 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 name="form[questions_drop][]"
                 value={f_nested.index}
                 phx-click={JS.dispatch("change")}
+                data-confirm={
+                  f_nested.data.id &&
+                    gettext(
+                      "Remove this question? It will be hidden from the form. Existing answers are kept."
+                    )
+                }
                 type="button"
                 class="px-2"
+                id={"remove-question-#{f_nested.index}"}
               >
                 <.icon name="hero-trash" class="text-foreground h-5 w-5" />
               </button>
@@ -189,7 +196,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
   end
 
   defp apply_action(socket, :edit, %{"form_id" => form_id}) do
-    form = Forms.get_form!(form_id)
+    form = Forms.get_active_form!(form_id)
     changeset = Forms.change_form(form)
     %{event: event} = socket.assigns
 
