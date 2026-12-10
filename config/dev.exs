@@ -137,7 +137,7 @@ config :imgproxy,
 
 # Defaults to OpenAI (needs OPENAI_API_KEY).
 # Set TRANSLATIONS_MODEL=<provider>:<model id> to use another one, e.g. a local model: lmstudio:qwen3.5-2b
+# Translations are off until the :llm_translations feature flag is enabled.
 if translations_model = System.get_env("TRANSLATIONS_MODEL") do
-  [provider, id] = String.split(translations_model, ":", parts: 2)
-  config :tiki, Tiki.Translations, model: %{provider: String.to_atom(provider), id: id}
+  config :tiki, Tiki.Translations, model: translations_model
 end

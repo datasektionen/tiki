@@ -162,7 +162,11 @@ if config_env() == :prod do
 
   config :swoosh, :api_client, Swoosh.ApiClient.Req
 
-  # Langchain config
-
-  System.get_env("OPENAI_API_KEY") || raise "OPENAI_API_KEY is not set"
+  # LLM translations, switched on/off with the :llm_translations feature flag.
+  # TRANSLATIONS_MODEL is a "provider:model" string, e.g. openai:gpt-5.6-luna or
+  # anthropic:claude-haiku-5-5. The provider's API key (OPENAI_API_KEY,
+  # ANTHROPIC_API_KEY, ...) must be set too.
+  if translations_model = System.get_env("TRANSLATIONS_MODEL") do
+    config :tiki, Tiki.Translations, model: translations_model
+  end
 end

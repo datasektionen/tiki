@@ -459,6 +459,17 @@ defmodule TikiWeb.Forms.BuilderTest do
       assert input_value(view, "form[questions][0][name_sv]") == "first"
     end
 
+    test "hides the translate buttons when translations are disabled", %{
+      conn: conn,
+      event: event,
+      form: form
+    } do
+      TranslationsMock.disable()
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      refute has_element?(view, "#translate-form_questions_1_name_sv")
+    end
+
     test "shows the pending state and never writes a placeholder", %{
       conn: conn,
       event: event,
