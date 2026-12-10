@@ -425,32 +425,6 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
     end
   end
 
-  describe "embedded shop" do
-    test "paying goes to the embedded order page, with no details step", %{conn: conn} do
-      {order, _form} = paid_order_fixture([], 2)
-
-      assert {:error, {:live_redirect, %{to: to}}} =
-               live(conn, ~p"/embed/events/#{order.event_id}/purchase/#{order.id}")
-
-      assert to == ~p"/embed/orders/#{order.id}"
-    end
-
-    test "the embedded order page opens the attendees page in a new tab", %{conn: conn} do
-      {order, _form} = paid_order_fixture([], 2)
-      [first | _] = sorted_tickets(order)
-
-      {:ok, view, _html} = live(conn, ~p"/embed/orders/#{order.id}")
-
-      assert has_element?(view, ~s|a[href="#{attendees_path(first)}"][target="_blank"]|)
-    end
-
-    test "has no embedded attendees page", %{conn: conn} do
-      {order, _form} = paid_order_fixture([], 1)
-
-      assert conn |> get("/embed/orders/#{order.id}/attendees") |> response(404)
-    end
-  end
-
   describe "links" do
     test "the old form URL redirects to the ticket on the attendees page", %{conn: conn} do
       {order, _form} = paid_order_fixture([], 1)

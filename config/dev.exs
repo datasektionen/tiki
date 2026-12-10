@@ -75,8 +75,6 @@ config :tiki,
   # Url to Hive, use different url for development
   hive_url: System.get_env("HIVE_URL", "https://hive.datasektionen.se/api/v1"),
   hive_api_token: System.get_env("HIVE_API_TOKEN"),
-  # Allowed origins for embedded iframes. If you want more, add them here, separated by spaces.
-  allowed_origins: System.get_env("ALLOWED_ORIGINS", "http://localhost:4001"),
   # Config for Stripe
   stripe_api_key: System.get_env("STRIPE_API_KEY"),
   stripe_public_key: System.get_env("STRIPE_PUBLIC_KEY"),

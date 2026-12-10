@@ -282,13 +282,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
     case Tickets.request_tickets(socket.assigns.current_scope, event_id, to_purchase) do
       {:ok, {:order, order}} ->
         to =
-          case socket.assigns[:embedded] do
-            nil ->
-              ~p"/events/#{event_id}/purchase/#{order}?#{%{"promo_codes" => socket.assigns.promo_codes}}"
-
-            true ->
-              ~p"/embed/events/#{event_id}/purchase/#{order}"
-          end
+          ~p"/events/#{event_id}/purchase/#{order}?#{%{"promo_codes" => socket.assigns.promo_codes}}"
 
         {:noreply, push_navigate(socket, to: to)}
 

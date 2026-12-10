@@ -54,7 +54,7 @@ defmodule TikiWeb.PurchaseLive.PurchaseComponent do
       <.dialog
         id="purchase-modal"
         show
-        on_cancel={JS.push("cancel", target: @myself) |> JS.dispatch("embedded:close")}
+        on_cancel={JS.push("cancel", target: @myself)}
         safe
       >
         <div :if={@order.status == :cancelled} class="flex w-full flex-col gap-2">
@@ -294,10 +294,7 @@ defmodule TikiWeb.PurchaseLive.PurchaseComponent do
   def handle_event("cancel", _params, socket) do
     Orders.maybe_cancel_order(socket.assigns.order.id)
 
-    case socket.assigns.action do
-      :embedded_purchase -> {:noreply, socket}
-      _ -> {:noreply, socket |> push_patch(to: ~p"/events/#{socket.assigns.event}")}
-    end
+    {:noreply, push_patch(socket, to: ~p"/events/#{socket.assigns.event}")}
   end
 
   defp countdown_minutes(nil), do: 0
