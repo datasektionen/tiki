@@ -427,8 +427,13 @@ defmodule Tiki.Forms do
       |> Repo.all()
       |> Enum.map(fn form ->
         # Archived questions are only exported if someone answered them.
+        # Responses store an (empty) answer for every question, so only count real ones.
         answered_ids =
-          form.responses |> Enum.flat_map(& &1.answers) |> MapSet.new(& &1.question_id)
+          for response <- form.responses,
+              answer <- response.answers,
+              answer.values != [],
+              into: MapSet.new(),
+              do: answer.question_id
 
         questions =
           Enum.filter(form.questions, &(is_nil(&1.archived_at) or &1.id in answered_ids))
@@ -470,7 +475,8 @@ defmodule Tiki.Forms do
           |> CsvParser.dump_to_iodata()
           |> IO.iodata_to_binary()
 
-        {String.to_charlist(safe_file_name(form.name) <> "-responses.csv"), csv}
+        # Prefixed with the id: two forms may have the same name.
+        {String.to_charlist("#{form.id}-#{safe_file_name(form.name)}-responses.csv"), csv}
       end)
 
     # Also export all tickets that have not gotten a form response

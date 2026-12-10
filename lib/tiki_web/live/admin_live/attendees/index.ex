@@ -17,7 +17,12 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
         {gettext("Sold tickets")}
       </.card_title>
 
-      <.form for={%{}} phx-change="filter" class="flex flex-row items-center gap-2 sm:col-span-6">
+      <.form
+        for={%{}}
+        id="attendee-search"
+        phx-change="filter"
+        class="flex flex-row items-center gap-2 sm:col-span-6"
+      >
         <.leading_logo_input
           name="query"
           value={@query}
