@@ -82,7 +82,7 @@ defmodule TikiWeb.OrderLive.Ticket do
         <% end %>
       </div>
 
-      <.link {@form_link}>
+      <.link navigate={form_path(@ticket)}>
         <.button id="ticket-edit-details" variant="secondary">
           {if @ticket.form_response, do: gettext("Edit details"), else: gettext("Fill in details")}
         </.button>
@@ -98,13 +98,6 @@ defmodule TikiWeb.OrderLive.Ticket do
       Orders.get_ticket!(ticket_id)
       |> Tiki.Repo.preload(ticket_type: [ticket_batch: :event])
 
-    embedded? = socket.assigns.live_action == :embedded_show
-
-    order_url =
-      if embedded?,
-        do: ~p"/embed/orders/#{ticket.order_id}",
-        else: ~p"/orders/#{ticket.order_id}"
-
     details_required =
       is_nil(ticket.form_response) and
         MapSet.member?(
@@ -114,8 +107,7 @@ defmodule TikiWeb.OrderLive.Ticket do
 
     {:ok,
      assign(socket, ticket: ticket, details_required: details_required)
-     |> assign(form_link: form_link(ticket, embedded?))
-     |> assign(return_to: order_url)}
+     |> assign(return_to: ~p"/orders/#{ticket.order_id}")}
   end
 
   defp information_rows(response) do
@@ -124,11 +116,8 @@ defmodule TikiWeb.OrderLive.Ticket do
           do: {row.question.name, Enum.join(row.values, ", ")}
   end
 
-  # The attendees page isn't embeddable, so the embedded shop opens it in a new tab.
-  defp form_link(ticket, embedded?) do
+  defp form_path(ticket) do
     query = %{ticket: ticket.id, return_to: ~p"/tickets/#{ticket}"}
-    path = ~p"/orders/#{ticket.order_id}/attendees?#{query}"
-
-    if embedded?, do: %{href: path, target: "_blank"}, else: %{navigate: path}
+    ~p"/orders/#{ticket.order_id}/attendees?#{query}"
   end
 end

@@ -14,7 +14,7 @@ defmodule TikiWeb.EventLive.Show do
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <div :if={@live_action not in [:embedded, :embedded_purchase]} class="flex flex-col gap-4">
+    <div class="flex flex-col gap-4">
       <h1 class="text-2xl font-bold leading-9">{@event.name}</h1>
       <div class="flex flex-col items-start gap-4 lg:grid lg:grid-cols-3">
         <div class="col-span-2 flex flex-col gap-4">
@@ -83,20 +83,9 @@ defmodule TikiWeb.EventLive.Show do
     </div>
 
     <.live_component
-      :if={@live_action == :embedded}
-      embedded
-      module={TicketsComponent}
-      id="tickets-component"
-      current_user={@current_user}
-      event={@event}
-      order={@order}
-    />
-
-    <.live_component
-      :if={@live_action in [:purchase, :embedded_purchase]}
+      :if={@live_action == :purchase}
       module={TikiWeb.PurchaseLive.PurchaseComponent}
       current_user={@current_user}
-      action={@live_action}
       id={@event.id}
       event={@event}
       order={@order}
@@ -166,13 +155,7 @@ defmodule TikiWeb.EventLive.Show do
     |> assign(:page_title, socket.assigns.event.name)
   end
 
-  def apply_action(socket, :embedded, _params) do
-    socket
-    |> assign(:page_title, socket.assigns.event.name)
-  end
-
-  def apply_action(socket, purchase_action, %{"order_id" => order_id})
-      when purchase_action in [:purchase, :embedded_purchase] do
+  def apply_action(socket, :purchase, %{"order_id" => order_id}) do
     order = Orders.get_order!(order_id)
 
     if connected?(socket) do
@@ -181,7 +164,7 @@ defmodule TikiWeb.EventLive.Show do
 
     case order.status do
       :paid ->
-        push_navigate(socket, to: paid_order_path(order, socket.assigns.live_action))
+        push_navigate(socket, to: paid_order_path(order))
 
       _ ->
         assign(socket, order: order)
@@ -221,7 +204,7 @@ defmodule TikiWeb.EventLive.Show do
     if order.status == :paid do
       {:noreply,
        put_flash(socket, :info, gettext("Order paid!"))
-       |> push_navigate(to: paid_order_path(order, socket.assigns.live_action))}
+       |> push_navigate(to: paid_order_path(order))}
     else
       {:noreply, assign(socket, order: order)}
     end
@@ -275,10 +258,7 @@ defmodule TikiWeb.EventLive.Show do
   end
 
   # After paying, buyers first fill in the details of tickets that have none.
-  defp paid_order_path(order, live_action) when live_action in [:embedded, :embedded_purchase],
-    do: ~p"/embed/orders/#{order.id}"
-
-  defp paid_order_path(order, _live_action) do
+  defp paid_order_path(order) do
     if Tiki.Forms.order_missing_details?(order.id),
       do: ~p"/orders/#{order.id}/attendees?from=checkout",
       else: ~p"/orders/#{order.id}"

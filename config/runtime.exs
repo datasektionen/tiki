@@ -38,7 +38,6 @@ if config_env() == :prod do
   config :tiki,
     hive_url: System.get_env("HIVE_URL", "https://hive.datasektionen.se/api/v1"),
     hive_api_token: hive_api_token,
-    allowed_origins: System.get_env("ALLOWED_ORIGINS", "https://metaspexet.se"),
     metrics_port: metrics_port
 
   config :tiki, Tiki.Repo,

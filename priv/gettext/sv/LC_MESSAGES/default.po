@@ -67,7 +67,7 @@ msgstr "Besökare"
 #: lib/tiki_web/components/sidebar.ex:163
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:170
 #: lib/tiki_web/live/admin_live/reports/index.ex:43
-#: lib/tiki_web/live/order_live/show.ex:219
+#: lib/tiki_web/live/order_live/show.ex:216
 #, elixir-autogen, elixir-format
 msgid "Event"
 msgstr "Evenemang"
@@ -112,7 +112,7 @@ msgstr "Inställningar"
 #: lib/tiki_web/live/admin_live/orders/show.ex:18
 #: lib/tiki_web/live/admin_live/ticket/index.ex:17
 #: lib/tiki_web/live/admin_live/ticket/index.ex:147
-#: lib/tiki_web/live/order_live/show.ex:68
+#: lib/tiki_web/live/order_live/show.ex:65
 #: lib/tiki_web/live/purchase_live/tickets_component.ex:12
 #: lib/tiki_web/live/purchase_live/tickets_component.ex:125
 #, elixir-autogen, elixir-format
@@ -166,8 +166,8 @@ msgstr "Plats"
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:31
 #: lib/tiki_web/live/admin_live/users/index.ex:47
 #: lib/tiki_web/live/order_live/attendees.ex:267
-#: lib/tiki_web/live/order_live/show.ex:96
-#: lib/tiki_web/live/order_live/ticket.ex:122
+#: lib/tiki_web/live/order_live/show.ex:93
+#: lib/tiki_web/live/order_live/ticket.ex:114
 #: lib/tiki_web/live/purchase_live/purchase_component.ex:148
 #, elixir-autogen, elixir-format
 msgid "Name"
@@ -455,7 +455,7 @@ msgstr "från förra månaden"
 #: lib/tiki_web/live/admin_live/users/form_component.ex:29
 #: lib/tiki_web/live/admin_live/users/index.ex:46
 #: lib/tiki_web/live/order_live/attendees.ex:271
-#: lib/tiki_web/live/order_live/ticket.ex:122
+#: lib/tiki_web/live/order_live/ticket.ex:114
 #: lib/tiki_web/live/purchase_live/purchase_component.ex:155
 #: lib/tiki_web/live/user_live/registration.ex:27
 #, elixir-autogen, elixir-format
@@ -570,7 +570,6 @@ msgid "New Ticket type"
 msgstr "Ny biljettyp"
 
 #: lib/tiki_web/components/dialog.ex:100
-#: lib/tiki_web/components/layouts/embedded.html.heex:22
 #: lib/tiki_web/live/admin_live/forms/index.ex:34
 #: lib/tiki_web/live/admin_live/team/index.ex:30
 #: lib/tiki_web/live/admin_live/team/members.ex:71
@@ -715,7 +714,7 @@ msgid "must have the @ sign and no spaces"
 msgstr "Måste innehålla @-tecken och inga mellanslag"
 
 #: lib/tiki/orders/order_notifier.ex:118
-#: lib/tiki_web/live/order_live/show.ex:262
+#: lib/tiki_web/live/order_live/show.ex:259
 #: lib/tiki_web/live/purchase_live/purchase_component.ex:102
 #, elixir-autogen, elixir-format
 msgid "Total"
@@ -905,7 +904,7 @@ msgstr "Besökaren har inte fyllt i obligatorisk biljettinformation"
 msgid "Back to order"
 msgstr "Tillbaka till din order"
 
-#: lib/tiki_web/live/order_live/show.ex:143
+#: lib/tiki_web/live/order_live/show.ex:140
 #, elixir-autogen, elixir-format
 msgid "Billing summary"
 msgstr "Betalsammanfattning"
@@ -916,7 +915,7 @@ msgstr "Betalsammanfattning"
 msgid "Card details"
 msgstr "Kortuppgifter"
 
-#: lib/tiki_web/live/order_live/show.ex:106
+#: lib/tiki_web/live/order_live/show.ex:103
 #, elixir-autogen, elixir-format
 msgid "Contact information"
 msgstr "Kontaktuppgifter"
@@ -926,13 +925,13 @@ msgstr "Kontaktuppgifter"
 msgid "Edit details"
 msgstr "Redigera uppgifter"
 
-#: lib/tiki_web/live/order_live/show.ex:353
+#: lib/tiki_web/live/order_live/show.ex:350
 #, elixir-autogen, elixir-format
 msgid "Expires"
 msgstr "Förfaller"
 
 #: lib/tiki_web/live/order_live/attendees.ex:178
-#: lib/tiki_web/live/order_live/show.ex:135
+#: lib/tiki_web/live/order_live/show.ex:132
 #, elixir-autogen, elixir-format
 msgid "Fill in"
 msgstr "Fyll i"
@@ -964,7 +963,7 @@ msgstr "Laddar..."
 msgid "Order"
 msgstr "Beställning"
 
-#: lib/tiki_web/live/order_live/show.ex:150
+#: lib/tiki_web/live/order_live/show.ex:147
 #, elixir-autogen, elixir-format
 msgid "Order information"
 msgstr "Beställningsinformation"
@@ -975,17 +974,17 @@ msgstr "Beställningsinformation"
 msgid "Order number"
 msgstr "Ordernummer"
 
-#: lib/tiki_web/live/event_live/show.ex:223
+#: lib/tiki_web/live/event_live/show.ex:206
 #, elixir-autogen, elixir-format
 msgid "Order paid!"
 msgstr "Beställningen är betald!"
 
-#: lib/tiki_web/live/order_live/show.ex:198
+#: lib/tiki_web/live/order_live/show.ex:195
 #, elixir-autogen, elixir-format
 msgid "Order total"
 msgstr "Ordersumma"
 
-#: lib/tiki_web/live/order_live/show.ex:163
+#: lib/tiki_web/live/order_live/show.ex:160
 #, elixir-autogen, elixir-format
 msgid "Payment information"
 msgstr "Betalningsinformation"
@@ -1003,7 +1002,7 @@ msgstr "Anmälde sig vid"
 msgid "Stripe payment reference"
 msgstr "Betalningsreferens för Stripe"
 
-#: lib/tiki_web/live/order_live/show.ex:183
+#: lib/tiki_web/live/order_live/show.ex:180
 #, elixir-autogen, elixir-format
 msgid "Subtotal"
 msgstr "Subtotal"
@@ -1015,7 +1014,7 @@ msgid "Swish payment reference"
 msgstr "Betalningsreferens för Swish"
 
 #: lib/tiki/orders/order_notifier.ex:61
-#: lib/tiki_web/live/order_live/show.ex:20
+#: lib/tiki_web/live/order_live/show.ex:17
 #, elixir-autogen, elixir-format
 msgid "Thank you for your order!"
 msgstr "Tack för din beställning!"
@@ -1024,7 +1023,7 @@ msgstr "Tack för din beställning!"
 #: lib/tiki_web/live/admin_live/attendees/show.ex:362
 #: lib/tiki_web/live/admin_live/orders/show.ex:46
 #: lib/tiki_web/live/admin_live/orders/show.ex:78
-#: lib/tiki_web/live/order_live/show.ex:172
+#: lib/tiki_web/live/order_live/show.ex:169
 #, elixir-autogen, elixir-format
 msgid "There was an error loading the payment method"
 msgstr "Det gick inte att ladda betalningsmetoden"
@@ -1048,12 +1047,12 @@ msgstr "Biljettinformation"
 msgid "Ticket type"
 msgstr "Biljettyp"
 
-#: lib/tiki_web/live/order_live/show.ex:191
+#: lib/tiki_web/live/order_live/show.ex:188
 #, elixir-autogen, elixir-format
 msgid "VAT"
 msgstr "Moms"
 
-#: lib/tiki_web/live/order_live/show.ex:129
+#: lib/tiki_web/live/order_live/show.ex:126
 #: lib/tiki_web/live/order_live/ticket.ex:78
 #, elixir-autogen, elixir-format
 msgid "You need to fill in attendance information for this ticket"
@@ -1198,7 +1197,7 @@ msgstr "biljetter"
 msgid "to your account now."
 msgstr "till ditt konto nu."
 
-#: lib/tiki_web/live/order_live/show.ex:32
+#: lib/tiki_web/live/order_live/show.ex:29
 #, elixir-autogen, elixir-format
 msgid "Order placed"
 msgstr "Beställd"
@@ -1666,7 +1665,7 @@ msgid "the mailbox page"
 msgstr "e-postsidan"
 
 #: lib/tiki/orders/order_notifier.ex:93
-#: lib/tiki_web/live/order_live/show.ex:229
+#: lib/tiki_web/live/order_live/show.ex:226
 #, elixir-autogen, elixir-format
 msgid "Buyer"
 msgstr "Köpare"
@@ -1727,19 +1726,19 @@ msgid "Order Date"
 msgstr "Orderdatum"
 
 #: lib/tiki/orders/order_notifier.ex:95
-#: lib/tiki_web/live/order_live/show.ex:224
+#: lib/tiki_web/live/order_live/show.ex:221
 #, elixir-autogen, elixir-format
 msgid "Order reference"
 msgstr "Orderreferens"
 
 #: lib/tiki/orders/order_notifier.ex:90
-#: lib/tiki_web/live/order_live/show.ex:215
+#: lib/tiki_web/live/order_live/show.ex:212
 #, elixir-autogen, elixir-format
 msgid "Receipt"
 msgstr "Kvitto"
 
 #: lib/tiki/orders/order_notifier.ex:94
-#: lib/tiki_web/live/order_live/show.ex:234
+#: lib/tiki_web/live/order_live/show.ex:231
 #, elixir-autogen, elixir-format
 msgid "Seller"
 msgstr "Säljare"
@@ -1841,23 +1840,23 @@ msgstr "Jag godkänner"
 msgid "the terms of service"
 msgstr "köp och leveransvillkoren"
 
-#: lib/tiki_web/live/order_live/show.ex:272
+#: lib/tiki_web/live/order_live/show.ex:269
 #, elixir-autogen, elixir-format
 msgid "Incl. VAT"
 msgstr "Inkl moms"
 
-#: lib/tiki_web/live/order_live/show.ex:235
+#: lib/tiki_web/live/order_live/show.ex:232
 #, elixir-autogen, elixir-format
 msgid "Konglig Datasektionen (Org id. 802412-7709)\nFack vid THS\n100 44 Stockholm"
 msgstr "Konglig Datasektionen (Org-nr. 802412-7709)\nFack vid THS\n100 44 Stockholm"
 
-#: lib/tiki_web/live/order_live/show.ex:241
+#: lib/tiki_web/live/order_live/show.ex:238
 #, elixir-autogen, elixir-format
 msgid "Purchase date"
 msgstr "Köpdatum"
 
-#: lib/tiki_web/live/order_live/show.ex:27
-#: lib/tiki_web/live/order_live/show.ex:43
+#: lib/tiki_web/live/order_live/show.ex:24
+#: lib/tiki_web/live/order_live/show.ex:40
 #, elixir-autogen, elixir-format
 msgid "View receipt"
 msgstr "Kvitto"
@@ -1981,7 +1980,7 @@ msgid "Checked in: %{name}"
 msgstr "Incheckad: %{name}"
 
 #: lib/tiki_web/live/admin_live/attendees/show.ex:383
-#: lib/tiki_web/live/order_live/show.ex:313
+#: lib/tiki_web/live/order_live/show.ex:310
 #, elixir-autogen, elixir-format
 msgid "Free"
 msgstr "Gratis"
@@ -2604,17 +2603,17 @@ msgstr "Tid användare har på sig att köpa tilldelade biljetter."
 msgid "Time users have to signup before tickets are allocated."
 msgstr "Tid användare har på sig att anmäla sig innan biljetter fördelas."
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:366
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:360
 #, elixir-autogen, elixir-format
 msgid "Cannot request ticket ticket types with different releases"
 msgstr "Kan inte önska biljetter som tillhör olika biljettsläpp"
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:390
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:384
 #, elixir-autogen, elixir-format
 msgid "Buy tickets"
 msgstr "Köp biljetter"
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:389
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:383
 #, elixir-autogen, elixir-format
 msgid "Request tickets"
 msgstr "Önska biljetter"
@@ -2764,7 +2763,7 @@ msgstr "Status:"
 msgid "The signup window has already closed."
 msgstr "Anmälningsfönstret har redan stängt."
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:378
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:372
 #, elixir-autogen, elixir-format
 msgid "This release is no longer accepting sign ups"
 msgstr "Detta biljettsläpp tar inte längre emot anmälningar"
@@ -2814,7 +2813,7 @@ msgstr "Du har %{count} minuter på dig att slutföra din beställning."
 msgid "You have been selected. Be sure to pay within the allocated time to claim your tickets."
 msgstr "Du har blivit vald. Se till att betala inom den angivna tiden för att säkra dina biljetter."
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:369
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:363
 #, elixir-autogen, elixir-format
 msgid "You need to be signed in to sign up for this release"
 msgstr "Du behöver vara inloggad för att anmäla dig till detta biljettsläpp"
@@ -2829,12 +2828,12 @@ msgstr "Du är i kön och väntar på tilldelning. Kolla in igen senare."
 msgid "You've been selected! Pay before %{time} to claim your spot."
 msgstr "Du har blivit vald! Betala innan %{time} för att säkra din plats."
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:372
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:366
 #, elixir-autogen, elixir-format
 msgid "You've requested too many of one ticket type"
 msgstr "Du har önskat för många av en biljetttyp"
 
-#: lib/tiki_web/live/purchase_live/tickets_component.ex:375
+#: lib/tiki_web/live/purchase_live/tickets_component.ex:369
 #, elixir-autogen, elixir-format
 msgid "You've requested too many tickets"
 msgstr "Du har önskat för många biljetter"
@@ -2908,7 +2907,7 @@ msgstr "Formuläret används av en eller flera biljettyper."
 msgid "This form has responses and can't be deleted."
 msgstr "Formuläret har svar och kan inte tas bort."
 
-#: lib/tiki_web/live/order_live/show.ex:130
+#: lib/tiki_web/live/order_live/show.ex:127
 #: lib/tiki_web/live/order_live/ticket.ex:79
 #, elixir-autogen, elixir-format
 msgid "Confirm attendee details"
@@ -2919,7 +2918,7 @@ msgstr "Bekräfta deltagaruppgifter"
 msgid "%{done} of %{total} tickets done"
 msgstr "%{done} av %{total} biljetter klara"
 
-#: lib/tiki_web/live/order_live/show.ex:54
+#: lib/tiki_web/live/order_live/show.ex:51
 #, elixir-autogen, elixir-format
 msgid "1 ticket still needs attendee details"
 msgid_plural "%{count} tickets still need attendee details"
@@ -2942,7 +2941,7 @@ msgstr "Klar"
 msgid "Fill in attendee details"
 msgstr "Fyll i deltagaruppgifter"
 
-#: lib/tiki_web/live/order_live/show.ex:62
+#: lib/tiki_web/live/order_live/show.ex:59
 #: lib/tiki_web/live/order_live/ticket.ex:87
 #, elixir-autogen, elixir-format
 msgid "Fill in details"

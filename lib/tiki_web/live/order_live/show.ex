@@ -11,10 +11,7 @@ defmodule TikiWeb.OrderLive.Show do
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <div
-      class="space-y-2 sm:flex sm:items-baseline sm:justify-between sm:space-y-0 sm:px-0"
-      phx-mounted={JS.dispatch("embedded:order", detail: %{order: @order.id})}
-    >
+    <div class="space-y-2 sm:flex sm:items-baseline sm:justify-between sm:space-y-0 sm:px-0">
       <div class="flex sm:items-baseline sm:space-x-4">
         <h1 class="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
           {gettext("Thank you for your order!")}
@@ -57,7 +54,7 @@ defmodule TikiWeb.OrderLive.Show do
           @missing_details
         )}
       </p>
-      <.link {attendees_link(@order, @live_action)}>
+      <.link navigate={attendees_path(@order)}>
         <.button id="missing-details-fill-in" size="sm">
           {gettext("Fill in details")}
         </.button>
@@ -71,11 +68,11 @@ defmodule TikiWeb.OrderLive.Show do
         <.card :for={ticket <- @order.tickets}>
           <div class="px-4 py-6 sm:px-6 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:p-8">
             <div class="flex lg:col-span-7">
-              <.link class="size-24" navigate={ticket_path(ticket, @live_action)}>
+              <.link class="size-24" navigate={ticket_path(ticket)}>
                 <.svg_qr data={ticket.id} />
               </.link>
               <div class="ml-6">
-                <.link navigate={ticket_path(ticket, @live_action)}>
+                <.link navigate={ticket_path(ticket)}>
                   <h3 class="text-foreground text-base font-medium">
                     {Localizer.localize(ticket.ticket_type).name}
                     <span aria-hidden="true"> &rarr;</span>
@@ -130,7 +127,7 @@ defmodule TikiWeb.OrderLive.Show do
                 gettext("Confirm attendee details")}
             </p>
 
-            <.link {attendees_link(@order, @live_action, ticket)}>
+            <.link navigate={attendees_path(@order, ticket)}>
               <.button id={"ticket-details-fill-in-#{ticket.id}"} variant="secondary">
                 {gettext("Fill in")}
               </.button>
@@ -322,7 +319,7 @@ defmodule TikiWeb.OrderLive.Show do
 
   @impl Phoenix.LiveView
   def handle_params(_params, _uri, socket)
-      when socket.assigns.live_action in [:receipt, :embedded_receipt] do
+      when socket.assigns.live_action == :receipt do
     order_summary =
       socket.assigns.order.tickets
       |> Enum.group_by(fn t -> t.ticket_type end)
@@ -389,21 +386,10 @@ defmodule TikiWeb.OrderLive.Show do
     """
   end
 
-  # The attendees page isn't embeddable, so the embedded shop opens it in a new tab.
-  defp attendees_link(order, live_action, ticket \\ nil) do
+  defp attendees_path(order, ticket \\ nil) do
     query = if ticket, do: %{ticket: ticket.id}, else: %{}
-    path = ~p"/orders/#{order.id}/attendees?#{query}"
-
-    if live_action == :embedded_show,
-      do: %{href: path, target: "_blank"},
-      else: %{navigate: path}
+    ~p"/orders/#{order.id}/attendees?#{query}"
   end
 
-  defp ticket_path(ticket, live_action) do
-    case live_action do
-      :embedded_show -> ~p"/embed/tickets/#{ticket}?return_to=/embed/orders/#{ticket.order_id}"
-      :show -> ~p"/tickets/#{ticket}?return_to=/orders/#{ticket.order_id}"
-      :receipt -> ~p"/tickets/#{ticket}?return_to=/orders/#{ticket.order_id}"
-    end
-  end
+  defp ticket_path(ticket), do: ~p"/tickets/#{ticket}?return_to=/orders/#{ticket.order_id}"
 end
