@@ -27,9 +27,10 @@ defmodule TikiWeb.AdminLive.Forms.Index do
           {gettext("Edit")}
         </.link>
       </:action>
-      <:action :let={{id, form}}>
+      <:action :let={{_id, form}}>
         <.link
-          phx-click={JS.push("delete", value: %{id: form.id}) |> hide("##{id}")}
+          id={"delete-form-#{form.id}"}
+          phx-click={JS.push("delete", value: %{id: form.id})}
           data-confirm={gettext("Are you sure?")}
         >
           {gettext("Delete")}
@@ -66,15 +67,24 @@ defmodule TikiWeb.AdminLive.Forms.Index do
 
   @impl Phoenix.LiveView
   def handle_event("delete", %{"id" => id}, socket) do
+    # Forms.delete_form/2 authorizes against the form's own event, so a forged
+    # id from another event is rejected there.
     form = Forms.get_form!(id)
 
-    with :ok <-
-           Tiki.Policy.authorize(:event_manage, socket.assigns.current_user, socket.assigns.event),
-         {:ok, _} = Forms.delete_form(form) do
-      {:noreply, stream_delete(socket, :forms, form)}
-    else
-      {:errorm, :unauthorized} ->
+    case Forms.delete_form(socket.assigns.current_scope, form) do
+      {:ok, form} ->
+        {:noreply, stream_delete(socket, :forms, form)}
+
+      {:error, :unauthorized} ->
         {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
+
+      {:error, %Ecto.Changeset{errors: errors}} ->
+        message =
+          if Keyword.has_key?(errors, :responses),
+            do: gettext("This form has responses and can't be deleted."),
+            else: gettext("This form is used by one or more ticket types.")
+
+        {:noreply, put_flash(socket, :error, message)}
     end
   end
 end

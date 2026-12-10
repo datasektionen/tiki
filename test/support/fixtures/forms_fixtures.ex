@@ -1,4 +1,20 @@
 defmodule Tiki.FormsFixtures do
+  @doc """
+  A scope for a new user who is an admin of the team that owns the event,
+  so it passes `:event_manage` and `:event_view` for that event.
+  """
+  def manager_scope(%Tiki.Events.Event{team_id: team_id}), do: scope_for_team(team_id)
+  def manager_scope(event_id), do: manager_scope(Tiki.Events.get_event!(event_id))
+
+  defp scope_for_team(team_id) do
+    user = Tiki.AccountsFixtures.user_fixture()
+
+    %Tiki.Teams.Membership{user_id: user.id, team_id: team_id, role: :admin}
+    |> Tiki.Repo.insert!()
+
+    Tiki.Accounts.Scope.for_user(user)
+  end
+
   def form_fixture(attrs \\ %{}) do
     event = Tiki.EventsFixtures.event_fixture()
 
@@ -9,7 +25,7 @@ defmodule Tiki.FormsFixtures do
         description_sv: "någon beskrivning",
         name: "some name"
       })
-      |> then(&Tiki.Forms.create_form(event.id, &1))
+      |> then(&Tiki.Forms.create_form(manager_scope(event), event, &1))
 
     form
   end

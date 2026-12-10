@@ -1,10 +1,9 @@
 defmodule Tiki.FormsTest do
   use Tiki.DataCase
   import Ecto.Query
+  import Tiki.FormsFixtures
 
   describe "form" do
-    import Tiki.FormsFixtures
-
     defp text_q(name, opts \\ []),
       do: Map.merge(%{name: name, name_sv: name, type: "text"}, Map.new(opts))
 
@@ -30,17 +29,17 @@ defmodule Tiki.FormsTest do
       assert form in Tiki.Forms.list_forms_for_event(form.event_id)
     end
 
-    test "create_form/1 with valid data creates a form" do
+    test "create_form/3 with valid data creates a form" do
       event = Tiki.EventsFixtures.event_fixture()
 
       assert {:ok, %Tiki.Forms.Form{}} =
-               Tiki.Forms.create_form(event.id, %{
+               Tiki.Forms.create_form(manager_scope(event), event, %{
                  description: "some description",
                  name: "some name"
                })
     end
 
-    test "create_form/1 with questions creates a form with questions" do
+    test "create_form/3 with questions creates a form with questions" do
       event = Tiki.EventsFixtures.event_fixture()
 
       attrs = %{
@@ -56,15 +55,17 @@ defmodule Tiki.FormsTest do
       }
 
       assert {:ok, %Tiki.Forms.Form{questions: [%Tiki.Forms.Question{type: :text}]}} =
-               Tiki.Forms.create_form(event.id, attrs)
+               Tiki.Forms.create_form(manager_scope(event), event, attrs)
     end
 
-    test "create_form/1 with invalid data returns an invalid changeset" do
+    test "create_form/3 with invalid data returns an invalid changeset" do
       event = Tiki.EventsFixtures.event_fixture()
-      assert {:error, %Ecto.Changeset{valid?: false}} = Tiki.Forms.create_form(event.id, %{})
+
+      assert {:error, %Ecto.Changeset{valid?: false}} =
+               Tiki.Forms.create_form(manager_scope(event), event, %{})
     end
 
-    test "create_form/1 with a blank option label in one language returns an invalid changeset" do
+    test "create_form/3 with a blank option label in one language returns an invalid changeset" do
       event = Tiki.EventsFixtures.event_fixture()
 
       attrs = %{
@@ -84,21 +85,24 @@ defmodule Tiki.FormsTest do
       }
 
       assert {:error, %Ecto.Changeset{valid?: false}} =
-               Tiki.Forms.create_form(event.id, attrs)
+               Tiki.Forms.create_form(manager_scope(event), event, attrs)
     end
 
-    test "update_form/2 with valid data updates the form" do
+    test "update_form/3 with valid data updates the form" do
       form = form_fixture()
 
       assert {:ok, %Tiki.Forms.Form{} = form} =
-               Tiki.Forms.update_form(form, %{name: "New name"})
+               Tiki.Forms.update_form(manager_scope(form.event_id), form, %{name: "New name"})
 
       assert form.name == "New name"
     end
 
-    test "delete_form/1 deletes the form" do
+    test "delete_form/2 deletes the form" do
       form = form_fixture()
-      assert {:ok, %Tiki.Forms.Form{}} = Tiki.Forms.delete_form(form)
+
+      assert {:ok, %Tiki.Forms.Form{}} =
+               Tiki.Forms.delete_form(manager_scope(form.event_id), form)
+
       assert_raise Ecto.NoResultsError, fn -> Tiki.Forms.get_form!(form.id) end
     end
 
@@ -294,7 +298,12 @@ defmodule Tiki.FormsTest do
       {:ok, _} = Tiki.Forms.save_response(ticket, response_params(%{a.id => "=1+1"}))
       event_id = Tiki.Forms.get_form!(form.id).event_id
 
-      assert {:ok, {name, binary}} = Tiki.Forms.export_event_forms(event_id)
+      assert {:ok, {name, binary}} =
+               Tiki.Forms.export_event_forms(
+                 manager_scope(event_id),
+                 Tiki.Events.get_event!(event_id)
+               )
+
       refute List.to_string(name) =~ ~r/[\s:]/
       {:ok, files} = :zip.extract(binary, [:memory])
       assert Enum.any?(files, fn {_, csv} -> csv =~ "'=1+1" end)
@@ -311,14 +320,15 @@ defmodule Tiki.FormsTest do
         questions: [%{name: "Q", name_sv: "F", type: "select", options: []}]
       }
 
-      assert {:error, %Ecto.Changeset{valid?: false}} = Tiki.Forms.create_form(event.id, attrs)
+      assert {:error, %Ecto.Changeset{valid?: false}} =
+               Tiki.Forms.create_form(manager_scope(event), event, attrs)
     end
 
     test "options get stable ids that survive an update" do
       event = Tiki.EventsFixtures.event_fixture()
 
       {:ok, form} =
-        Tiki.Forms.create_form(event.id, %{
+        Tiki.Forms.create_form(manager_scope(event), event, %{
           description: "d",
           name: "n",
           questions: [
@@ -336,17 +346,21 @@ defmodule Tiki.FormsTest do
       assert a.id && b.id && a.id != b.id
 
       {:ok, _} =
-        Tiki.Forms.update_form(Tiki.Forms.get_active_form!(form.id), %{
-          "questions" => %{
-            "0" => %{
-              "id" => question.id,
-              "options" => %{
-                "0" => %{"id" => a.id, "label" => "a renamed", "label_sv" => "A"},
-                "1" => %{"id" => b.id, "label" => "b", "label_sv" => "B"}
+        Tiki.Forms.update_form(
+          manager_scope(form.event_id),
+          Tiki.Forms.get_active_form!(form.id),
+          %{
+            "questions" => %{
+              "0" => %{
+                "id" => question.id,
+                "options" => %{
+                  "0" => %{"id" => a.id, "label" => "a renamed", "label_sv" => "A"},
+                  "1" => %{"id" => b.id, "label" => "b", "label_sv" => "B"}
+                }
               }
             }
           }
-        })
+        )
 
       [question] = Tiki.Forms.get_form!(form.id).questions
       assert [%{id: id1, label: "a renamed"}, %{id: id2}] = question.options
@@ -355,15 +369,13 @@ defmodule Tiki.FormsTest do
   end
 
   describe "form schema schema refactor" do
-    import Tiki.FormsFixtures
-
     defp q(name), do: %{name: name, name_sv: name, type: "text"}
 
     test "questions keep the order they were submitted in" do
       event = Tiki.EventsFixtures.event_fixture()
 
       {:ok, form} =
-        Tiki.Forms.create_form(event.id, %{
+        Tiki.Forms.create_form(manager_scope(event), event, %{
           name: "n",
           description: "d",
           questions: [q("c"), q("a"), q("b")]
@@ -373,11 +385,11 @@ defmodule Tiki.FormsTest do
       assert Enum.map(Tiki.Forms.get_form!(form.id).questions, & &1.name) == ["c", "a", "b"]
     end
 
-    test "update_form/2 reassigns positions from the new order" do
+    test "update_form/3 reassigns positions from the new order" do
       event = Tiki.EventsFixtures.event_fixture()
 
       {:ok, form} =
-        Tiki.Forms.create_form(event.id, %{
+        Tiki.Forms.create_form(manager_scope(event), event, %{
           name: "n",
           description: "d",
           questions: [q("a"), q("b"), q("c")]
@@ -386,7 +398,7 @@ defmodule Tiki.FormsTest do
       [a, b, c] = form.questions
 
       {:ok, _} =
-        Tiki.Forms.update_form(form, %{
+        Tiki.Forms.update_form(manager_scope(form.event_id), form, %{
           "questions" => %{
             "0" => %{"id" => a.id},
             "1" => %{"id" => b.id},
@@ -417,15 +429,13 @@ defmodule Tiki.FormsTest do
       event = Tiki.Events.get_event!(form.event_id)
       {:ok, _} = event |> Ecto.Changeset.change(default_form_id: form.id) |> Tiki.Repo.update()
 
-      {:ok, _} = Tiki.Forms.delete_form(form)
+      {:ok, _} = Tiki.Forms.delete_form(manager_scope(form.event_id), form)
 
       assert Tiki.Events.get_event!(event.id).default_form_id == nil
     end
   end
 
   describe "archiving questions" do
-    import Tiki.FormsFixtures
-
     defp question_attrs(name), do: %{name: name, name_sv: name, type: "text"}
 
     test "removing an answered question archives it and keeps its answers" do
@@ -436,7 +446,7 @@ defmodule Tiki.FormsTest do
       [a, b] = form.questions
 
       assert {:ok, _} =
-               Tiki.Forms.update_form(form, %{
+               Tiki.Forms.update_form(manager_scope(form.event_id), form, %{
                  "questions" => %{
                    "0" => %{"id" => a.id},
                    "1" => %{"id" => b.id}
@@ -463,7 +473,7 @@ defmodule Tiki.FormsTest do
       event = Tiki.EventsFixtures.event_fixture()
 
       {:ok, form} =
-        Tiki.Forms.create_form(event.id, %{
+        Tiki.Forms.create_form(manager_scope(event), event, %{
           name: "n",
           description: "d",
           questions: [question_attrs("a")]
@@ -472,7 +482,7 @@ defmodule Tiki.FormsTest do
       [a] = form.questions
 
       assert {:ok, form} =
-               Tiki.Forms.update_form(form, %{
+               Tiki.Forms.update_form(manager_scope(form.event_id), form, %{
                  "questions" => %{"0" => %{"id" => a.id}, "1" => question_attrs("new")},
                  "questions_drop" => ["1"]
                })
@@ -487,8 +497,6 @@ defmodule Tiki.FormsTest do
   end
 
   describe "archived questions for attendees" do
-    import Tiki.FormsFixtures
-
     test "an archived required question does not block submitting" do
       {ticket, form} =
         ticket_with_form_fixture([text_q("old", required: true), text_q("current")])
@@ -555,6 +563,75 @@ defmodule Tiki.FormsTest do
       assert response
              |> Tiki.Forms.answer_rows(include_archived: true)
              |> Enum.map(& &1.values) == [["1"], ["2"], ["3"]]
+    end
+  end
+
+  describe "authorization" do
+    setup do
+      form = form_fixture()
+      event = Tiki.Events.get_event!(form.event_id)
+      other_event = Tiki.EventsFixtures.event_fixture()
+
+      %{
+        form: form,
+        event: event,
+        outsider: Tiki.Accounts.Scope.for_user(Tiki.AccountsFixtures.user_fixture()),
+        other_manager: manager_scope(other_event),
+        other_event: other_event
+      }
+    end
+
+    test "mutating functions reject a user without access to the event", ctx do
+      %{form: form, event: event, outsider: outsider} = ctx
+
+      assert {:error, :unauthorized} = Tiki.Forms.create_form(outsider, event, %{name: "n"})
+      assert {:error, :unauthorized} = Tiki.Forms.update_form(outsider, form, %{name: "x"})
+      assert {:error, :unauthorized} = Tiki.Forms.delete_form(outsider, form)
+      assert {:error, :unauthorized} = Tiki.Forms.export_event_forms(outsider, event)
+
+      assert Tiki.Forms.get_form!(form.id).name == form.name
+    end
+
+    test "a manager of another event can't update or delete the form", ctx do
+      %{form: form, other_manager: other_manager} = ctx
+
+      assert {:error, :unauthorized} = Tiki.Forms.update_form(other_manager, form, %{name: "x"})
+      assert {:error, :unauthorized} = Tiki.Forms.delete_form(other_manager, form)
+      assert Tiki.Forms.get_form!(form.id)
+    end
+
+    test "a hive admin may manage any event's forms", ctx do
+      admin = Tiki.Accounts.Scope.for_user(Tiki.AccountsFixtures.admin_user_fixture())
+
+      assert {:ok, _} = Tiki.Forms.update_form(admin, ctx.form, %{name: "x"})
+      assert {:ok, _} = Tiki.Forms.export_event_forms(admin, ctx.event)
+    end
+
+    test "deleting a form used by a ticket type returns a changeset error" do
+      ticket_type = Tiki.TicketsFixtures.ticket_type_fixture()
+      form = Tiki.Forms.get_form!(ticket_type.form_id)
+
+      assert {:error, %Ecto.Changeset{errors: [ticket_types: _]}} =
+               Tiki.Forms.delete_form(manager_scope(form.event_id), form)
+
+      assert Tiki.Forms.get_form!(form.id)
+    end
+
+    test "a form with responses can't be deleted and its responses are kept" do
+      response = response_fixture()
+
+      # Detach the form from its ticket type so only the response blocks the delete.
+      Tiki.Repo.update_all(
+        from(tt in Tiki.Tickets.TicketType, where: tt.form_id == ^response.form_id),
+        set: [form_id: nil]
+      )
+
+      form = Tiki.Forms.get_form!(response.form_id)
+
+      assert {:error, %Ecto.Changeset{errors: [responses: _]}} =
+               Tiki.Forms.delete_form(manager_scope(form.event_id), form)
+
+      assert Tiki.Repo.get(Tiki.Forms.Response, response.id)
     end
   end
 end

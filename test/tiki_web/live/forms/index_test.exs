@@ -32,11 +32,40 @@ defmodule TikiWeb.Forms.IndexTest do
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{ctx.event}/forms")
 
     view
-    |> element("#forms-#{ctx.form.id} a[phx-click*=delete]")
+    |> element("#delete-form-#{ctx.form.id}")
     |> render_click()
 
     refute has_element?(view, "#forms-#{ctx.form.id}")
     assert_raise Ecto.NoResultsError, fn -> Tiki.Forms.get_form!(ctx.form.id) end
+  end
+
+  test "a forged delete of another event's form is rejected", ctx do
+    conn = FormsLiveHelpers.as_team_admin(ctx.conn, ctx.user, ctx.event)
+    {:ok, view, _html} = live(conn, ~p"/admin/events/#{ctx.event}/forms")
+
+    other_form = form_fixture(%{name: "Someone else's form"})
+
+    assert render_hook(view, "delete", %{"id" => other_form.id}) =~
+             "You are not authorized to do that."
+
+    assert Tiki.Forms.get_form!(other_form.id)
+    refute has_element?(view, "#forms-#{other_form.id}")
+  end
+
+  test "deleting a form used by a ticket type shows an error and keeps it", ctx do
+    conn = FormsLiveHelpers.as_team_admin(ctx.conn, ctx.user, ctx.event)
+
+    Tiki.TicketsFixtures.ticket_type_fixture()
+    |> Ecto.Changeset.change(form_id: ctx.form.id)
+    |> Tiki.Repo.update!()
+
+    {:ok, view, _html} = live(conn, ~p"/admin/events/#{ctx.event}/forms")
+
+    assert view |> element("#delete-form-#{ctx.form.id}") |> render_click() =~
+             "This form is used by one or more ticket types."
+
+    assert has_element?(view, "#forms-#{ctx.form.id}")
+    assert Tiki.Forms.get_form!(ctx.form.id)
   end
 
   test "users without access are redirected", ctx do
