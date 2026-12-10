@@ -39,7 +39,8 @@ defmodule Tiki.Stripe.WebhookListener do
       "--color",
       "on",
       "--forward-to",
-      forward_to
+      forward_to,
+      "--all-snapshot"
     ]
 
     port =
