@@ -1,6 +1,8 @@
 defmodule TikiWeb.EventController do
   use TikiWeb, :controller
 
+  require Logger
+
   def export_form_answers(conn, %{"event_id" => event_id}) do
     event = Tiki.Events.get_event!(event_id)
 
@@ -11,8 +13,12 @@ defmodule TikiWeb.EventController do
       |> put_resp_header("content-disposition", ~s(attachment; filename="#{name}"))
       |> send_resp(200, binary)
     else
-      {:error, :unauthorized} -> conn |> put_status(403) |> text("Unauthorized")
-      {:error, error} -> conn |> put_status(500) |> text(error)
+      {:error, :unauthorized} ->
+        conn |> put_status(403) |> text("Unauthorized")
+
+      {:error, reason} ->
+        Logger.error("Form answers export failed for event #{event_id}: #{inspect(reason)}")
+        conn |> put_status(500) |> text("Export failed")
     end
   end
 end

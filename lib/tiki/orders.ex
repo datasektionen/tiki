@@ -416,27 +416,7 @@ defmodule Tiki.Orders do
   defp list_tickets_for_event(event_id, false, opts) do
     tickets_query()
     |> where([_t, o], o.event_id == ^event_id)
-    |> if_not_empty(Keyword.get(opts, :query), fn query, search_term ->
-      query
-      |> where(
-        [..., u, r],
-        fragment(
-          "word_similarity(COALESCE(?, ?), ?) > 0.2",
-          r.name,
-          u.full_name,
-          ^search_term
-        )
-      )
-      |> order_by(
-        [..., u, r],
-        fragment(
-          "word_similarity(COALESCE(?, ?), ?)",
-          r.name,
-          u.full_name,
-          ^search_term
-        )
-      )
-    end)
+    |> if_not_empty(Keyword.get(opts, :query), &search_attendees/2)
     |> if_not_empty(Keyword.get(opts, :ticket_type), fn query, type ->
       where(query, [t], t.ticket_type_id == ^type)
     end)
@@ -462,26 +442,31 @@ defmodule Tiki.Orders do
 
     tickets_query()
     |> where([_t, o], o.event_id == ^event_id)
-    |> if_not_empty(Keyword.get(opts, :query), fn query, search_term ->
-      query
-      |> where(
-        [..., u, r],
-        fragment(
-          "word_similarity(COALESCE(?, ?), ?) > 0.2",
-          r.name,
-          u.full_name,
-          ^search_term
-        )
-      )
-      |> order_by(
-        [..., u, r],
-        fragment("word_similarity(COALESCE(?, ?), ?)", r.name, u.full_name, ^search_term)
-      )
-    end)
+    |> if_not_empty(Keyword.get(opts, :query), &search_attendees/2)
     |> if_not_empty(Keyword.get(opts, :ticket_type), fn query, type ->
       where(query, [t], t.ticket_type_id == ^type)
     end)
     |> Repo.paginate(pagination_options)
+  end
+
+  # Attendee name (the buyer's if the ticket has no details yet) by trigram word
+  # similarity, or a part of the attendee (or buyer) email. Results keep the
+  # newest-first order of tickets_query/0, which pagination relies on.
+  # word_similarity(needle, haystack): with the arguments the other way round, short
+  # search terms like "Adr" scored too low to match "Adrian Salamon" (GitHub #121).
+  defp search_attendees(query, search_term) do
+    email_pattern = "%" <> String.replace(search_term, ~w(\\ % _), &("\\" <> &1)) <> "%"
+
+    where(
+      query,
+      [buyer: u, response: r],
+      fragment(
+        "word_similarity(?, COALESCE(?, ?)) > 0.2",
+        ^search_term,
+        r.attendee_name,
+        u.full_name
+      ) or ilike(fragment("COALESCE(?, ?)", r.attendee_email, u.email), ^email_pattern)
+    )
   end
 
   defp if_not_empty(query, arg, fun) when is_function(fun, 2) do
@@ -498,7 +483,9 @@ defmodule Tiki.Orders do
       as: :order,
       join: tt in assoc(t, :ticket_type),
       join: u in assoc(o, :user),
+      as: :buyer,
       left_join: fr in assoc(t, :form_response),
+      as: :response,
       order_by: [desc: o.inserted_at],
       preload: [
         ticket_type: tt,
