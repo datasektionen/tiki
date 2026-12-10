@@ -845,4 +845,149 @@ defmodule Tiki.FormsTest do
       assert [%{allow_other: false}] = form.questions
     end
   end
+
+  describe "archiving options" do
+    # Removes `drop` (an option) from the question in the builder, keeping the rest.
+    defp remove_option(form, question, drop) do
+      options =
+        question.options
+        |> Enum.filter(&Tiki.Forms.Option.active?/1)
+        |> Enum.with_index(fn o, i ->
+          {to_string(i), %{"id" => o.id, "label" => o.label, "label_sv" => o.label_sv}}
+        end)
+        |> Map.new()
+
+      index = Enum.find_value(options, fn {i, %{"id" => id}} -> if id == drop.id, do: i end)
+
+      Tiki.Forms.update_form(
+        manager_scope(form.event_id),
+        Tiki.Forms.get_active_form!(form.id),
+        %{
+          "questions" => %{
+            "0" => %{"id" => question.id, "options" => options, "options_drop" => [index]}
+          }
+        }
+      )
+    end
+
+    test "removing a saved option archives it and its answers keep their label" do
+      {ticket, form} = ticket_with_form_fixture([multi_q("diet", [])])
+      [question] = form.questions
+      [yes, no] = question.options
+
+      {:ok, _} =
+        Tiki.Forms.save_response(ticket, response_params(%{question.id => [yes.id, no.id]}))
+
+      assert {:ok, _} = remove_option(form, question, yes)
+
+      [question] = Tiki.Forms.get_form!(form.id).questions
+
+      assert [%{id: yes_id, archived_at: %DateTime{}}, %{id: no_id, archived_at: nil}] =
+               question.options
+
+      assert {yes_id, no_id} == {yes.id, no.id}
+      assert [%{id: ^no_id}] = Tiki.Forms.Question.active_options(question)
+
+      form = Tiki.Forms.get_form!(form.id) |> Tiki.Repo.preload(:responses)
+      [response] = form.responses
+      [answer] = response.answers
+      assert Tiki.Forms.display_values(question, answer) == ["Yes", "No"]
+
+      assert Tiki.Forms.summarize(form)[question.id] |> Enum.map(&elem(&1, 0)) |> Enum.sort() == [
+               "No",
+               "Yes"
+             ]
+    end
+
+    test "an archived option stays archived through later saves" do
+      {_ticket, form} = ticket_with_form_fixture([select_q("pick")])
+      [question] = form.questions
+      [yes, no] = question.options
+
+      {:ok, _} = remove_option(form, question, yes)
+      [%{options: [%{archived_at: archived_at}, _]}] = Tiki.Forms.get_form!(form.id).questions
+
+      # The builder doesn't post archived options; saving again must not delete or re-archive them.
+      {:ok, _} =
+        Tiki.Forms.update_form(
+          manager_scope(form.event_id),
+          Tiki.Forms.get_active_form!(form.id),
+          %{
+            "questions" => %{
+              "0" => %{
+                "id" => question.id,
+                "options" => %{"0" => %{"id" => no.id, "label" => "No!", "label_sv" => "Nej"}}
+              }
+            }
+          }
+        )
+
+      [question] = Tiki.Forms.get_form!(form.id).questions
+
+      assert [%{id: id, archived_at: ^archived_at}, %{label: "No!", archived_at: nil}] =
+               question.options
+
+      assert id == yes.id
+    end
+
+    test "removing a never-saved option just drops it" do
+      {_ticket, form} = ticket_with_form_fixture([select_q("pick")])
+      [question] = form.questions
+      [yes, no] = question.options
+
+      {:ok, _} =
+        Tiki.Forms.update_form(
+          manager_scope(form.event_id),
+          Tiki.Forms.get_active_form!(form.id),
+          %{
+            "questions" => %{
+              "0" => %{
+                "id" => question.id,
+                "options" => %{
+                  "0" => %{"id" => yes.id},
+                  "1" => %{"id" => no.id},
+                  "2" => %{"label" => "new", "label_sv" => "ny"}
+                },
+                "options_drop" => ["2"]
+              }
+            }
+          }
+        )
+
+      [question] = Tiki.Forms.get_form!(form.id).questions
+      assert Enum.map(question.options, &{&1.id, &1.archived_at}) == [{yes.id, nil}, {no.id, nil}]
+    end
+
+    test "a question needs at least one option that isn't archived" do
+      {_ticket, form} = ticket_with_form_fixture([select_q("pick")])
+      [question] = form.questions
+      [yes, no] = question.options
+
+      {:ok, _} = remove_option(form, question, yes)
+      [question] = Tiki.Forms.get_form!(form.id).questions
+
+      assert {:error, changeset} = remove_option(form, question, no)
+      assert %{questions: [%{options: ["Add at least one option"]}]} = errors_on(changeset)
+    end
+
+    test "re-submitting drops an archived option, and it can't be chosen again" do
+      {ticket, form} = ticket_with_form_fixture([multi_q("diet", [])])
+      [question] = form.questions
+      [yes, no] = question.options
+
+      {:ok, _} = Tiki.Forms.save_response(ticket, response_params(%{question.id => [yes.id]}))
+      {:ok, _} = remove_option(form, question, yes)
+
+      # The attendee form doesn't show the archived option, so it isn't posted again.
+      assert {:ok, %{answers: [%{values: values}]}} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => [no.id]}))
+
+      assert values == [no.id]
+
+      assert {:error, changeset} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => [yes.id]}))
+
+      assert [%{values: ["Must be an available option"]}] = errors_on(changeset).answers
+    end
+  end
 end

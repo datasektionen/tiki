@@ -104,5 +104,7 @@ defmodule Tiki.Forms.Answer do
     )
   end
 
-  defp option_ids(question), do: Enum.map(question.options, & &1.id)
+  # Archived options can't be chosen any more.
+  defp option_ids(question),
+    do: question |> Tiki.Forms.Question.active_options() |> Enum.map(& &1.id)
 end

@@ -321,6 +321,49 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
                Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
     end
 
+    test "an archived option is hidden, is not taken for \"Other\" text, and keeps its label",
+         %{conn: conn} do
+      {order, form} =
+        paid_order_fixture(
+          [
+            q("Diet",
+              type: "multi_select",
+              allow_other: true,
+              options: [%{label: "Vegan", label_sv: "Vegan"}, %{label: "Meat", label_sv: "Kött"}]
+            )
+          ],
+          1
+        )
+
+      [ticket] = order.tickets
+      [diet] = form.questions
+      [vegan, meat] = diet.options
+
+      {:ok, _} =
+        Tiki.Forms.save_response(ticket, response_params(%{diet.id => [vegan.id, meat.id]}))
+
+      archive_option!(diet, vegan.id)
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      # The saved answer still shows the archived option's label.
+      assert has_element?(view, "#attendee-#{ticket.id} dd", "Vegan")
+
+      view |> element("#attendee-edit-#{ticket.id}") |> render_click()
+
+      refute has_element?(view, ~s|#question-#{diet.id} input[value="#{vegan.id}"]|)
+
+      assert has_element?(
+               view,
+               ~s|#question-#{diet.id} input[type="checkbox"][value="#{meat.id}"][checked]|
+             )
+
+      refute has_element?(
+               view,
+               ~s|#question-#{diet.id} input[data-other-text][value]:not([value=""])|
+             )
+    end
+
     test "editing keeps saved \"Other\" answers when another field changes", %{conn: conn} do
       {order, form} =
         paid_order_fixture(
