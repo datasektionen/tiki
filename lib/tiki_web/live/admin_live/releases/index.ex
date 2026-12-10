@@ -143,18 +143,4 @@ defmodule TikiWeb.AdminLive.Releases.Index do
       |> redirect(to: ~p"/admin/events/#{socket.assigns.event.id}/releases")
     end
   end
-
-  @impl true
-  def handle_info({ref, {result, from, to}}, socket) do
-    Process.demonitor(ref, [:flush])
-
-    send_update(TikiWeb.AdminLive.Releases.FormComponent,
-      id: "release-form-component",
-      translate_result: result,
-      from: from,
-      to: to
-    )
-
-    {:noreply, socket}
-  end
 end

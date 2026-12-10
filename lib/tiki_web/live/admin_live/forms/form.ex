@@ -1,8 +1,12 @@
 defmodule TikiWeb.AdminLive.Forms.Form do
   use TikiWeb, :live_view
 
+  import TikiWeb.Component.Card
+
   alias Tiki.Forms
   alias Tiki.Localizer
+
+  alias TikiWeb.BilingualTranslation
 
   @impl Phoenix.LiveView
   def render(assigns) do
@@ -15,24 +19,79 @@ defmodule TikiWeb.AdminLive.Forms.Form do
         type="text"
         label={gettext("Description")}
         type_context="form description"
+        translation={@translation}
       />
 
-      <.label>{gettext("Questions")}</.label>
+      <h2 class="pt-4 text-lg font-semibold">{gettext("Questions")}</h2>
+
       <.inputs_for :let={f_nested} field={@client_form[:questions]}>
-        <div class="rounded-md border px-4 py-6">
+        <.card id={"question-#{f_nested.index}"}>
           <input type="hidden" name="form[questions_sort][]" value={f_nested.index} />
-          <div class="grid grid-cols-6 gap-2">
-            <.bilingual_input
-              field_en={f_nested[:name]}
-              field_sv={f_nested[:name_sv]}
-              index={f_nested.index}
-              type="text"
-              label={gettext("Question")}
-              type_context="form question"
-              class="col-span-4"
-            />
+
+          <%!-- Card header: question number + card-level actions --%>
+          <.card_header class="bg-muted flex-row items-center justify-between space-y-0 rounded-t-xl border-b px-4 py-2">
+            <.card_title class="text-sm">
+              {gettext("Question %{number}", number: f_nested.index + 1)}
+            </.card_title>
+
+            <div class="flex items-center gap-1">
+              <.button
+                type="button"
+                variant="ghost"
+                size="icon"
+                title={gettext("Move up")}
+                aria-label={gettext("Move up")}
+                id={"move-question-up-#{f_nested.index}"}
+                name="form[questions_move]"
+                value={"#{f_nested.index}:up"}
+                phx-click={JS.dispatch("change")}
+                disabled={f_nested.index == 0}
+              >
+                <.icon name="hero-arrow-up" class="size-4" />
+              </.button>
+              <.button
+                type="button"
+                variant="ghost"
+                size="icon"
+                title={gettext("Move down")}
+                aria-label={gettext("Move down")}
+                id={"move-question-down-#{f_nested.index}"}
+                name="form[questions_move]"
+                value={"#{f_nested.index}:down"}
+                phx-click={JS.dispatch("change")}
+                disabled={f_nested.index >= @question_count - 1}
+              >
+                <.icon name="hero-arrow-down" class="size-4" />
+              </.button>
+
+              <span class="bg-border mx-1 h-4 w-px" />
+
+              <.button
+                type="button"
+                variant="ghost"
+                size="icon"
+                title={gettext("Remove question")}
+                aria-label={gettext("Remove question")}
+                id={"remove-question-#{f_nested.index}"}
+                name="form[questions_drop][]"
+                value={f_nested.index}
+                phx-click={JS.dispatch("change")}
+                data-confirm={
+                  f_nested.data.id &&
+                    gettext(
+                      "Remove this question? It will be hidden from the form. Existing answers are kept."
+                    )
+                }
+              >
+                <.icon name="hero-trash" class="size-4" />
+              </.button>
+            </div>
+          </.card_header>
+
+          <%!-- Card body: type first, since it decides which fields follow --%>
+          <.card_content class="space-y-5 p-4">
             <.input
-              class="col-span-3"
+              class="sm:w-1/2"
               field={f_nested[:type]}
               type="select"
               label={gettext("Question Type")}
@@ -47,113 +106,117 @@ defmodule TikiWeb.AdminLive.Forms.Form do
             />
 
             <.bilingual_input
+              field_en={f_nested[:name]}
+              field_sv={f_nested[:name_sv]}
+              type="text"
+              label={gettext("Question")}
+              type_context="form question"
+              translation={@translation}
+            />
+
+            <.bilingual_input
               field_en={f_nested[:description]}
               field_sv={f_nested[:description_sv]}
               type="text"
-              index={f_nested.index}
               label={gettext("Description")}
               type_context="form question description"
-              class="col-span-6"
+              translation={@translation}
             />
 
-            <div :if={select?(f_nested[:type])} class="col-span-6" id={"options-#{f_nested.index}"}>
+            <div
+              :if={select?(f_nested[:type])}
+              class="bg-muted/50 space-y-2 rounded-md border p-4"
+              id={"options-#{f_nested.index}"}
+            >
               <.label>{gettext("Options")}</.label>
 
-              <div class="flex flex-col gap-1">
-                <.inputs_for :let={opt} field={f_nested[:options]}>
-                  <div class="flex flex-row items-center gap-2">
-                    <input
-                      type="hidden"
-                      name={"form[questions][#{f_nested.index}][options_sort][]"}
-                      value={opt.index}
-                    />
-                    <.input
-                      class="w-full"
-                      type="text"
-                      field={opt[:label]}
-                      placeholder={gettext("English")}
-                    />
-                    <.input
-                      class="w-full"
-                      type="text"
-                      field={opt[:label_sv]}
-                      placeholder={gettext("Swedish")}
-                    />
-                    <button
-                      class="mt-2"
-                      name={"form[questions][#{f_nested.index}][options_drop][]"}
-                      value={opt.index}
-                      phx-click={JS.dispatch("change")}
-                      type="button"
-                      id={"remove-option-#{f_nested.index}-#{opt.index}"}
-                    >
-                      <.icon name="hero-x-mark" class="h-6 w-6" />
-                    </button>
-                  </div>
-                </.inputs_for>
+              <div class="text-muted-foreground flex gap-2 text-xs font-medium">
+                <span class="flex-1">{gettext("Swedish")}</span>
+                <span class="flex-1">{gettext("English")}</span>
+                <span class="w-9"></span>
+              </div>
 
+              <.inputs_for :let={opt} field={f_nested[:options]}>
+                <div class="flex items-start gap-2">
+                  <input
+                    type="hidden"
+                    name={"form[questions][#{f_nested.index}][options_sort][]"}
+                    value={opt.index}
+                  />
+                  <.input
+                    class="flex-1"
+                    type="text"
+                    field={opt[:label_sv]}
+                    placeholder={gettext("Swedish")}
+                  />
+                  <.input
+                    class="flex-1"
+                    type="text"
+                    field={opt[:label]}
+                    placeholder={gettext("English")}
+                  />
+                  <.button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    class="mt-2 shrink-0"
+                    title={gettext("Remove option")}
+                    aria-label={gettext("Remove option")}
+                    id={"remove-option-#{f_nested.index}-#{opt.index}"}
+                    name={"form[questions][#{f_nested.index}][options_drop][]"}
+                    value={opt.index}
+                    phx-click={JS.dispatch("change")}
+                  >
+                    <.icon name="hero-x-mark" class="size-4" />
+                  </.button>
+                </div>
+              </.inputs_for>
+
+              <.button
+                type="button"
+                variant="outline"
+                size="sm"
+                class="gap-1"
+                name={"form[questions][#{f_nested.index}][options_sort][]"}
+                value="new"
+                phx-click={JS.dispatch("change")}
+                id={"add-option-#{f_nested.index}"}
+              >
+                <.icon name="hero-plus" class="size-4" />{gettext("New option")}
+              </.button>
+
+              <div class="border-t pt-3">
                 <.input
-                  :if={select?(f_nested[:type])}
                   field={f_nested[:allow_other]}
                   type="checkbox"
-                  class="mt-2"
                   label={gettext("Allow \"Other\"")}
                 />
-
-                <button
-                  name={"form[questions][#{f_nested.index}][options_sort][]"}
-                  value="new"
-                  phx-click={JS.dispatch("change")}
-                  type="button"
-                  id={"add-option-#{f_nested.index}"}
-                  class="text-muted-foreground mt-2 flex flex-row items-center gap-2 text-sm"
-                >
-                  <.icon name="hero-plus-circle" class="h-5 w-5" />{gettext("New option")}
-                </button>
               </div>
 
               <div :if={f_nested[:options].errors != []}>
                 <.error :for={error <- f_nested[:options].errors}>{translate_error(error)}</.error>
               </div>
             </div>
+          </.card_content>
 
-            <div class="col-span-6 mt-2 flex flex-row items-center justify-end divide-x divide-solid">
-              <.input
-                field={f_nested[:required]}
-                type="checkbox"
-                label={gettext("Required")}
-                class="px-2"
-              />
-              <button
-                name="form[questions_drop][]"
-                value={f_nested.index}
-                phx-click={JS.dispatch("change")}
-                data-confirm={
-                  f_nested.data.id &&
-                    gettext(
-                      "Remove this question? It will be hidden from the form. Existing answers are kept."
-                    )
-                }
-                type="button"
-                class="px-2"
-                id={"remove-question-#{f_nested.index}"}
-              >
-                <.icon name="hero-trash" class="text-foreground h-5 w-5" />
-              </button>
-            </div>
-          </div>
-        </div>
+          <%!-- Card footer: settings that apply to every question type --%>
+          <.card_footer class="justify-end border-t p-4 py-3">
+            <.input field={f_nested[:required]} type="checkbox" label={gettext("Required")} />
+          </.card_footer>
+        </.card>
       </.inputs_for>
 
-      <button
+      <.button
         type="button"
-        class="text-muted-foreground flex flex-row items-center gap-2 text-sm"
+        variant="outline"
+        id="add-question"
+        class="w-full gap-1"
         name="form[questions_sort][]"
         value="new"
         phx-click={JS.dispatch("change")}
       >
-        <.icon name="hero-plus-circle" class="h-5 w-5" /> {gettext("New question")}
-      </button>
+        <.icon name="hero-plus" class="size-4" />{gettext("New question")}
+      </.button>
 
       <:actions>
         <.button phx-disable-with={gettext("Saving...")}>
@@ -174,6 +237,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
       {:ok,
        socket
        |> assign(:event, event)
+       |> BilingualTranslation.init()
        |> apply_action(socket.assigns.live_action, params)}
     else
       {:error, :unauthorized} ->
@@ -190,7 +254,9 @@ defmodule TikiWeb.AdminLive.Forms.Form do
     %{event: event} = socket.assigns
 
     if event.id == form.event_id do
-      assign(socket, form: form, client_form: to_form(changeset))
+      socket
+      |> assign(:form, form)
+      |> assign_form(changeset)
       |> assign_breadcrumbs([
         {"Dashboard", ~p"/admin"},
         {"Events", ~p"/admin/events"},
@@ -211,7 +277,9 @@ defmodule TikiWeb.AdminLive.Forms.Form do
     changeset = Forms.change_form(form)
     %{event: event} = socket.assigns
 
-    assign(socket, form: form, client_form: to_form(changeset))
+    socket
+    |> assign(:form, form)
+    |> assign_form(changeset)
     |> assign_breadcrumbs([
       {"Dashboard", ~p"/admin"},
       {"Events", ~p"/admin/events"},
@@ -223,200 +291,108 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
   @impl Phoenix.LiveView
   def handle_event("validate", %{"form" => params}, socket) do
-    changeset =
-      Forms.change_form(socket.assigns.form, params)
-      |> Map.put(:action, :validate)
-
-    {:noreply, assign_form(socket, changeset)}
+    {:noreply, validate(socket, move_question(params))}
   end
 
   def handle_event("save", %{"form" => params}, socket) do
     save_form(socket, socket.assigns.live_action, params)
   end
 
-  def handle_event(
-        "generate_translation",
-        %{
-          "from_field" => from,
-          "to_field" => to,
-          "to_lang" => to_lang,
-          "type_context" => type,
-          "index" => index
-        },
-        socket
-      ) do
-    form_params = prepare_form_params(socket, from, to, index)
-    source_text = get_source_text(form_params, from, index)
+  def handle_event("generate_translation", params, socket) do
+    {:noreply, BilingualTranslation.start(socket, params, current_params(socket))}
+  end
 
-    Task.async(fn ->
-      {Tiki.Translations.generate_translation(source_text, to_lang, type), from, to, index}
-    end)
+  @impl Phoenix.LiveView
+  def handle_async({:translation, _} = key, result, socket) do
+    {:noreply,
+     BilingualTranslation.finish(socket, key, result, current_params(socket), &validate/2)}
+  end
 
-    form_params =
-      case index do
-        nil ->
-          Map.put(form_params, to, gettext("Generating translation..."))
-
-        number ->
-          Map.update!(form_params, "questions", fn questions ->
-            Map.update!(questions, "#{number}", fn question ->
-              Map.put(question, to, gettext("Generating translation..."))
-            end)
-          end)
-      end
-
+  defp validate(socket, params) do
     changeset =
       socket.assigns.form
-      |> Forms.change_form(form_params)
+      |> Forms.change_form(params)
       |> Map.put(:action, :validate)
 
-    {:noreply, assign_form(socket, changeset)}
+    assign_form(socket, changeset)
   end
 
-  @impl true
-  def handle_info({ref, {result, from, to, index}}, socket) do
-    Process.demonitor(ref, [:flush])
+  # Params for the form as it is currently rendered. Built from the changeset, so
+  # question and option keys match the rendered input names ("form[questions][2]...").
+  # Blank fields are marked unused so a re-validation doesn't light up errors on
+  # fields the user hasn't filled in yet.
+  defp current_params(socket) do
+    form = Ecto.Changeset.apply_changes(socket.assigns.client_form.source)
 
-    form_params = prepare_form_params(socket, from, to, index)
-
-    with {:ok, translation} <- result do
-      form_params =
-        case index do
-          nil ->
-            Map.put(form_params, to, translation)
-
-          number ->
-            Map.update!(form_params, "questions", fn questions ->
-              Map.update!(questions, "#{number}", fn question ->
-                Map.put(question, to, translation)
-              end)
-            end)
-        end
-
-      changeset =
-        socket.assigns.form
-        |> Forms.change_form(form_params)
-        |> Map.put(:action, :validate)
-
-      {:noreply, assign_form(socket, changeset)}
-    else
-      {:error, reason} ->
-        changeset =
-          case index do
-            nil ->
-              socket.assigns.form
-              |> Forms.change_form(form_params)
-              |> Ecto.Changeset.add_error(
-                String.to_atom(to),
-                gettext("Failed to generate translation: %{reason}", reason: reason)
-              )
-              |> Map.put(:action, :validate)
-
-            number when is_integer(number) ->
-              changeset =
-                socket.assigns.form
-                |> Forms.change_form(form_params)
-
-              update_in(changeset.changes.questions, fn changesets ->
-                Enum.with_index(changesets)
-                |> Enum.map(fn {changeset, index} ->
-                  if index == number do
-                    Ecto.Changeset.add_error(
-                      changeset,
-                      String.to_atom(to),
-                      gettext("Failed to generate translation: %{reason}", reason: reason)
-                    )
-                  else
-                    changeset
-                  end
-                end)
-              end)
-              |> Map.put(:action, :validate)
-          end
-
-        {:noreply, assign_form(socket, changeset)}
-    end
+    form
+    |> Map.take([:name, :description, :description_sv])
+    |> to_params()
+    |> Map.put("questions", indexed(form.questions, &question_params/1))
   end
 
-  defp prepare_form_params(socket, from, to, index) do
-    case index do
-      nil ->
-        source_text = socket.assigns.client_form[String.to_atom(from)].value
-        target_text = socket.assigns.client_form[String.to_atom(to)].value
-
-        socket.assigns.client_form.source.params
-        |> Map.put_new(from, source_text)
-        |> Map.put_new(to, target_text)
-        |> Map.put_new_lazy(
-          "questions",
-          fn ->
-            Enum.map(socket.assigns.client_form[:questions].value, fn question ->
-              %{
-                "description" => question.description,
-                "description_sv" => question.description_sv,
-                "id" => question.id,
-                "name" => question.name,
-                "name_sv" => question.name_sv,
-                "options" => options_params(question.options),
-                "required" => question.required,
-                "allow_other" => question.allow_other,
-                "type" => question.type
-              }
-            end)
-            |> Enum.with_index(fn el, index -> {"#{index}", el} end)
-            |> Map.new()
-          end
-        )
-        |> Map.delete("_unused_#{to}")
-
-      number when is_integer(number) ->
-        socket.assigns.client_form.source.params
-        |> Map.put_new_lazy(
-          "questions",
-          fn ->
-            Enum.map(socket.assigns.client_form[:questions].value, fn question ->
-              %{
-                "description" => question.description,
-                "description_sv" => question.description_sv,
-                "id" => question.id,
-                "name" => question.name,
-                "name_sv" => question.name_sv,
-                "options" => options_params(question.options),
-                "required" => question.required,
-                "allow_other" => question.allow_other,
-                "type" => question.type
-              }
-            end)
-            |> Enum.with_index(fn el, index -> {"#{index}", el} end)
-            |> Map.new()
-          end
-        )
-        |> Map.update!("questions", fn questions ->
-          Map.update!(questions, "#{number}", fn question ->
-            Map.delete(question, "_unused_#{to}")
-          end)
-        end)
-    end
+  defp question_params(question) do
+    question
+    |> Map.take([
+      :id,
+      :name,
+      :name_sv,
+      :description,
+      :description_sv,
+      :type,
+      :required,
+      :allow_other
+    ])
+    |> to_params()
+    |> Map.put("options", indexed(question.options, &option_params/1))
   end
 
-  defp options_params(options) do
-    options
-    |> Enum.with_index(fn o, i ->
-      {"#{i}", %{"id" => o.id, "label" => o.label, "label_sv" => o.label_sv}}
-    end)
+  defp option_params(option) do
+    option |> Map.take([:id, :label, :label_sv]) |> to_params()
+  end
+
+  defp indexed(items, fun) do
+    items
+    |> Enum.with_index(fn item, i -> {Integer.to_string(i), fun.(item)} end)
     |> Map.new()
   end
 
-  defp get_source_text(params, from, index) do
-    case index do
-      nil ->
-        Map.get(params, from)
+  defp to_params(map) do
+    Enum.reduce(map, %{}, fn {key, value}, acc ->
+      key = Atom.to_string(key)
 
-      number when is_integer(number) ->
-        questions = Map.get(params, "questions")
-        Map.get(questions, "#{number}") |> Map.get(from)
+      value =
+        if is_atom(value) and not is_boolean(value) and value != nil,
+          do: to_string(value),
+          else: value
+
+      acc = Map.put(acc, key, value)
+
+      if blank?(value) and key != "id", do: Map.put(acc, "_unused_" <> key, ""), else: acc
+    end)
+  end
+
+  defp blank?(value), do: value in [nil, ""] or (is_binary(value) and String.trim(value) == "")
+
+  # The up/down buttons dispatch a form change carrying "questions_move" => "<index>:<up|down>".
+  # Swapping two entries of the questions_sort list reorders the questions;
+  # Form.changeset assigns positions from that order.
+  defp move_question(%{"questions_move" => move} = params) do
+    params = Map.delete(params, "questions_move")
+    sort = Map.get(params, "questions_sort", [])
+
+    with [index, dir] <- String.split(move, ":"),
+         {i, ""} <- Integer.parse(index),
+         j = if(dir == "up", do: i - 1, else: i + 1),
+         true <- i in 0..(length(sort) - 1)//1 and j in 0..(length(sort) - 1)//1 do
+      a = Enum.at(sort, i)
+      b = Enum.at(sort, j)
+      Map.put(params, "questions_sort", sort |> List.replace_at(i, b) |> List.replace_at(j, a))
+    else
+      _ -> params
     end
   end
+
+  defp move_question(params), do: params
 
   defp save_form(socket, :new, form_params) do
     case Forms.create_form(socket.assigns.current_scope, socket.assigns.event, form_params) do
@@ -451,8 +427,9 @@ defmodule TikiWeb.AdminLive.Forms.Form do
   end
 
   defp assign_form(socket, %Ecto.Changeset{} = changeset) do
-    form = to_form(changeset)
-    assign(socket, :client_form, form)
+    socket
+    |> assign(:client_form, to_form(changeset))
+    |> assign(:question_count, length(Ecto.Changeset.get_assoc(changeset, :questions)))
   end
 
   defp select?(form_field) do

@@ -318,18 +318,4 @@ defmodule TikiWeb.AdminLive.Ticket.Index do
 
     Map.put(label, :children, children)
   end
-
-  @impl true
-  def handle_info({ref, {result, from, to}}, socket) do
-    Process.demonitor(ref, [:flush])
-
-    send_update(TikiWeb.AdminLive.Ticket.TicketTypeFormComponent,
-      id: "batch-form-component",
-      translate_result: result,
-      from: from,
-      to: to
-    )
-
-    {:noreply, socket}
-  end
 end

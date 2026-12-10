@@ -124,17 +124,4 @@ defmodule TikiWeb.AdminLive.Event.Edit do
     </.dialog>
     """
   end
-
-  def handle_info({ref, {result, from, to}}, socket) do
-    Process.demonitor(ref, [:flush])
-
-    send_update(TikiWeb.AdminLive.Event.FormComponent,
-      id: socket.assigns.event.id || "new",
-      translate_result: result,
-      from: from,
-      to: to
-    )
-
-    {:noreply, socket}
-  end
 end

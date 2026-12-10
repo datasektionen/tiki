@@ -1,7 +1,12 @@
 defmodule Tiki.Translations do
   use Gettext, backend: TikiWeb.Gettext
 
-  @model "openai:gpt-5.4-nano"
+  @behaviour Tiki.Translations
+
+  # The model is configured with `config :tiki, Tiki.Translations, model: ...`: a
+  # "provider:model" string from the LLMDB catalog, or an inline model spec map
+  # (e.g. %{provider: :lmstudio, id: "qwen3.5-2b"}) for models outside it.
+  @default_model "openai:gpt-5.6-luna"
 
   @system_prompt ~s"You are a professional translation assistant for an event hosting platform.
   Your task is to translate event-related content (titles, descriptions, form questions.) between English and Swedish.
@@ -17,6 +22,9 @@ defmodule Tiki.Translations do
 
   @language %{"sv" => "Swedish", "en" => "English"}
 
+  @callback generate_translation(text :: String.t(), lang :: String.t(), context :: String.t()) ::
+              {:ok, String.t()} | {:error, String.t()}
+
   def generate_translation("", _, _) do
     {:error, gettext("Please provide an input text to translate first.")}
   end
@@ -29,7 +37,7 @@ defmodule Tiki.Translations do
   def generate_translation(text, language, type_context) do
     with {:ok, response} <-
            ReqLLM.generate_text(
-             @model,
+             model(),
              ~s"Translate the following #{type_context} into #{@language[language]}:
 
 #{text}",
@@ -37,6 +45,13 @@ defmodule Tiki.Translations do
              reasoning_effort: :low
            ) do
       {:ok, ReqLLM.Response.text(response)}
+    end
+  end
+
+  defp model do
+    case Application.get_env(:tiki, __MODULE__, [])[:model] || @default_model do
+      %{} = spec -> ReqLLM.model!(spec)
+      spec -> spec
     end
   end
 end
