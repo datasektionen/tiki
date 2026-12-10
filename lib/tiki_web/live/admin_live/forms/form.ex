@@ -405,7 +405,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
   end
 
   defp save_form(socket, :new, form_params) do
-    case Forms.create_form(socket.assigns.event.id, form_params) do
+    case Forms.create_form(socket.assigns.current_scope, socket.assigns.event, form_params) do
       {:ok, form} ->
         {:noreply,
          socket
@@ -414,11 +414,14 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign_form(socket, changeset)}
+
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end
   end
 
   defp save_form(socket, :edit, form_params) do
-    case Forms.update_form(socket.assigns.form, form_params) do
+    case Forms.update_form(socket.assigns.current_scope, socket.assigns.form, form_params) do
       {:ok, form} ->
         {:noreply,
          socket
@@ -426,8 +429,10 @@ defmodule TikiWeb.AdminLive.Forms.Form do
          |> push_navigate(to: return_path(form))}
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        socket = assign_form(socket, changeset)
-        {:noreply, socket}
+        {:noreply, assign_form(socket, changeset)}
+
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end
   end
 

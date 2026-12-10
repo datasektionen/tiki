@@ -4,8 +4,8 @@ defmodule TikiWeb.EventController do
   def export_form_answers(conn, %{"event_id" => event_id}) do
     event = Tiki.Events.get_event!(event_id)
 
-    with :ok <- Tiki.Policy.authorize(:event_view, conn.assigns.current_scope.user, event),
-         {:ok, {name, binary}} <- Tiki.Forms.export_event_forms(event_id) do
+    with {:ok, {name, binary}} <-
+           Tiki.Forms.export_event_forms(conn.assigns.current_scope, event) do
       conn
       |> put_resp_content_type("application/zip")
       |> put_resp_header("content-disposition", ~s(attachment; filename="#{name}"))

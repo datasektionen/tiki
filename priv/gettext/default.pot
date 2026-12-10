@@ -477,7 +477,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/forms/index.ex:35
+#: lib/tiki_web/live/admin_live/forms/index.ex:36
 #: lib/tiki_web/live/admin_live/team/members.ex:73
 #: lib/tiki_web/live/admin_live/team/show.ex:34
 #, elixir-autogen, elixir-format
@@ -566,7 +566,7 @@ msgstr ""
 
 #: lib/tiki_web/components/dialog.ex:100
 #: lib/tiki_web/components/layouts/embedded.html.heex:22
-#: lib/tiki_web/live/admin_live/forms/index.ex:33
+#: lib/tiki_web/live/admin_live/forms/index.ex:34
 #: lib/tiki_web/live/admin_live/team/index.ex:30
 #: lib/tiki_web/live/admin_live/team/members.ex:71
 #: lib/tiki_web/live/admin_live/team/show.ex:32
@@ -802,7 +802,7 @@ msgstr ""
 msgid "Form created successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:425
+#: lib/tiki_web/live/admin_live/forms/form.ex:428
 #, elixir-autogen, elixir-format
 msgid "Form updated successfully"
 msgstr ""
@@ -1292,8 +1292,10 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/event/status.ex:28
 #: lib/tiki_web/live/admin_live/forms/form.ex:170
 #: lib/tiki_web/live/admin_live/forms/form.ex:191
-#: lib/tiki_web/live/admin_live/forms/index.ex:62
-#: lib/tiki_web/live/admin_live/forms/index.ex:77
+#: lib/tiki_web/live/admin_live/forms/form.ex:419
+#: lib/tiki_web/live/admin_live/forms/form.ex:435
+#: lib/tiki_web/live/admin_live/forms/index.ex:63
+#: lib/tiki_web/live/admin_live/forms/index.ex:79
 #: lib/tiki_web/live/admin_live/orders/show.ex:175
 #: lib/tiki_web/live/admin_live/releases/index.ex:88
 #: lib/tiki_web/live/admin_live/releases/index.ex:118
@@ -2926,4 +2928,14 @@ msgstr ""
 #: lib/tiki/forms/answer.ex:30
 #, elixir-autogen, elixir-format
 msgid "unknown question"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/forms/index.ex:85
+#, elixir-autogen, elixir-format
+msgid "This form is used by one or more ticket types."
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/forms/index.ex:84
+#, elixir-autogen, elixir-format
+msgid "This form has responses and can't be deleted."
 msgstr ""

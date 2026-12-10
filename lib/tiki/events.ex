@@ -188,14 +188,7 @@ defmodule Tiki.Events do
       |> Multi.insert(:event, Event.changeset(%Event{}, attrs), returning: [:id])
       |> Multi.run(
         :default_form,
-        fn _repo, %{event: event} ->
-          Tiki.Forms.create_form(event.id, %{
-            description: "We need some information to organize our event",
-            description_sv: "Vi behöver några information för att organisera vårt evenemang",
-            name: "Default form",
-            name_sv: "Standardformulär"
-          })
-        end
+        fn _repo, %{event: event} -> Tiki.Forms.create_default_form(event.id) end
       )
       |> Multi.update(:update_event_form, fn %{event: event, default_form: form} ->
         Event.changeset(event, %{default_form_id: form.id})

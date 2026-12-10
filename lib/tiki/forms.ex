@@ -4,13 +4,23 @@ defmodule Tiki.Forms do
   """
 
   import Ecto.Query, warn: false
+  alias Tiki.Accounts.Scope
+  alias Tiki.Events.Event
   alias Tiki.Orders
+  alias Tiki.Policy
   alias Tiki.Repo
 
   alias Tiki.Forms.Answer
   alias Tiki.Forms.Form
   alias Tiki.Forms.Question
   alias Tiki.Forms.Response
+
+  @default_form_attrs %{
+    description: "We need some information to organize our event",
+    description_sv: "Vi behöver några information för att organisera vårt evenemang",
+    name: "Default form",
+    name_sv: "Standardformulär"
+  }
 
   @doc """
   Returns all forms for an event.
@@ -68,56 +78,100 @@ defmodule Tiki.Forms do
   end
 
   @doc """
-  Creates a form.
+  Creates a form for `event`. Requires `:event_manage` on the event.
 
   ## Examples
 
-      iex> create_form(%{field: value})
+      iex> create_form(scope, event, %{field: value})
       {:ok, %Form{}}
 
-      iex> create_form(%{field: bad_value})
+      iex> create_form(scope, event, %{field: bad_value})
       {:error, %Ecto.Changeset{}}
 
+      iex> create_form(bad_scope, event, %{field: value})
+      {:error, :unauthorized}
+
   """
-  def create_form(event_id, attrs \\ %{}) when is_binary(event_id) do
+  def create_form(%Scope{} = scope, %Event{} = event, attrs \\ %{}) do
+    with :ok <- Policy.authorize(:event_manage, scope.user, event) do
+      create_form_unchecked(event.id, attrs)
+    end
+  end
+
+  @doc """
+  Creates a default form for an event. Called without authorization.
+  """
+  def create_default_form(event_id), do: create_form_unchecked(event_id, @default_form_attrs)
+
+  defp create_form_unchecked(event_id, attrs) when is_binary(event_id) do
     %Form{event_id: event_id}
     |> Form.changeset(attrs)
     |> Repo.insert()
   end
 
   @doc """
-  Updates a form.
+  Updates a form. Requires `:event_manage` on the form's own event.
 
   ## Examples
 
-      iex> update_form(form, %{field: new_value})
+      iex> update_form(scope, form, %{field: new_value})
       {:ok, %Form{}}
 
-      iex> update_form(form, %{field: bad_value})
+      iex> update_form(scope, form, %{field: bad_value})
       {:error, %Ecto.Changeset{}}
 
+      iex> update_form(bad_scope, form, %{field: new_value})
+      {:error, :unauthorized}
+
   """
-  def update_form(%Form{} = form, attrs) do
-    form
-    |> Form.changeset(attrs)
-    |> Form.archive_removed_questions()
-    |> Repo.update()
+  def update_form(%Scope{} = scope, %Form{} = form, attrs) do
+    with :ok <- authorize_form(scope, :event_manage, form) do
+      form
+      |> Form.changeset(attrs)
+      |> Form.archive_removed_questions()
+      |> Repo.update()
+    end
   end
 
   @doc """
-  Deletes a form.
+  Deletes a form. Requires `:event_manage` on the form's own event, so a form
+  can't be deleted through another event's admin pages.
+
+  Returns an error changeset if a ticket type still uses the form, or if anyone
+  has responded to it: responses are never deleted along with their form.
 
   ## Examples
 
-      iex> delete_form(form)
+      iex> delete_form(scope, form)
       {:ok, %Form{}}
 
-      iex> delete_form(form)
+      iex> delete_form(scope, form_used_by_a_ticket_type)
       {:error, %Ecto.Changeset{}}
 
+      iex> delete_form(bad_scope, form)
+      {:error, :unauthorized}
+
   """
-  def delete_form(%Form{} = form) do
-    Repo.delete(form)
+  def delete_form(%Scope{} = scope, %Form{} = form) do
+    with :ok <- authorize_form(scope, :event_manage, form) do
+      form
+      |> Ecto.Changeset.change()
+      |> Ecto.Changeset.no_assoc_constraint(:ticket_types,
+        name: :ticket_types_form_id_fkey,
+        message: "is used by one or more ticket types"
+      )
+      |> Ecto.Changeset.no_assoc_constraint(:responses,
+        name: :form_responses_form_id_fkey,
+        message: "has responses"
+      )
+      |> Repo.delete()
+    end
+  end
+
+  # Authorizes against the event the form belongs to, never an event passed in
+  # by the caller.
+  defp authorize_form(%Scope{} = scope, action, %Form{event_id: event_id}) do
+    Policy.authorize(action, scope.user, Tiki.Events.get_event!(event_id))
   end
 
   @doc """
@@ -280,9 +334,15 @@ defmodule Tiki.Forms do
 
   @doc """
   Exports all form answers for an event to a zip of csv files. Returns a tuple of
-  the file name, and the binary of the zip file.
+  the file name, and the binary of the zip file. Requires `:event_view` on the event.
   """
-  def export_event_forms(event_id) do
+  def export_event_forms(%Scope{} = scope, %Event{} = event) do
+    with :ok <- Policy.authorize(:event_view, scope.user, event) do
+      do_export_event_forms(event.id)
+    end
+  end
+
+  defp do_export_event_forms(event_id) do
     # TODO: Refactor this to stream/chunk the results if this is too slow/consumes too much memory
 
     forms =
