@@ -194,7 +194,11 @@ defmodule TikiWeb.Component.Input do
 
   attr :target, :any, default: nil
   attr :class, :string, default: nil
-  attr :index, :integer, default: nil
+
+  attr :translation, :map,
+    default: %{pending: MapSet.new(), errors: %{}},
+    doc:
+      "state from `TikiWeb.BilingualTranslation`: pending target names and errors by target name"
 
   def bilingual_input(assigns) do
     ~H"""
@@ -207,23 +211,36 @@ defmodule TikiWeb.Component.Input do
             class="h-7 gap-1 text-sm"
             type="button"
             phx-click={
-              JS.push("generate_translation",
+              JS.focus()
+              |> JS.push("generate_translation",
                 value: %{
                   from_field: @field_en.field,
                   to_field: @field_sv.field,
+                  from_name: @field_en.name,
+                  to_name: @field_sv.name,
                   to_lang: :sv,
-                  type_context: @type_context,
-                  index: @index
+                  type_context: @type_context
                 }
               )
             }
             phx-target={@target}
+            id={"translate-#{@field_sv.id}"}
+            disabled={@field_sv.name in @translation.pending}
           >
-            <.icon name="hero-sparkles-mini" class="text-muted-foreground h-3.5 w-3.5" />
-            {gettext("Generate translation")}
+            <%= if @field_sv.name in @translation.pending do %>
+              <.icon
+                name="hero-arrow-path-mini"
+                class="text-muted-foreground h-3.5 w-3.5 animate-spin"
+              />
+              {gettext("Translating...")}
+            <% else %>
+              <.icon name="hero-sparkles-mini" class="text-muted-foreground h-3.5 w-3.5" />
+              {gettext("Generate translation")}
+            <% end %>
           </TikiWeb.Component.Button.button>
         </:label_button>
       </.input>
+      <.error :if={@translation.errors[@field_sv.name]}>{@translation.errors[@field_sv.name]}</.error>
       <.input field={@field_en} type={@type} label={gettext("%{label} (English)", label: @label)}>
         <:label_button>
           <TikiWeb.Component.Button.button
@@ -232,23 +249,36 @@ defmodule TikiWeb.Component.Input do
             class="h-7 gap-1 text-sm"
             type="button"
             phx-click={
-              JS.push("generate_translation",
+              JS.focus()
+              |> JS.push("generate_translation",
                 value: %{
                   from_field: @field_sv.field,
                   to_field: @field_en.field,
+                  from_name: @field_sv.name,
+                  to_name: @field_en.name,
                   to_lang: :en,
-                  type_context: @type_context,
-                  index: @index
+                  type_context: @type_context
                 }
               )
             }
             phx-target={@target}
+            id={"translate-#{@field_en.id}"}
+            disabled={@field_en.name in @translation.pending}
           >
-            <.icon name="hero-sparkles-mini" class="text-muted-foreground h-3.5 w-3.5" />
-            {gettext("Generate translation")}
+            <%= if @field_en.name in @translation.pending do %>
+              <.icon
+                name="hero-arrow-path-mini"
+                class="text-muted-foreground h-3.5 w-3.5 animate-spin"
+              />
+              {gettext("Translating...")}
+            <% else %>
+              <.icon name="hero-sparkles-mini" class="text-muted-foreground h-3.5 w-3.5" />
+              {gettext("Generate translation")}
+            <% end %>
           </TikiWeb.Component.Button.button>
         </:label_button>
       </.input>
+      <.error :if={@translation.errors[@field_en.name]}>{@translation.errors[@field_en.name]}</.error>
     </div>
     """
   end

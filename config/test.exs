@@ -7,6 +7,7 @@ config :tiki,
   stripe_module: Tiki.Support.StripeMock,
   swish_module: Tiki.Support.SwishMock,
   permission_service_module: Tiki.Support.PermissionServiceMock,
+  translations_module: Tiki.Support.TranslationsMock,
   metrics_port: 9002,
   env_test: true
 

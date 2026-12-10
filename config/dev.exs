@@ -134,3 +134,10 @@ config :imgproxy,
   key: System.get_env("IMGPROXY_KEY"),
   salt: System.get_env("IMGPROXY_SALT"),
   prefix: System.get_env("IMAGE_FRONTEND_URL")
+
+# Defaults to OpenAI (needs OPENAI_API_KEY).
+# Set TRANSLATIONS_MODEL=<provider>:<model id> to use another one, e.g. a local model: lmstudio:qwen3.5-2b
+if translations_model = System.get_env("TRANSLATIONS_MODEL") do
+  [provider, id] = String.split(translations_model, ":", parts: 2)
+  config :tiki, Tiki.Translations, model: %{provider: String.to_atom(provider), id: id}
+end

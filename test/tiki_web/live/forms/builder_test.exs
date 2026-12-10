@@ -308,4 +308,190 @@ defmodule TikiWeb.Forms.BuilderTest do
                live(conn, ~p"/admin/events/#{other}/forms/#{form}/edit")
     end
   end
+
+  describe "reordering questions" do
+    setup %{conn: conn, user: user} do
+      response =
+        response_fixture(%{form: %{questions: [q("first"), q("second"), q("third")]}})
+
+      form = Tiki.Forms.get_form!(response.form_id)
+      event = Tiki.Events.get_event!(form.event_id)
+      %{form: form, event: event, conn: FormsLiveHelpers.as_team_admin(conn, user, event)}
+    end
+
+    test "only offers moves that are possible", %{conn: conn, event: event, form: form} do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      assert has_element?(view, "#move-question-up-0[disabled]")
+      assert has_element?(view, "#move-question-down-0:not([disabled])")
+      assert has_element?(view, "#move-question-up-2:not([disabled])")
+      assert has_element?(view, "#move-question-down-2[disabled]")
+    end
+
+    test "moving a question changes the order, and saving keeps it", %{
+      conn: conn,
+      event: event,
+      form: form
+    } do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      view
+      |> form("#form-form")
+      |> render_change(%{"form" => %{"questions_move" => "2:up"}})
+
+      assert question_names(view) == ["first", "third", "second"]
+
+      view
+      |> form("#form-form")
+      |> render_change(%{"form" => %{"questions_move" => "0:down"}})
+
+      assert question_names(view) == ["third", "first", "second"]
+
+      view |> form("#form-form") |> render_submit()
+      assert_redirect(view, ~p"/admin/events/#{event}/forms")
+
+      assert Enum.map(Tiki.Forms.get_form!(form.id).questions, & &1.name) ==
+               ["third", "first", "second"]
+    end
+
+    test "an impossible move is ignored", %{conn: conn, event: event, form: form} do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      view
+      |> form("#form-form")
+      |> render_change(%{"form" => %{"questions_move" => "0:up"}})
+
+      assert question_names(view) == ["first", "second", "third"]
+    end
+  end
+
+  describe "translations" do
+    alias Tiki.Support.TranslationsMock
+
+    setup %{conn: conn, user: user} do
+      response =
+        response_fixture(%{form: %{questions: [q("first"), q("second"), q("third")]}})
+
+      form = Tiki.Forms.get_form!(response.form_id)
+      event = Tiki.Events.get_event!(form.event_id)
+      %{form: form, event: event, conn: FormsLiveHelpers.as_team_admin(conn, user, event)}
+    end
+
+    defp input_value(view, name) do
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s|input[name="#{name}"]|)
+      |> LazyHTML.attribute("value")
+      |> List.first()
+    end
+
+    test "translates a question name", %{conn: conn, event: event, form: form} do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      view |> element("#translate-form_questions_1_name_sv") |> render_click()
+      render_async(view)
+
+      assert input_value(view, "form[questions][1][name_sv]") == "sv: second"
+      assert input_value(view, "form[questions][0][name_sv]") == "first"
+    end
+
+    test "shows the pending state and never writes a placeholder", %{
+      conn: conn,
+      event: event,
+      form: form
+    } do
+      TranslationsMock.manual()
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      view |> element("#translate-form_questions_1_name_sv") |> render_click()
+      assert_receive {:translation_requested, task, "second"}
+
+      assert has_element?(view, "#translate-form_questions_1_name_sv[disabled]")
+      assert input_value(view, "form[questions][1][name_sv]") == "second"
+
+      # saving while the translation is in flight stores what is in the field
+      view |> form("#form-form") |> render_submit()
+      assert_redirect(view, ~p"/admin/events/#{event}/forms")
+
+      assert Enum.map(Tiki.Forms.get_form!(form.id).questions, & &1.name_sv) ==
+               ["first", "second", "third"]
+
+      TranslationsMock.reply(task, {:ok, "late"})
+    end
+
+    test "drops the result when the source text changed", %{conn: conn, event: event, form: form} do
+      TranslationsMock.manual()
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      view |> element("#translate-form_questions_1_name_sv") |> render_click()
+      assert_receive {:translation_requested, task, "second"}
+
+      view
+      |> form("#form-form")
+      |> render_change(%{"form" => %{"questions" => %{"1" => %{"name" => "changed"}}}})
+
+      TranslationsMock.reply(task, {:ok, "andra"})
+      render_async(view)
+
+      assert input_value(view, "form[questions][1][name_sv]") == "second"
+      refute has_element?(view, "#translate-form_questions_1_name_sv[disabled]")
+    end
+
+    test "drops the result when the question was removed", %{
+      conn: conn,
+      event: event,
+      form: form
+    } do
+      TranslationsMock.manual()
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      view |> element("#translate-form_questions_2_name_sv") |> render_click()
+      assert_receive {:translation_requested, task, "third"}
+
+      view |> form("#form-form") |> render_change(%{"form" => %{"questions_drop" => ["2"]}})
+
+      TranslationsMock.reply(task, {:ok, "tredje"})
+      render_async(view)
+
+      assert question_names(view) == ["first", "second"]
+      refute render(view) =~ "tredje"
+    end
+
+    test "drops the result when the question was moved", %{conn: conn, event: event, form: form} do
+      TranslationsMock.manual()
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      view |> element("#translate-form_questions_0_name_sv") |> render_click()
+      assert_receive {:translation_requested, task, "first"}
+
+      view
+      |> form("#form-form")
+      |> render_change(%{"form" => %{"questions_move" => "0:down"}})
+
+      TranslationsMock.reply(task, {:ok, "forsta"})
+      render_async(view)
+
+      assert question_names(view) == ["second", "first", "third"]
+      refute render(view) =~ "forsta"
+    end
+
+    test "shows an error under the field when the translation fails", %{
+      conn: conn,
+      event: event,
+      form: form
+    } do
+      TranslationsMock.manual()
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/#{form}/edit")
+
+      view |> element("#translate-form_description_sv") |> render_click()
+      assert_receive {:translation_requested, task, _}
+
+      TranslationsMock.reply(task, {:error, "rate limited"})
+      render_async(view)
+
+      assert render(view) =~ "rate limited"
+      refute has_element?(view, "#translate-form_description_sv[disabled]")
+    end
+  end
 end

@@ -2,6 +2,7 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
   use TikiWeb, :live_component
 
   alias Tiki.Events
+  alias TikiWeb.BilingualTranslation
 
   @impl true
   def render(assigns) do
@@ -26,6 +27,7 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
           label={gettext("Name")}
           type_context="event title"
           target={@myself}
+          translation={@translation}
         />
         <.bilingual_input
           field_en={@form[:description]}
@@ -34,6 +36,7 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
           label={gettext("Description")}
           type_context="event description"
           target={@myself}
+          translation={@translation}
         />
 
         <.input
@@ -93,6 +96,7 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
     {:ok,
      socket
      |> assign(assigns)
+     |> BilingualTranslation.init()
      |> apply_action(action, event)
      |> allow_upload(
        :photo,
@@ -101,41 +105,6 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
        auto_upload: true,
        external: &presign_upload/2
      )}
-  end
-
-  @impl true
-  def update(%{translate_result: result, from: from, to: to}, socket) do
-    source_text = socket.assigns.form[String.to_atom(from)].value
-    target_text = socket.assigns.form[String.to_atom(to)].value
-
-    form_params =
-      socket.assigns.form.source.params
-      |> Map.put_new(from, source_text)
-      |> Map.put_new(to, target_text)
-      |> Map.delete("_unused_#{to}")
-
-    with {:ok, translation} <- result do
-      form_params = Map.put(form_params, to, translation)
-
-      changeset =
-        socket.assigns.event
-        |> Events.change_event(form_params)
-        |> Map.put(:action, :validate)
-
-      {:ok, assign_form(socket, changeset)}
-    else
-      {:error, reason} ->
-        changeset =
-          socket.assigns.event
-          |> Events.change_event(form_params)
-          |> Ecto.Changeset.add_error(
-            String.to_atom(to),
-            gettext("Failed to generate translation: %{reason}", reason: reason)
-          )
-          |> Map.put(:action, :validate)
-
-        {:ok, assign_form(socket, changeset)}
-    end
   end
 
   defp apply_action(socket, :new, event) do
@@ -157,12 +126,7 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
 
   @impl true
   def handle_event("validate", %{"event" => event_params}, socket) do
-    changeset =
-      socket.assigns.event
-      |> Events.change_event(event_params)
-      |> Map.put(:action, :validate)
-
-    {:noreply, assign_form(socket, changeset)}
+    {:noreply, validate(socket, event_params)}
   end
 
   def handle_event("save", %{"event" => event_params}, socket) do
@@ -173,27 +137,22 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
     save_event(socket, socket.assigns.action, event_params)
   end
 
-  def handle_event(
-        "generate_translation",
-        %{"from_field" => from, "to_field" => to, "to_lang" => to_lang, "type_context" => type},
-        socket
-      ) do
-    source_text = socket.assigns.form[String.to_atom(from)].value
+  def handle_event("generate_translation", params, socket) do
+    {:noreply, BilingualTranslation.start(socket, params, socket.assigns.form)}
+  end
 
-    Task.async(fn ->
-      {Tiki.Translations.generate_translation(source_text, to_lang, type), from, to}
-    end)
+  @impl true
+  def handle_async({:translation, _} = key, result, socket) do
+    {:noreply, BilingualTranslation.finish(socket, key, result, socket.assigns.form, &validate/2)}
+  end
 
-    form_params =
-      socket.assigns.form.source.params
-      |> Map.put(to, gettext("Generating translation..."))
-
+  defp validate(socket, params) do
     changeset =
       socket.assigns.event
-      |> Events.change_event(form_params)
+      |> Events.change_event(params)
       |> Map.put(:action, :validate)
 
-    {:noreply, assign_form(socket, changeset)}
+    assign_form(socket, changeset)
   end
 
   defp save_event(socket, :edit, event_params) do
