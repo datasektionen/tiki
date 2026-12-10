@@ -20,17 +20,12 @@
       ];
 
       flake = {
-        overlays.default =
-          final: prev:
-          let
-            # use latest version of Erlang 28
-            erlang = final.beam.interpreters.erlang_28;
-            pkgs-beam = final.beam.packagesWith erlang;
-          in
-          {
-            # use latest version of Elixir 1.19
-            elixir = pkgs-beam.elixir_1_19;
-          };
+        # Keep in step with Dockerfile.prod (ELIXIR_VERSION / OTP_VERSION). nixpkgs
+        # carries the latest patch release of each, so OTP may be a patch ahead of prod.
+        overlays.default = final: prev: {
+          erlang = final.beam28Packages.erlang;
+          elixir = final.beam28Packages.elixir_1_19;
+        };
       };
 
       perSystem =
@@ -59,17 +54,18 @@
             packages =
               with pkgs;
               [
+                erlang
                 elixir
                 git
-                nodejs_latest
+                nodejs_22
                 stripe-cli
                 config.formatter
               ]
-              ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
+              ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
                 inotify-tools
                 libnotify
               ]
-              ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
+              ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
                 terminal-notifier
               ];
           };

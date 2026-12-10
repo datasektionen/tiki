@@ -83,7 +83,10 @@ defimpl Tiki.Localization, for: Tiki.Forms.Question do
       question
       | name: question.name_sv,
         description: question.description_sv,
-        options: Enum.map(question.options, &%Tiki.Forms.Option{&1 | label: &1.label_sv})
+        options:
+          Enum.map(question.options, fn %Tiki.Forms.Option{} = option ->
+            %{option | label: option.label_sv}
+          end)
     }
   end
 
