@@ -30,7 +30,7 @@ The core entities in Tiki:
 - **Ticket type**: a specific purchasable ticket inside a batch, with a name, description, price, and quantity. Attendees buy ticket types.
 - **Release**: a distribution mechanism for events where demand outstrips supply. Instead of selling tickets first-come first-served, a release opens a signup window, runs a lottery when it closes, then gives winners a short window to pay. A release is attached to a ticket batch, not a ticket type.
 - **Order**: a completed purchase. An order belongs to one attendee and contains one or more tickets. Orders can be paid by card (Stripe) or Swish; free tickets generate an order without a payment step.
-- **Form**: optional custom questions attached to a ticket type, such as food preferences. Attendees answer them at checkout, and answers are visible on the order and in reports.
+- **Form**: the attendee details collected for each ticket of a ticket type: always the attendee's name and email, plus optional custom questions such as food preferences. Buyers fill them in right after paying, and answers are visible on the ticket and in reports.
 
 ## Setting up an event
 

@@ -53,3 +53,4 @@ swish_certs/
 CLAUDE.md
 .claude
 _docs_site/
+.direnv

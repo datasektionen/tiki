@@ -38,7 +38,9 @@ Prices in reports reflect the price at the time of purchase, taken from the orde
 
 ## Form answer exports
 
-Form responses for an event can be exported as a ZIP archive of CSV files. Each form gets its own CSV file named after the form. A separate `non-answered.csv` file lists any tickets whose holder has not yet submitted a form response.
+Form responses for an event can be exported as a ZIP archive of CSV files. Each form gets its own CSV file, named `<form id>-<form name>-responses.csv`. A separate `non-answered.csv` file lists any tickets whose holder has not yet submitted a form response.
+
+Each row is one ticket's response, with the order id, the buyer's name and email, the ticket type, the attendee's name and email, and one column per question in form order. Select answers are exported as the option's English label, and multi-select answers are joined with commas. Archived questions are included, marked *(archived)*, if anyone answered them. Values that start with `=`, `+`, `-` or `@` are prefixed with `'` so that spreadsheet programs don't run them as formulas.
 
 The export is available from the attendees section of the event management panel, under form answers. This is useful if you need to process responses outside Tiki, for example to generate seating plans or dietary summaries.
 

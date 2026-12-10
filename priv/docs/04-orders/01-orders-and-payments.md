@@ -56,7 +56,7 @@ No other automated emails are sent; release draw results, reminders, and similar
 
 From the event management view you can:
 
-- **View all tickets sold** for the event, with search and filter by attendee name, ticket type, status, and more. Each ticket links to its associated order.
+- **View all tickets sold** for the event, with search by attendee name or email (falling back to the buyer's when a ticket has no attendee details yet), filter by ticket type, status, and more. Each ticket links to its associated order.
 - **View order details**: which tickets were purchased, the payment method, and a full audit log of every status transition, including who triggered each change and when.
 - **Change a ticket type**: reassign a ticket to a different type (e.g. a different performance date) if capacity allows. Any price difference must be handled outside Tiki.
 
