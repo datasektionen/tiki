@@ -66,7 +66,6 @@ defmodule TikiWeb.Router do
       live "/events/:event_id/purchase/:order_id", EventLive.Show, :embedded_purchase
 
       live "/orders/:id", OrderLive.Show, :embedded_show
-      live "/tickets/:id/form", OrderLive.TicketForm, :embedded_form
       live "/tickets/:id", OrderLive.Ticket, :embedded_show
     end
   end
@@ -105,6 +104,8 @@ defmodule TikiWeb.Router do
 
     delete "/account/log_out", UserSessionController, :delete
 
+    get "/tickets/:id/form", TicketFormRedirectController, :show
+
     live_session :current_user, on_mount: [{TikiWeb.UserAuth, :mount_current_user}] do
       live "/events", EventLive.Index, :index
       live "/events/:event_id", EventLive.Show, :index
@@ -112,8 +113,8 @@ defmodule TikiWeb.Router do
 
       live "/orders/:id", OrderLive.Show, :show
       live "/orders/:id/receipt", OrderLive.Show, :receipt
+      live "/orders/:id/attendees", OrderLive.Attendees, :attendees
       live "/tickets/:id", OrderLive.Ticket, :show
-      live "/tickets/:id/form", OrderLive.TicketForm, :edit
     end
   end
 

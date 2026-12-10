@@ -326,6 +326,9 @@ defmodule Tiki.Orders do
   def confirm_order(%Order{status: :paid} = order) do
     order = get_order!(order.id)
 
+    # Nothing to fill in for a single ticket bought by its attendee
+    Tiki.Forms.autofill_response(order)
+
     # Send email confirmaiton
     OrderNotifier.deliver(order)
     # Audit log

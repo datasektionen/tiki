@@ -92,6 +92,7 @@ defmodule TikiWeb do
       import TikiWeb.Component.Table
       import TikiWeb.Component.Button
       import TikiWeb.Component.Input
+      import TikiWeb.Component.AttendeeForm
       import TikiWeb.Component.Dialog
       import TikiWeb.Component.Tooltip
 

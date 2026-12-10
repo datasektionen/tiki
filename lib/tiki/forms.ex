@@ -251,6 +251,69 @@ defmodule Tiki.Forms do
   end
 
   @doc """
+  Creates the response for a paid order's only ticket from the buyer's name and
+  email, when there is nothing else for the attendee to fill in.
+
+  Only orders with exactly one ticket are filled in. Does nothing if the ticket already has a
+  response. Returns `{:ok, %Response{}}` or `:skip`.
+
+  The order needs its `:user` and `tickets: :ticket_type` preloaded.
+  """
+  def autofill_response(%Orders.Order{
+        tickets: [%Orders.Ticket{ticket_type: %{form_id: form_id}} = ticket],
+        user: %{} = user
+      })
+      when not is_nil(form_id) do
+    form = get_active_form!(form_id)
+
+    with false <- required_questions?(form),
+         name when is_binary(name) and name != "" <- user.full_name,
+         email when is_binary(email) and email != "" <- user.email,
+         {:ok, %Response{id: id} = response} when not is_nil(id) <-
+           %Response{form_id: form.id, ticket_id: ticket.id}
+           |> Response.changeset(%{attendee_name: name, attendee_email: email}, %{})
+           |> Repo.insert(on_conflict: :nothing, conflict_target: :ticket_id) do
+      {:ok, response}
+    else
+      _ -> :skip
+    end
+  end
+
+  def autofill_response(_order), do: :skip
+
+  @doc """
+  Returns true if the order has a ticket without a response.
+  """
+  def order_missing_details?(order_id) do
+    Repo.exists?(
+      from t in Orders.Ticket,
+        left_join: r in assoc(t, :form_response),
+        where: t.order_id == ^order_id and is_nil(r.id)
+    )
+  end
+
+  @doc """
+  Returns true if the form has an active question that must be answered.
+  The form must have its questions loaded.
+  """
+  def required_questions?(%Form{} = form) do
+    form |> active_questions() |> Enum.any?(& &1.required)
+  end
+
+  @doc """
+  Returns the ids of the forms among `form_ids` that have an active required question.
+  """
+  def forms_with_required_questions(form_ids) do
+    from(q in Question,
+      where: q.form_id in ^Enum.uniq(form_ids) and q.required and is_nil(q.archived_at),
+      distinct: true,
+      select: q.form_id
+    )
+    |> Repo.all()
+    |> MapSet.new()
+  end
+
+  @doc """
   The form and response a ticket's attendee should see: the form of the existing
   response if there is one, otherwise the ticket type's form. The response is a
   new, unsaved `%Response{}` when the ticket has none.
