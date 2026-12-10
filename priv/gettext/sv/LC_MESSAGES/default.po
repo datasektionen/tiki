@@ -146,7 +146,7 @@ msgstr "Datum"
 msgid "Location"
 msgstr "Plats"
 
-#: lib/tiki_web/components/attendee_form.ex:24
+#: lib/tiki_web/components/attendee_form.ex:25
 #: lib/tiki_web/live/admin_live/attendees/show.ex:201
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:143
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:167
@@ -221,7 +221,7 @@ msgstr "Hem"
 
 #: lib/tiki_web/live/admin_live/event/form_component.ex:34
 #: lib/tiki_web/live/admin_live/forms/form.ex:16
-#: lib/tiki_web/live/admin_live/forms/form.ex:53
+#: lib/tiki_web/live/admin_live/forms/form.ex:54
 #: lib/tiki_web/live/admin_live/team/form.ex:18
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:39
 #, elixir-autogen, elixir-format
@@ -284,7 +284,7 @@ msgid "Event updated successfully"
 msgstr "Evenemang uppdaterades"
 
 #: lib/tiki_web/live/admin_live/event/form_component.ex:76
-#: lib/tiki_web/live/admin_live/forms/form.ex:147
+#: lib/tiki_web/live/admin_live/forms/form.ex:159
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:69
 #: lib/tiki_web/live/admin_live/team/form.ex:22
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:33
@@ -445,10 +445,10 @@ msgstr "Visa evenemangssida"
 msgid "from last month"
 msgstr "från förra månaden"
 
-#: lib/tiki_web/components/attendee_form.ex:28
+#: lib/tiki_web/components/attendee_form.ex:29
 #: lib/tiki_web/live/account_live/settings.ex:22
 #: lib/tiki_web/live/admin_live/attendees/show.ex:202
-#: lib/tiki_web/live/admin_live/forms/form.ex:44
+#: lib/tiki_web/live/admin_live/forms/form.ex:45
 #: lib/tiki_web/live/admin_live/orders/show.ex:16
 #: lib/tiki_web/live/admin_live/team/members.ex:60
 #: lib/tiki_web/live/admin_live/team/show.ex:21
@@ -802,12 +802,12 @@ msgstr "Din epost"
 msgid "Your name"
 msgstr "Ditt namn"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:412
+#: lib/tiki_web/live/admin_live/forms/form.ex:426
 #, elixir-autogen, elixir-format
 msgid "Form created successfully"
 msgstr "Formulär skapades"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:428
+#: lib/tiki_web/live/admin_live/forms/form.ex:442
 #, elixir-autogen, elixir-format
 msgid "Form updated successfully"
 msgstr "Formulär uppdaterades"
@@ -838,17 +838,17 @@ msgstr "Flerval"
 msgid "New form"
 msgstr "Nytt formulär"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:100
+#: lib/tiki_web/live/admin_live/forms/form.ex:111
 #, elixir-autogen, elixir-format
 msgid "New option"
 msgstr "Nytt alternativ"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:143
+#: lib/tiki_web/live/admin_live/forms/form.ex:155
 #, elixir-autogen, elixir-format
 msgid "New question"
 msgstr "Ny fråga"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:59
+#: lib/tiki_web/live/admin_live/forms/form.ex:60
 #, elixir-autogen, elixir-format
 msgid "Options"
 msgstr "Alternativ"
@@ -868,13 +868,13 @@ msgstr "Frågetyp"
 msgid "Questions"
 msgstr "Frågor"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:112
+#: lib/tiki_web/live/admin_live/forms/form.ex:124
 #: lib/tiki_web/live/order_live/attendees.ex:232
 #, elixir-autogen, elixir-format
 msgid "Required"
 msgstr "Obligatorisk"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:148
+#: lib/tiki_web/live/admin_live/forms/form.ex:160
 #, elixir-autogen, elixir-format
 msgid "Save form"
 msgstr "Spara formulär"
@@ -1283,10 +1283,10 @@ msgstr "Ladda upp en fil"
 #: lib/tiki_web/live/admin_live/event/index.ex:23
 #: lib/tiki_web/live/admin_live/event/show.ex:30
 #: lib/tiki_web/live/admin_live/event/status.ex:28
-#: lib/tiki_web/live/admin_live/forms/form.ex:170
-#: lib/tiki_web/live/admin_live/forms/form.ex:191
-#: lib/tiki_web/live/admin_live/forms/form.ex:419
-#: lib/tiki_web/live/admin_live/forms/form.ex:435
+#: lib/tiki_web/live/admin_live/forms/form.ex:182
+#: lib/tiki_web/live/admin_live/forms/form.ex:203
+#: lib/tiki_web/live/admin_live/forms/form.ex:433
+#: lib/tiki_web/live/admin_live/forms/form.ex:449
 #: lib/tiki_web/live/admin_live/forms/index.ex:63
 #: lib/tiki_web/live/admin_live/forms/index.ex:79
 #: lib/tiki_web/live/admin_live/orders/show.ex:175
@@ -2055,8 +2055,8 @@ msgid "Ticket not valid for event"
 msgstr "Biljetten är inte giltig för evenemanget"
 
 #: lib/tiki_web/live/admin_live/event/form_component.ex:133
-#: lib/tiki_web/live/admin_live/forms/form.ex:299
-#: lib/tiki_web/live/admin_live/forms/form.ex:315
+#: lib/tiki_web/live/admin_live/forms/form.ex:311
+#: lib/tiki_web/live/admin_live/forms/form.ex:327
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:119
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:168
 #, elixir-autogen, elixir-format
@@ -2076,8 +2076,8 @@ msgid "Please provide an input text to translate first."
 msgstr "Vänligen fyll i en text att översätta först."
 
 #: lib/tiki_web/live/admin_live/event/form_component.ex:189
-#: lib/tiki_web/live/admin_live/forms/form.ex:246
-#: lib/tiki_web/live/admin_live/forms/form.ex:251
+#: lib/tiki_web/live/admin_live/forms/form.ex:258
+#: lib/tiki_web/live/admin_live/forms/form.ex:263
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:170
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:189
 #, elixir-autogen, elixir-format
@@ -2851,7 +2851,7 @@ msgstr "Du har önskat för många av en biljetttyp"
 msgid "You've requested too many tickets"
 msgstr "Du har önskat för många biljetter"
 
-#: lib/tiki/forms/question.ex:52
+#: lib/tiki/forms/question.ex:56
 #, elixir-autogen, elixir-format
 msgid "(archived)"
 msgstr "(arkiverad)"
@@ -2866,22 +2866,22 @@ msgstr "E-postadressen kunde inte ändras. Adressen kanske redan används."
 msgid "Has not filled in ticket information"
 msgstr "Har inte fyllt i biljettinformation"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:121
+#: lib/tiki_web/live/admin_live/forms/form.ex:133
 #, elixir-autogen, elixir-format
 msgid "Remove this question? It will be hidden from the form. Existing answers are kept."
 msgstr "Ta bort den här frågan? Den döljs i formuläret, men befintliga svar sparas."
 
-#: lib/tiki/forms/question.ex:57
+#: lib/tiki/forms/question.ex:73
 #, elixir-autogen, elixir-format
 msgid "Add at least one option"
 msgstr "Lägg till minst ett alternativ"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:71
+#: lib/tiki_web/live/admin_live/forms/form.ex:74
 #, elixir-autogen, elixir-format
 msgid "English"
 msgstr "Engelska"
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:77
+#: lib/tiki_web/live/admin_live/forms/form.ex:80
 #, elixir-autogen, elixir-format
 msgid "Swedish"
 msgstr "Svenska"
@@ -2898,7 +2898,7 @@ msgstr "Deltagarens e-post"
 msgid "Attendee name"
 msgstr "Deltagarens namn"
 
-#: lib/tiki_web/components/input.ex:390
+#: lib/tiki_web/components/question_input.ex:96
 #, elixir-autogen, elixir-format
 msgid "Choose an option"
 msgstr "Välj ett alternativ"
@@ -2907,22 +2907,6 @@ msgstr "Välj ett alternativ"
 #, elixir-autogen, elixir-format
 msgid "This event has no forms."
 msgstr "Det här evenemanget har inga formulär."
-
-#: lib/tiki/forms/answer.ex:72
-#, elixir-autogen, elixir-format
-msgid "must be a valid email address"
-msgstr "måste vara en giltig e-postadress"
-
-#: lib/tiki/forms/answer.ex:58
-#: lib/tiki/forms/answer.ex:64
-#, elixir-autogen, elixir-format
-msgid "must be an available option"
-msgstr "måste vara ett av alternativen"
-
-#: lib/tiki/forms/answer.ex:30
-#, elixir-autogen, elixir-format
-msgid "unknown question"
-msgstr "okänd fråga"
 
 #: lib/tiki_web/live/admin_live/forms/index.ex:85
 #, elixir-autogen, elixir-format
@@ -3026,3 +3010,63 @@ msgid "The organizer needs some details for your ticket. You can change them lat
 msgid_plural "The organizer needs some details for each of your tickets. You can change them later."
 msgstr[0] "Arrangören behöver några uppgifter för din biljett. Du kan ändra dem senare."
 msgstr[1] "Arrangören behöver några uppgifter för var och en av dina biljetter. Du kan ändra dem senare."
+
+#: lib/tiki_web/live/admin_live/forms/form.ex:100
+#, elixir-autogen, elixir-format
+msgid "Allow \"Other\""
+msgstr "Tillåt \"Annat\""
+
+#: lib/tiki_web/live/admin_live/forms/form.ex:44
+#, elixir-autogen, elixir-format
+msgid "Checkbox"
+msgstr "Kryssruta"
+
+#: lib/tiki/forms.ex:363
+#, elixir-autogen, elixir-format
+msgid "No"
+msgstr "Nej"
+
+#: lib/tiki_web/components/question_input.ex:214
+#, elixir-autogen, elixir-format
+msgid "Other:"
+msgstr "Annat:"
+
+#: lib/tiki/forms.ex:363
+#, elixir-autogen, elixir-format
+msgid "Yes"
+msgstr "Ja"
+
+#: lib/tiki/forms/answer.ex:64
+#, elixir-autogen, elixir-format
+msgid "Choose an option or fill in Other, not both"
+msgstr "Välj ett alternativ eller fyll i Annat, inte båda"
+
+#: lib/tiki/forms/answer.ex:65
+#, elixir-autogen, elixir-format
+msgid "Choose only one option"
+msgstr "Välj bara ett alternativ"
+
+#: lib/tiki/forms/answer.ex:83
+#, elixir-autogen, elixir-format
+msgid "Must be a valid email address"
+msgstr "Måste vara en giltig e-postadress"
+
+#: lib/tiki/forms/answer.ex:103
+#, elixir-autogen, elixir-format
+msgid "Must be an available option"
+msgstr "Måste vara ett av alternativen"
+
+#: lib/tiki/forms/answer.ex:96
+#, elixir-autogen, elixir-format
+msgid "Only one Other answer is allowed"
+msgstr "Bara ett Annat-svar är tillåtet"
+
+#: lib/tiki/forms/answer.ex:34
+#, elixir-autogen, elixir-format
+msgid "Unknown question"
+msgstr "Okänd fråga"
+
+#: lib/tiki_web/components/question_input.ex:220
+#, elixir-autogen, elixir-format
+msgid "Other"
+msgstr "Annat"

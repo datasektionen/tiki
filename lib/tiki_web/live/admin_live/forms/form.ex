@@ -41,6 +41,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 {gettext("Long text"), :text_area},
                 {gettext("Select"), :select},
                 {gettext("Multiple select"), :multi_select},
+                {gettext("Checkbox"), :checkbox},
                 {gettext("Email"), :email}
               ]}
             />
@@ -57,48 +58,59 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
             <div :if={select?(f_nested[:type])} class="col-span-6" id={"options-#{f_nested.index}"}>
               <.label>{gettext("Options")}</.label>
-              <.inputs_for :let={opt} field={f_nested[:options]}>
-                <div class="flex flex-row items-start gap-2">
-                  <input
-                    type="hidden"
-                    name={"form[questions][#{f_nested.index}][options_sort][]"}
-                    value={opt.index}
-                  />
-                  <.input
-                    class="w-full"
-                    type="text"
-                    field={opt[:label]}
-                    placeholder={gettext("English")}
-                  />
-                  <.input
-                    class="w-full"
-                    type="text"
-                    field={opt[:label_sv]}
-                    placeholder={gettext("Swedish")}
-                  />
-                  <button
-                    class="mt-2"
-                    name={"form[questions][#{f_nested.index}][options_drop][]"}
-                    value={opt.index}
-                    phx-click={JS.dispatch("change")}
-                    type="button"
-                    id={"remove-option-#{f_nested.index}-#{opt.index}"}
-                  >
-                    <.icon name="hero-x-mark" class="h-6 w-6" />
-                  </button>
-                </div>
-              </.inputs_for>
 
-              <button
-                name={"form[questions][#{f_nested.index}][options_sort][]"}
-                value="new"
-                phx-click={JS.dispatch("change")}
-                type="button"
-                id={"add-option-#{f_nested.index}"}
-                class="text-muted-foreground mt-3 flex flex-row items-center gap-2 text-sm"
-              >
-                <.icon name="hero-plus-circle" class="h-5 w-5" />{gettext("New option")}
-              </button>
+              <div class="flex flex-col gap-1">
+                <.inputs_for :let={opt} field={f_nested[:options]}>
+                  <div class="flex flex-row items-center gap-2">
+                    <input
+                      type="hidden"
+                      name={"form[questions][#{f_nested.index}][options_sort][]"}
+                      value={opt.index}
+                    />
+                    <.input
+                      class="w-full"
+                      type="text"
+                      field={opt[:label]}
+                      placeholder={gettext("English")}
+                    />
+                    <.input
+                      class="w-full"
+                      type="text"
+                      field={opt[:label_sv]}
+                      placeholder={gettext("Swedish")}
+                    />
+                    <button
+                      class="mt-2"
+                      name={"form[questions][#{f_nested.index}][options_drop][]"}
+                      value={opt.index}
+                      phx-click={JS.dispatch("change")}
+                      type="button"
+                      id={"remove-option-#{f_nested.index}-#{opt.index}"}
+                    >
+                      <.icon name="hero-x-mark" class="h-6 w-6" />
+                    </button>
+                  </div>
+                </.inputs_for>
+
+                <.input
+                  :if={select?(f_nested[:type])}
+                  field={f_nested[:allow_other]}
+                  type="checkbox"
+                  class="mt-2"
+                  label={gettext("Allow \"Other\"")}
+                />
+
+                <button
+                  name={"form[questions][#{f_nested.index}][options_sort][]"}
+                  value="new"
+                  phx-click={JS.dispatch("change")}
+                  type="button"
+                  id={"add-option-#{f_nested.index}"}
+                  class="text-muted-foreground mt-2 flex flex-row items-center gap-2 text-sm"
+                >
+                  <.icon name="hero-plus-circle" class="h-5 w-5" />{gettext("New option")}
+                </button>
+              </div>
 
               <div :if={f_nested[:options].errors != []}>
                 <.error :for={error <- f_nested[:options].errors}>{translate_error(error)}</.error>
@@ -347,6 +359,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 "name_sv" => question.name_sv,
                 "options" => options_params(question.options),
                 "required" => question.required,
+                "allow_other" => question.allow_other,
                 "type" => question.type
               }
             end)
@@ -370,6 +383,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 "name_sv" => question.name_sv,
                 "options" => options_params(question.options),
                 "required" => question.required,
+                "allow_other" => question.allow_other,
                 "type" => question.type
               }
             end)

@@ -6,7 +6,8 @@ defmodule TikiWeb.Component.AttendeeForm do
   """
   use TikiWeb.Component
 
-  import TikiWeb.Component.Input, only: [input: 1, form_input: 1]
+  import TikiWeb.Component.Input, only: [input: 1]
+  import TikiWeb.Component.QuestionInput
 
   @doc """
   Renders the attendee fields of a response form.
@@ -31,18 +32,9 @@ defmodule TikiWeb.Component.AttendeeForm do
 
       <.inputs_for :let={answer} field={@form[:answers]}>
         <% question = @questions[answer.data.question_id] %>
-        <div :if={question} id={"question-#{question.id}"} class={column_width(question)}>
-          <.form_input question={question} field={answer[:values]} />
-          <div :if={question.description} class="text-muted-foreground mt-2 text-sm">
-            {question.description}
-          </div>
-        </div>
+        <.question_input :if={question} question={question} field={answer[:values]} />
       </.inputs_for>
     </div>
     """
   end
-
-  defp column_width(%{type: :multi_select}), do: "sm:col-span-4"
-  defp column_width(%{type: :text_area}), do: "sm:col-span-6"
-  defp column_width(_question), do: "sm:col-span-3"
 end
