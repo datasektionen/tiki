@@ -136,8 +136,18 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 <span class="w-9"></span>
               </div>
 
-              <.inputs_for :let={opt} field={f_nested[:options]}>
-                <div class="flex items-start gap-2">
+              <%!-- Archived options stay on the question (answers show their label) but are
+                   neither shown nor posted here: posting an option's id would un-archive it.
+                   So inputs_for's hidden id inputs are rendered only for active options. --%>
+              <.inputs_for :let={opt} field={f_nested[:options]} skip_hidden>
+                <div :if={is_nil(opt[:archived_at].value)} class="flex items-start gap-2">
+                  <%!-- What inputs_for renders without skip_hidden (id, _persistent_id) --%>
+                  <input
+                    :for={{name, value} <- opt.hidden}
+                    type="hidden"
+                    name={Phoenix.HTML.Form.input_name(opt, name)}
+                    value={value}
+                  />
                   <input
                     type="hidden"
                     name={"form[questions][#{f_nested.index}][options_sort][]"}
@@ -343,7 +353,15 @@ defmodule TikiWeb.AdminLive.Forms.Form do
       :allow_other
     ])
     |> to_params()
-    |> Map.put("options", indexed(question.options, &option_params/1))
+    |> Map.put("options", option_params_by_index(question.options))
+  end
+
+  # Archived options are left out, as in the rendered form (posting one would
+  # un-archive it). The others keep their index, which the rendered inputs use too.
+  defp option_params_by_index(options) do
+    for {option, i} <- Enum.with_index(options), is_nil(option.archived_at), into: %{} do
+      {Integer.to_string(i), option_params(option)}
+    end
   end
 
   defp option_params(option) do

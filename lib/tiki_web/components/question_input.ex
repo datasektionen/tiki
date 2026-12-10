@@ -64,7 +64,10 @@ defmodule TikiWeb.Component.QuestionInput do
       <div class="mt-2 flex flex-col gap-2">
         <%!-- Keeps the key in the params when nothing is chosen --%>
         <input type="hidden" name={@field.name <> "[]"} value="" />
-        <label :for={option <- @question.options} class="flex items-center gap-3 text-sm">
+        <label
+          :for={option <- Question.active_options(@question)}
+          class="flex items-center gap-3 text-sm"
+        >
           <input
             type="radio"
             id={"#{@field.id}_#{option.id}"}
@@ -86,7 +89,7 @@ defmodule TikiWeb.Component.QuestionInput do
     assigns =
       assigns
       |> assign(:single, single_field(assigns.field))
-      |> assign(:options, Enum.map(assigns.question.options, &{&1.label, &1.id}))
+      |> assign(:options, Enum.map(Question.active_options(assigns.question), &{&1.label, &1.id}))
 
     ~H"""
     <.input
@@ -112,7 +115,10 @@ defmodule TikiWeb.Component.QuestionInput do
       <div class="mt-2 flex flex-col gap-2">
         <%!-- Keeps the key in the params when nothing is ticked --%>
         <input type="hidden" name={@field.name <> "[]"} value="" />
-        <label :for={option <- @question.options} class="flex items-center gap-3 text-sm">
+        <label
+          :for={option <- Question.active_options(@question)}
+          class="flex items-center gap-3 text-sm"
+        >
           <input
             type="checkbox"
             id={"#{@field.id}_#{option.id}"}
@@ -257,6 +263,8 @@ defmodule TikiWeb.Component.QuestionInput do
     """
   end
 
+  # Every option id, archived ones too: an answer that chose an option archived
+  # since is not "Other" text. It is just no longer shown or posted.
   defp assign_other(assigns) do
     option_ids = Enum.map(assigns.question.options, & &1.id)
     other = assigns.field |> values() |> Enum.reject(&(&1 in option_ids)) |> List.first()

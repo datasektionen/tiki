@@ -42,6 +42,7 @@ defmodule Tiki.Forms.Question do
       :form_id
     ])
     |> cast_embed(:options, sort_param: :options_sort, drop_param: :options_drop)
+    |> archive_removed_options()
     |> validate_required([:name, :name_sv, :type])
     # Name is a fixed field on the response now. Existing rows keep the type.
     |> validate_exclusion(:type, [:attendee_name])
@@ -55,6 +56,10 @@ defmodule Tiki.Forms.Question do
   def display_name(%__MODULE__{name: name}),
     do: name <> " " <> gettext("(archived)")
 
+  @doc "The options that can still be chosen (not archived), in order."
+  def active_options(%__MODULE__{options: options}),
+    do: Enum.filter(options, &Tiki.Forms.Option.active?/1)
+
   @doc "Whether the question type has options to choose from."
   def choice?(%__MODULE__{type: type}), do: choice_type?(type)
 
@@ -67,9 +72,35 @@ defmodule Tiki.Forms.Question do
       else: put_change(changeset, :allow_other, false)
   end
 
+  # Saved options that are left out of the params (removed in the builder, or hidden
+  # there because they are archived) would be deleted by cast_embed. Archive them
+  # instead, so answers that chose them keep their label.
+  defp archive_removed_options(changeset) do
+    case changeset.changes do
+      %{options: options} ->
+        now = DateTime.utc_now(:second)
+
+        options =
+          Enum.map(options, fn
+            %{action: :replace, data: option} = option_changeset ->
+              %{option_changeset | action: :update}
+              |> put_change(:archived_at, option.archived_at || now)
+
+            option_changeset ->
+              option_changeset
+          end)
+
+        # Not put_embed/3: Ecto refuses to re-put changesets that were already built.
+        %{changeset | changes: %{changeset.changes | options: options}}
+
+      _ ->
+        changeset
+    end
+  end
+
   defp validate_options_present(changeset) do
     if choice_type?(get_field(changeset, :type)) and
-         get_field(changeset, :options) == [] do
+         not Enum.any?(get_field(changeset, :options), &Tiki.Forms.Option.active?/1) do
       add_error(changeset, :options, gettext("Add at least one option"))
     else
       changeset

@@ -110,4 +110,21 @@ defmodule Tiki.FormsFixtures do
     |> Ecto.Changeset.change(archived_at: DateTime.utc_now(:second))
     |> Tiki.Repo.update!()
   end
+
+  @doc "Archives one option of a question without going through the builder."
+  def archive_option!(question, option_id) do
+    now = DateTime.utc_now(:second)
+
+    options =
+      Enum.map(question.options, fn option ->
+        if option.id == option_id,
+          do: Ecto.Changeset.change(option, archived_at: now),
+          else: Ecto.Changeset.change(option)
+      end)
+
+    question
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.put_embed(:options, options)
+    |> Tiki.Repo.update!()
+  end
 end

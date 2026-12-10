@@ -309,6 +309,69 @@ defmodule TikiWeb.Forms.BuilderTest do
     end
   end
 
+  describe "archived options" do
+    setup %{conn: conn, user: user} do
+      options = for l <- ~w(a b c), do: %{label: l, label_sv: String.upcase(l)}
+
+      %{id: form_id} =
+        form_fixture(%{
+          questions: [%{name: "Q", name_sv: "F", type: "multi_select", options: options}]
+        })
+
+      form = Tiki.Forms.get_form!(form_id)
+      event = Tiki.Events.get_event!(form.event_id)
+      %{form: form, event: event, conn: FormsLiveHelpers.as_team_admin(conn, user, event)}
+    end
+
+    defp option_labels(view) do
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s|input[name^="form[questions][0][options]"][name$="[label]"]|)
+      |> LazyHTML.attribute("value")
+    end
+
+    test "removing a saved option archives it, hides it and keeps it through later saves", %{
+      conn: conn,
+      event: event,
+      form: form
+    } do
+      [question] = form.questions
+      [a, b, c] = question.options
+      edit = ~p"/admin/events/#{event}/forms/#{form}/edit"
+
+      {:ok, view, _html} = live(conn, edit)
+
+      view
+      |> form("#form-form")
+      |> render_change(%{"form" => %{"questions" => %{"0" => %{"options_drop" => ["0"]}}}})
+
+      assert option_labels(view) == ["b", "c"]
+
+      view |> form("#form-form") |> render_submit()
+      assert_redirect(view, ~p"/admin/events/#{event}/forms")
+
+      %{options: options} = Tiki.Repo.get!(Question, question.id)
+
+      assert [%{archived_at: %DateTime{} = archived_at} = archived] =
+               Enum.filter(options, & &1.archived_at)
+
+      assert archived.id == a.id
+      assert MapSet.new(options, & &1.id) == MapSet.new([a.id, b.id, c.id])
+
+      # Reopening hides it, and saving again (which doesn't post it) neither deletes nor re-archives it.
+      {:ok, view, _html} = live(conn, edit)
+      assert option_labels(view) == ["b", "c"]
+
+      view |> form("#form-form") |> render_submit()
+      assert_redirect(view, ~p"/admin/events/#{event}/forms")
+
+      %{options: options} = Tiki.Repo.get!(Question, question.id)
+      assert [%{archived_at: ^archived_at}] = Enum.filter(options, &(&1.id == a.id))
+      assert Enum.count(options, &is_nil(&1.archived_at)) == 2
+    end
+  end
+
   describe "reordering questions" do
     setup %{conn: conn, user: user} do
       response =
