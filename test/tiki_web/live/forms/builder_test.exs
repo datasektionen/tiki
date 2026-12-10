@@ -120,6 +120,54 @@ defmodule TikiWeb.Forms.BuilderTest do
       assert has_element?(view, ~s|input[name="form[questions][2][name]"]|)
     end
 
+    test "offers \"Allow other\" only for select questions", %{conn: conn, event: event} do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
+
+      render_change(view, "validate", select_params(%{}, %{"options_sort" => ["new"]}))
+      assert has_element?(view, ~s|input[name="form[questions][0][allow_other]"]|)
+
+      render_change(view, "validate", %{
+        "form" => %{
+          "name" => "n",
+          "questions" => %{"0" => %{"name" => "Q", "type" => "checkbox"}},
+          "questions_sort" => ["0"]
+        }
+      })
+
+      refute has_element?(view, ~s|input[name="form[questions][0][allow_other]"]|)
+
+      assert has_element?(
+               view,
+               ~s|select[name="form[questions][0][type]"] option[value="checkbox"]|
+             )
+    end
+
+    test "saves a select question that allows other", %{conn: conn, event: event} do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
+
+      params =
+        select_params(%{"0" => %{"label" => "Vegan", "label_sv" => "Vegansk"}}, %{
+          "allow_other" => "true",
+          "options_sort" => ["0"]
+        })
+
+      params =
+        Map.update!(params, "form", fn form ->
+          Map.merge(form, %{"name" => "Diet form", "description" => "d", "description_sv" => "d"})
+        end)
+
+      render_submit(view, "save", params)
+      assert_redirect(view, ~p"/admin/events/#{event}/forms")
+
+      form =
+        Tiki.Forms.list_forms_for_event(event.id)
+        |> Enum.find(&(&1.name == "Diet form"))
+        |> Map.fetch!(:id)
+        |> Tiki.Forms.get_form!()
+
+      assert [%Question{type: :select, allow_other: true}] = form.questions
+    end
+
     test "creates the form and returns to the list", %{conn: conn, event: event} do
       {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
 

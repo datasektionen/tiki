@@ -164,7 +164,7 @@ defmodule Tiki.FormsTest do
       assert {:error, changeset} =
                Tiki.Forms.save_response(ticket, response_params(%{question.id => "nope"}))
 
-      assert [%{values: ["must be an available option"]}] = errors_on(changeset).answers
+      assert [%{values: ["Must be an available option"]}] = errors_on(changeset).answers
 
       assert {:error, _} =
                Tiki.Forms.save_response(
@@ -724,6 +724,118 @@ defmodule Tiki.FormsTest do
 
       assert Tiki.Forms.forms_with_required_questions([required.id, optional.id, archived.id]) ==
                MapSet.new([required.id])
+    end
+  end
+
+  describe "checkbox questions" do
+    test "a required checkbox must be ticked" do
+      {ticket, form} =
+        ticket_with_form_fixture([text_q("agree", type: "checkbox", required: true)])
+
+      [question] = form.questions
+
+      assert {:error, changeset} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => [""]}))
+
+      assert [%{values: [_blank]}] = errors_on(changeset).answers
+
+      assert {:ok, %{answers: [%{values: ["true"]}]}} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => ["", "true"]}))
+    end
+
+    test "only \"true\" is a valid value" do
+      {ticket, form} = ticket_with_form_fixture([text_q("agree", type: "checkbox")])
+      [question] = form.questions
+
+      assert {:error, _} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => "yes"}))
+    end
+
+    test "is shown and summarized as Yes or No" do
+      {ticket, form} = ticket_with_form_fixture([text_q("agree", type: "checkbox")])
+      [question] = form.questions
+
+      {:ok, ticked} = Tiki.Forms.save_response(ticket, response_params(%{question.id => "true"}))
+      unticked = %{ticked | answers: [%Tiki.Forms.Answer{question_id: question.id, values: []}]}
+
+      assert Tiki.Forms.summarize(%{form | responses: [ticked, unticked, ticked]}) ==
+               %{question.id => [{"Yes", 2}, {"No", 1}]}
+    end
+
+    test "can't allow other" do
+      form = form_fixture(%{questions: [text_q("agree", type: "checkbox", allow_other: true)]})
+      assert [%{allow_other: false}] = form.questions
+    end
+  end
+
+  describe "\"Other\" answers" do
+    test "a multi select with allow_other accepts one free text value" do
+      {ticket, form} = ticket_with_form_fixture([multi_q("diet", allow_other: true)])
+      [question] = form.questions
+      [yes, _no] = question.options
+
+      assert {:ok, %{answers: [%{values: values}]}} =
+               Tiki.Forms.save_response(
+                 ticket,
+                 response_params(%{question.id => [yes.id, "  Nut allergy "]})
+               )
+
+      assert values == [yes.id, "Nut allergy"]
+
+      assert {:error, changeset} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => ["a", "b"]}))
+
+      assert [%{values: ["Only one Other answer is allowed"]}] = errors_on(changeset).answers
+    end
+
+    test "a select with allow_other takes an option or other text, not both" do
+      {ticket, form} =
+        ticket_with_form_fixture([select_q("pick", allow_other: true, required: true)])
+
+      [question] = form.questions
+      [yes, _no] = question.options
+
+      assert {:ok, %{answers: [%{values: ["Maybe"]}]}} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => ["", "Maybe"]}))
+
+      assert {:ok, %{answers: [%{values: [id]}]}} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => [yes.id, ""]}))
+
+      assert id == yes.id
+
+      assert {:error, _} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => [yes.id, "x"]}))
+
+      assert {:error, _} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => ["", ""]}))
+    end
+
+    test "without allow_other, free text is still rejected" do
+      {ticket, form} = ticket_with_form_fixture([multi_q("diet", [])])
+      [question] = form.questions
+
+      assert {:error, _} =
+               Tiki.Forms.save_response(ticket, response_params(%{question.id => "Other"}))
+    end
+
+    test "other text is shown and summarized as written" do
+      {ticket, form} = ticket_with_form_fixture([multi_q("diet", allow_other: true)])
+      [question] = form.questions
+      [yes, _no] = question.options
+
+      {:ok, response} =
+        Tiki.Forms.save_response(ticket, response_params(%{question.id => [yes.id, "Kosher"]}))
+
+      response = Tiki.Repo.preload(response, form: :questions)
+      assert [%{values: ["Yes", "Kosher"]}] = Tiki.Forms.answer_rows(response)
+
+      summary = Tiki.Forms.summarize(%{form | responses: [response]})
+      assert Enum.sort(summary[question.id]) == [{"Kosher", 1}, {"Yes", 1}]
+    end
+
+    test "allow_other is cleared for questions without options" do
+      form = form_fixture(%{questions: [text_q("name", allow_other: true)]})
+      assert [%{allow_other: false}] = form.questions
     end
   end
 end

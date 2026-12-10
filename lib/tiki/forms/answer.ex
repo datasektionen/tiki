@@ -4,7 +4,11 @@ defmodule Tiki.Forms.Answer do
 
   Every answer is a list of strings, whatever the question type:
   text, text area and email hold `["..."]`, a select holds `[option_id]` and a
-  multi select holds `[option_id, ...]`.
+  multi select holds `[option_id, ...]`. A checkbox holds `["true"]` when ticked
+  and `[]` otherwise, so a required checkbox must be ticked.
+
+  A select or multi select question with `allow_other` also accepts one value that
+  is not an option id: the free text the attendee wrote under "Other".
   """
   use Ecto.Schema
   import Ecto.Changeset
@@ -27,7 +31,7 @@ defmodule Tiki.Forms.Answer do
 
     case Map.fetch(questions_by_id, answer.question_id) do
       {:ok, question} -> validate_for(changeset, question)
-      :error -> add_error(changeset, :values, gettext("unknown question"))
+      :error -> add_error(changeset, :values, gettext("Unknown question"))
     end
   end
 
@@ -53,23 +57,30 @@ defmodule Tiki.Forms.Answer do
 
   defp validate_type(changeset, %{type: :select} = question) do
     changeset
-    |> validate_length(:values, max: 1)
-    |> validate_subset(:values, option_ids(question),
-      message: gettext("must be an available option")
+    |> validate_length(:values,
+      max: 1,
+      message:
+        if(question.allow_other,
+          do: gettext("Choose an option or fill in Other, not both"),
+          else: gettext("Choose only one option")
+        )
     )
+    |> validate_options(question)
   end
 
   defp validate_type(changeset, %{type: :multi_select} = question) do
-    validate_subset(changeset, :values, option_ids(question),
-      message: gettext("must be an available option")
-    )
+    validate_options(changeset, question)
+  end
+
+  defp validate_type(changeset, %{type: :checkbox}) do
+    validate_subset(changeset, :values, ["true"], message: "is invalid")
   end
 
   defp validate_type(changeset, %{type: :email}) do
     validate_change(changeset, :values, fn :values, values ->
       if Enum.all?(values, &Regex.match?(@email_format, &1)),
         do: [],
-        else: [values: gettext("must be a valid email address")]
+        else: [values: gettext("Must be a valid email address")]
     end)
   end
 
@@ -78,6 +89,20 @@ defmodule Tiki.Forms.Answer do
   end
 
   defp validate_type(changeset, _question), do: changeset
+
+  defp validate_options(changeset, %{allow_other: true} = question) do
+    validate_change(changeset, :values, fn :values, values ->
+      if length(values -- option_ids(question)) > 1,
+        do: [values: gettext("Only one Other answer is allowed")],
+        else: []
+    end)
+  end
+
+  defp validate_options(changeset, question) do
+    validate_subset(changeset, :values, option_ids(question),
+      message: gettext("Must be an available option")
+    )
+  end
 
   defp option_ids(question), do: Enum.map(question.options, & &1.id)
 end

@@ -4,6 +4,7 @@ defmodule Tiki.Forms do
   """
 
   import Ecto.Query, warn: false
+  use Gettext, backend: TikiWeb.Gettext
   alias Tiki.Accounts.Scope
   alias Tiki.Events.Event
   alias Tiki.Orders
@@ -355,8 +356,13 @@ defmodule Tiki.Forms do
 
   @doc """
   The values of an answer as shown to people: option ids become option labels,
-  any other value (for example an option that was removed) is shown as is.
+  any other value (an "Other" answer, or an option that was removed) is shown as
+  is. A checkbox shows as Yes or No.
   """
+  def display_values(%Question{type: :checkbox}, %Answer{values: values}) do
+    if "true" in values, do: [gettext("Yes")], else: [gettext("No")]
+  end
+
   def display_values(%Question{type: type} = question, %Answer{values: values})
       when type in [:select, :multi_select] do
     labels = Map.new(question.options, &{&1.id, &1.label})

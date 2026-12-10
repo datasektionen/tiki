@@ -232,6 +232,133 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
       refute Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
     end
 
+    test "a required checkbox must be ticked", %{conn: conn} do
+      {order, form} = paid_order_fixture([q("I agree", type: "checkbox", required: true)], 1)
+      [ticket] = order.tickets
+      [agree] = form.questions
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      assert has_element?(view, ~s|#question-#{agree.id} input[type="checkbox"][value="true"]|)
+
+      submit(view, %{answers: answers(0, "")})
+      assert has_element?(view, "#question-#{agree.id} p")
+      refute Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
+
+      submit(view, %{answers: answers(0, "true")})
+
+      assert %{answers: [%{values: ["true"]}]} =
+               Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
+    end
+
+    test "a multi select with \"Other\" saves the free text", %{conn: conn} do
+      {order, form} =
+        paid_order_fixture(
+          [
+            q("Diet",
+              type: "multi_select",
+              allow_other: true,
+              options: [%{label: "Vegan", label_sv: "Vegan"}]
+            )
+          ],
+          1
+        )
+
+      [ticket] = order.tickets
+      [diet] = form.questions
+      [vegan] = diet.options
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      assert has_element?(view, ~s|#question-#{diet.id} input[type="text"][id$="_other"]|)
+
+      submit(view, %{answers: answers(0, [vegan.id, "Kosher"])})
+
+      assert %{answers: [%{values: values}]} =
+               Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
+
+      assert values == [vegan.id, "Kosher"]
+      assert has_element?(view, "#attendee-#{ticket.id} dd", "Kosher")
+    end
+
+    test "a select with \"Other\" is shown as radio buttons and saves the free text", %{
+      conn: conn
+    } do
+      {order, form} =
+        paid_order_fixture(
+          [
+            q("Size",
+              type: "select",
+              allow_other: true,
+              options: [%{label: "S", label_sv: "S"}, %{label: "M", label_sv: "M"}]
+            )
+          ],
+          1
+        )
+
+      [ticket] = order.tickets
+      [size] = form.questions
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      refute has_element?(view, "#question-#{size.id} select")
+      assert has_element?(view, ~s|#question-#{size.id} input[type="radio"][data-other-toggle]|)
+
+      submit(view, %{answers: answers(0, ["", "XXL"])})
+
+      assert %{answers: [%{values: ["XXL"]}]} =
+               Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
+    end
+
+    test "editing keeps saved \"Other\" answers when another field changes", %{conn: conn} do
+      {order, form} =
+        paid_order_fixture(
+          [
+            q("Size",
+              type: "select",
+              allow_other: true,
+              options: [%{label: "S", label_sv: "S"}]
+            ),
+            q("Diet",
+              type: "multi_select",
+              allow_other: true,
+              options: [%{label: "Vegan", label_sv: "Vegan"}]
+            )
+          ],
+          1
+        )
+
+      [ticket] = order.tickets
+      [size, diet] = form.questions
+      [vegan] = diet.options
+
+      {:ok, _} =
+        Tiki.Forms.save_response(
+          ticket,
+          response_params(%{size.id => "XXL", diet.id => [vegan.id, "Halal"]})
+        )
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+      view |> element("#attendee-edit-#{ticket.id}") |> render_click()
+
+      # What the browser posts: the hidden inputs and toggles add "" values.
+      # Unticking Vegan changes one answer, so every answer's field is then
+      # built from the raw params, including the unchanged size answer.
+      render_change(view, "validate", %{
+        "form_response" => %{
+          "attendee_name" => "Someone Else",
+          "attendee_email" => "attendee@example.com",
+          "answers" => %{
+            "0" => %{"question_id" => "#{size.id}", "values" => ["", "", "XXL"]},
+            "1" => %{"question_id" => "#{diet.id}", "values" => ["", "", "Halal"]}
+          }
+        }
+      })
+
+      assert has_element?(view, ~s|#question-#{size.id} input[data-other-text][value="XXL"]|)
+      assert has_element?(view, ~s|#question-#{diet.id} input[data-other-text][value="Halal"]|)
+    end
+
     test "ignores tickets from other orders", %{conn: conn} do
       {order, _form} = paid_order_fixture([], 1)
       {other, _form} = paid_order_fixture([], 1)

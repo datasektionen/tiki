@@ -11,9 +11,11 @@ defmodule Tiki.Forms.Question do
     field :description_sv, :string
 
     field :required, :boolean, default: false
+    # Select and multi select only: also accept one free text answer ("Other").
+    field :allow_other, :boolean, default: false
 
     field :type, Ecto.Enum,
-      values: [:text, :text_area, :select, :multi_select, :email, :attendee_name]
+      values: [:text, :text_area, :select, :multi_select, :checkbox, :email, :attendee_name]
 
     embeds_many :options, Tiki.Forms.Option, on_replace: :delete
 
@@ -36,6 +38,7 @@ defmodule Tiki.Forms.Question do
       :description,
       :description_sv,
       :required,
+      :allow_other,
       :form_id
     ])
     |> cast_embed(:options, sort_param: :options_sort, drop_param: :options_drop)
@@ -43,6 +46,7 @@ defmodule Tiki.Forms.Question do
     # Name is a fixed field on the response now. Existing rows keep the type.
     |> validate_exclusion(:type, [:attendee_name])
     |> validate_options_present()
+    |> clear_allow_other()
   end
 
   @doc "The question name, suffixed when the question has been archived."
@@ -51,8 +55,20 @@ defmodule Tiki.Forms.Question do
   def display_name(%__MODULE__{name: name}),
     do: name <> " " <> gettext("(archived)")
 
+  @doc "Whether the question type has options to choose from."
+  def choice?(%__MODULE__{type: type}), do: choice_type?(type)
+
+  @doc false
+  def choice_type?(type), do: type in [:select, :multi_select]
+
+  defp clear_allow_other(changeset) do
+    if choice_type?(get_field(changeset, :type)),
+      do: changeset,
+      else: put_change(changeset, :allow_other, false)
+  end
+
   defp validate_options_present(changeset) do
-    if get_field(changeset, :type) in [:select, :multi_select] and
+    if choice_type?(get_field(changeset, :type)) and
          get_field(changeset, :options) == [] do
       add_error(changeset, :options, gettext("Add at least one option"))
     else
