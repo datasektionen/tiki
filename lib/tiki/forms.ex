@@ -253,7 +253,9 @@ defmodule Tiki.Forms do
 
   @doc """
   Creates the response for a paid order's only ticket from the buyer's name and
-  email, when there is nothing else for the attendee to fill in.
+  email, when there is nothing else for the attendee to fill in: the form has no
+  active questions at all. A form with any question, even an optional one, is
+  left for the buyer to fill in, otherwise they would never be asked it.
 
   Only orders with exactly one ticket are filled in. Does nothing if the ticket already has a
   response. Returns `{:ok, %Response{}}` or `:skip`.
@@ -267,7 +269,7 @@ defmodule Tiki.Forms do
       when not is_nil(form_id) do
     form = get_active_form!(form_id)
 
-    with false <- required_questions?(form),
+    with [] <- form.questions,
          name when is_binary(name) and name != "" <- user.full_name,
          email when is_binary(email) and email != "" <- user.email,
          {:ok, %Response{id: id} = response} when not is_nil(id) <-
@@ -291,14 +293,6 @@ defmodule Tiki.Forms do
         left_join: r in assoc(t, :form_response),
         where: t.order_id == ^order_id and is_nil(r.id)
     )
-  end
-
-  @doc """
-  Returns true if the form has an active question that must be answered.
-  The form must have its questions loaded.
-  """
-  def required_questions?(%Form{} = form) do
-    form |> active_questions() |> Enum.any?(& &1.required)
   end
 
   @doc """
