@@ -37,6 +37,12 @@ defmodule TikiWeb.BilingualTranslation do
 
   @translations Application.compile_env(:tiki, :translations_module, Tiki.Translations)
 
+  @doc """
+  Whether LLM translations are switched on (the `:llm_translations` feature flag).
+  When off, `<.bilingual_input>` hides its "Generate translation" buttons.
+  """
+  def enabled?, do: @translations.enabled?()
+
   def init(socket) do
     if Map.has_key?(socket.assigns, :translation),
       do: socket,
@@ -55,17 +61,22 @@ defmodule TikiWeb.BilingualTranslation do
       ) do
     source_text = get_param(params(form_or_params, [from_name]), path(from_name))
 
-    if blank?(source_text) do
-      put_error(socket, to_name, gettext("Please provide an input text to translate first."))
-    else
-      socket
-      |> update(:translation, fn t ->
-        %{t | pending: MapSet.put(t.pending, to_name), errors: Map.delete(t.errors, to_name)}
-      end)
-      |> start_async({:translation, to_name}, fn ->
-        {from_name, source_text,
-         @translations.generate_translation(source_text, to_lang, type_context)}
-      end)
+    cond do
+      not enabled?() ->
+        put_error(socket, to_name, gettext("Translations are currently disabled."))
+
+      blank?(source_text) ->
+        put_error(socket, to_name, gettext("Please provide an input text to translate first."))
+
+      true ->
+        socket
+        |> update(:translation, fn t ->
+          %{t | pending: MapSet.put(t.pending, to_name), errors: Map.delete(t.errors, to_name)}
+        end)
+        |> start_async({:translation, to_name}, fn ->
+          {from_name, source_text,
+           @translations.generate_translation(source_text, to_lang, type_context)}
+        end)
     end
   end
 

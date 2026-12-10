@@ -201,10 +201,12 @@ defmodule TikiWeb.Component.Input do
       "state from `TikiWeb.BilingualTranslation`: pending target names and errors by target name"
 
   def bilingual_input(assigns) do
+    assigns = assign(assigns, :translate?, TikiWeb.BilingualTranslation.enabled?())
+
     ~H"""
     <div class={classes(["flex flex-col gap-2", @class])}>
       <.input field={@field_sv} type={@type} label={gettext("%{label} (Swedish)", label: @label)}>
-        <:label_button>
+        <:label_button :if={@translate?}>
           <TikiWeb.Component.Button.button
             variant="outline"
             size="sm"
@@ -242,7 +244,7 @@ defmodule TikiWeb.Component.Input do
       </.input>
       <.error :if={@translation.errors[@field_sv.name]}>{@translation.errors[@field_sv.name]}</.error>
       <.input field={@field_en} type={@type} label={gettext("%{label} (English)", label: @label)}>
-        <:label_button>
+        <:label_button :if={@translate?}>
           <TikiWeb.Component.Button.button
             variant="outline"
             size="sm"

@@ -6,10 +6,16 @@ defmodule Tiki.Support.TranslationsMock do
   control when (and with what) a translation finishes calls `manual/0`. The mock
   then sends `{:translation_requested, task_pid, text}` to the test process and
   waits for `{:translation_reply, result}`.
+
+  Translations count as enabled unless the test calls `disable/0`.
   """
   @behaviour Tiki.Translations
 
   def manual, do: Process.put(__MODULE__, :manual)
+
+  def disable, do: Process.put(__MODULE__, :disabled)
+
+  def enabled?, do: is_nil(caller_in_mode(self_and_callers(), :disabled))
 
   def reply(task_pid, result), do: send(task_pid, {:translation_reply, result})
 
@@ -17,7 +23,7 @@ defmodule Tiki.Support.TranslationsMock do
     do: {:error, "Please provide an input text to translate first."}
 
   def generate_translation(text, lang, _type_context) do
-    case manual_caller(Process.get(:"$callers", [])) do
+    case caller_in_mode(Process.get(:"$callers", []), :manual) do
       nil ->
         {:ok, "#{lang}: #{text}"}
 
@@ -32,15 +38,17 @@ defmodule Tiki.Support.TranslationsMock do
     end
   end
 
+  defp self_and_callers, do: [self() | Process.get(:"$callers", [])]
+
   # Walk the $callers chain (async task -> LiveView -> test) to find the test
-  # process that switched the mock to manual mode.
-  defp manual_caller(pids) do
+  # process that switched the mock to the given mode.
+  defp caller_in_mode(pids, mode) do
     Enum.find_value(pids, fn pid ->
       case Process.info(pid, :dictionary) do
         {:dictionary, dict} ->
-          if dict[__MODULE__] == :manual,
+          if dict[__MODULE__] == mode,
             do: pid,
-            else: manual_caller(Keyword.get(dict, :"$callers", []))
+            else: caller_in_mode(Keyword.get(dict, :"$callers", []), mode)
 
         nil ->
           nil
