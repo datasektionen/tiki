@@ -644,8 +644,8 @@ defmodule Tiki.FormsTest do
       )
     end
 
-    test "fills in the buyer for a single ticket with no required questions" do
-      {order, form} = paid_order_fixture([%{name: "Song", name_sv: "Sång", type: "text"}], 1)
+    test "fills in the buyer for a single ticket when the form has no questions" do
+      {order, form} = paid_order_fixture([], 1)
 
       assert {:ok, response} = Tiki.Forms.autofill_response(order)
       assert response.form_id == form.id
@@ -679,6 +679,13 @@ defmodule Tiki.FormsTest do
       assert [] = responses(order)
     end
 
+    test "skips forms with an optional question, so the buyer is asked it" do
+      {order, _form} = paid_order_fixture([%{name: "Song", name_sv: "Sång", type: "text"}], 1)
+
+      assert :skip = Tiki.Forms.autofill_response(order)
+      assert [] = responses(order)
+    end
+
     test "skips forms with an active required question" do
       {order, _form} =
         paid_order_fixture([%{name: "Song", name_sv: "Sång", type: "text", required: true}], 1)
@@ -687,7 +694,7 @@ defmodule Tiki.FormsTest do
       assert [] = responses(order)
     end
 
-    test "ignores archived required questions" do
+    test "ignores archived questions" do
       {order, form} =
         paid_order_fixture([%{name: "Song", name_sv: "Sång", type: "text", required: true}], 1)
 

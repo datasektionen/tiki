@@ -91,6 +91,17 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
       assert to == ~p"/orders/#{order.id}/attendees?from=checkout"
     end
 
+    test "a single ticket whose form has only optional questions still goes to the attendees step",
+         %{conn: conn} do
+      {order, _form} = paid_order_fixture([%{name: "Diet", name_sv: "Kost", type: "text"}], 1)
+      Tiki.Orders.confirm_order(order)
+
+      assert {:error, {:live_redirect, %{to: to}}} =
+               live(conn, ~p"/events/#{order.event_id}/purchase/#{order.id}")
+
+      assert to == ~p"/orders/#{order.id}/attendees?from=checkout"
+    end
+
     test "goes to the order when every ticket has details", %{conn: conn} do
       {order, _form} = paid_order_fixture([], 1)
       Tiki.Forms.autofill_response(order)
