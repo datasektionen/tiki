@@ -181,12 +181,7 @@ defmodule TikiWeb.EventLive.Show do
 
     case order.status do
       :paid ->
-        url =
-          if socket.assigns.live_action in [:embedded, :embedded_purchase],
-            do: ~p"/embed/orders/#{order.id}",
-            else: ~p"/orders/#{order.id}"
-
-        push_navigate(socket, to: url)
+        push_navigate(socket, to: paid_order_path(order, socket.assigns.live_action))
 
       _ ->
         assign(socket, order: order)
@@ -224,14 +219,9 @@ defmodule TikiWeb.EventLive.Show do
 
   def handle_info({:paid, order}, socket) do
     if order.status == :paid do
-      url =
-        if socket.assigns.live_action in [:embedded, :embedded_purchase],
-          do: ~p"/embed/orders/#{order.id}",
-          else: ~p"/orders/#{order.id}"
-
       {:noreply,
        put_flash(socket, :info, gettext("Order paid!"))
-       |> push_navigate(to: url)}
+       |> push_navigate(to: paid_order_path(order, socket.assigns.live_action))}
     else
       {:noreply, assign(socket, order: order)}
     end
@@ -282,5 +272,15 @@ defmodule TikiWeb.EventLive.Show do
         |> DateTime.from_naive!("Etc/UTC")
         |> DateTime.add(Orders.reservation_timeout_minutes(), :minute)
     end
+  end
+
+  # After paying, buyers first fill in the details of tickets that have none.
+  defp paid_order_path(order, live_action) when live_action in [:embedded, :embedded_purchase],
+    do: ~p"/embed/orders/#{order.id}"
+
+  defp paid_order_path(order, _live_action) do
+    if Tiki.Forms.order_missing_details?(order.id),
+      do: ~p"/orders/#{order.id}/attendees?from=checkout",
+      else: ~p"/orders/#{order.id}"
   end
 end

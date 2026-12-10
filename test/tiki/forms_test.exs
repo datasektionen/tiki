@@ -634,4 +634,96 @@ defmodule Tiki.FormsTest do
       assert Tiki.Repo.get(Tiki.Forms.Response, response.id)
     end
   end
+
+  describe "autofill_response/1" do
+    defp responses(order) do
+      ticket_ids = Enum.map(order.tickets, & &1.id)
+
+      Tiki.Repo.all(
+        from r in Tiki.Forms.Response, where: r.ticket_id in ^ticket_ids, order_by: r.id
+      )
+    end
+
+    test "fills in the buyer for a single ticket with no required questions" do
+      {order, form} = paid_order_fixture([%{name: "Song", name_sv: "Sång", type: "text"}], 1)
+
+      assert {:ok, response} = Tiki.Forms.autofill_response(order)
+      assert response.form_id == form.id
+      assert response.attendee_name == "Buyer Person"
+      assert response.attendee_email == order.user.email
+      assert response.answers == []
+    end
+
+    test "is idempotent" do
+      {order, _form} = paid_order_fixture([], 1)
+
+      assert {:ok, _} = Tiki.Forms.autofill_response(order)
+      assert :skip = Tiki.Forms.autofill_response(order)
+      assert [_] = responses(order)
+    end
+
+    test "keeps an existing response" do
+      {order, _form} = paid_order_fixture([], 1)
+      [ticket] = order.tickets
+      {:ok, saved} = Tiki.Forms.save_response(ticket, response_params(%{}))
+
+      assert :skip = Tiki.Forms.autofill_response(order)
+      assert [%{id: id, attendee_name: "Test Attendee"}] = responses(order)
+      assert id == saved.id
+    end
+
+    test "skips orders with several tickets" do
+      {order, _form} = paid_order_fixture([], 2)
+
+      assert :skip = Tiki.Forms.autofill_response(order)
+      assert [] = responses(order)
+    end
+
+    test "skips forms with an active required question" do
+      {order, _form} =
+        paid_order_fixture([%{name: "Song", name_sv: "Sång", type: "text", required: true}], 1)
+
+      assert :skip = Tiki.Forms.autofill_response(order)
+      assert [] = responses(order)
+    end
+
+    test "ignores archived required questions" do
+      {order, form} =
+        paid_order_fixture([%{name: "Song", name_sv: "Sång", type: "text", required: true}], 1)
+
+      form.questions |> hd() |> archive_question!()
+
+      assert {:ok, _} = Tiki.Forms.autofill_response(order)
+    end
+
+    test "skips buyers without a name" do
+      {order, _form} = paid_order_fixture([], 1)
+      order = %{order | user: %{order.user | full_name: nil}}
+
+      assert :skip = Tiki.Forms.autofill_response(order)
+    end
+
+    test "confirming a paid order fills in its only ticket" do
+      {order, _form} = paid_order_fixture([], 1)
+
+      Tiki.Orders.confirm_order(order)
+
+      assert [%{attendee_name: "Buyer Person"}] = responses(order)
+    end
+
+    test "forms_with_required_questions/1" do
+      {_, required} =
+        ticket_with_form_fixture([%{name: "A", name_sv: "A", type: "text", required: true}])
+
+      {_, optional} = ticket_with_form_fixture([%{name: "B", name_sv: "B", type: "text"}])
+
+      {_, archived} =
+        ticket_with_form_fixture([%{name: "C", name_sv: "C", type: "text", required: true}])
+
+      archived.questions |> hd() |> archive_question!()
+
+      assert Tiki.Forms.forms_with_required_questions([required.id, optional.id, archived.id]) ==
+               MapSet.new([required.id])
+    end
+  end
 end

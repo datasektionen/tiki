@@ -44,6 +44,26 @@ defmodule TikiWeb.OrderLive.Show do
       </.link>
     </div>
 
+    <div
+      :if={@missing_details > 0}
+      id="missing-details-banner"
+      class="border-border mt-6 flex flex-col gap-3 rounded-xl border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+    >
+      <p class="text-foreground flex items-center gap-2 text-sm font-medium">
+        <.icon name="hero-user-group" class="text-muted-foreground size-5 shrink-0" />
+        {ngettext(
+          "1 ticket still needs attendee details",
+          "%{count} tickets still need attendee details",
+          @missing_details
+        )}
+      </p>
+      <.link {attendees_link(@order, @live_action)}>
+        <.button id="missing-details-fill-in" size="sm">
+          {gettext("Fill in details")}
+        </.button>
+      </.link>
+    </div>
+
     <div class="mt-6">
       <h2 class="sr-only">{gettext("Tickets")}</h2>
 
@@ -97,15 +117,21 @@ defmodule TikiWeb.OrderLive.Show do
 
           <div
             :if={!ticket.form_response}
+            id={"ticket-details-prompt-#{ticket.id}"}
             class="border-border flex flex-row items-center justify-between border-t px-4 py-6 sm:px-6 lg:gap-x-8 lg:p-8"
           >
-            <p class="text-error flex items-center gap-2 text-sm font-medium">
+            <p
+              id={"ticket-details-required-#{ticket.id}"}
+              class="text-error flex items-center gap-2 text-sm font-medium"
+            >
               <.icon name="hero-exclamation-triangle" />
-              {gettext("You need to fill in attendance information for this ticket")}
+              {(MapSet.member?(@required_form_ids, ticket.ticket_type.form_id) &&
+                  gettext("You need to fill in attendance information for this ticket")) ||
+                gettext("Confirm attendee details")}
             </p>
 
-            <.link navigate={ticket_path(ticket, @live_action)}>
-              <.button variant="secondary">
+            <.link {attendees_link(@order, @live_action, ticket)}>
+              <.button id={"ticket-details-fill-in-#{ticket.id}"} variant="secondary">
                 {gettext("Fill in")}
               </.button>
             </.link>
@@ -262,8 +288,16 @@ defmodule TikiWeb.OrderLive.Show do
       Orders.get_order!(id)
       |> Tiki.Repo.preload(tickets: :form_response)
 
+    required_form_ids =
+      order.tickets
+      |> Enum.map(& &1.ticket_type.form_id)
+      |> Tiki.Forms.forms_with_required_questions()
+
+    missing_details = Enum.count(order.tickets, &is_nil(&1.form_response))
+
     {:ok,
-     assign(socket, order: order)
+     assign(socket, order: order, required_form_ids: required_form_ids)
+     |> assign(missing_details: missing_details)
      |> assign_async(:payment_method, fn ->
        payment_method =
          cond do
@@ -353,6 +387,16 @@ defmodule TikiWeb.OrderLive.Show do
       </div>
     </dd>
     """
+  end
+
+  # The attendees page isn't embeddable, so the embedded shop opens it in a new tab.
+  defp attendees_link(order, live_action, ticket \\ nil) do
+    query = if ticket, do: %{ticket: ticket.id}, else: %{}
+    path = ~p"/orders/#{order.id}/attendees?#{query}"
+
+    if live_action == :embedded_show,
+      do: %{href: path, target: "_blank"},
+      else: %{navigate: path}
   end
 
   defp ticket_path(ticket, live_action) do

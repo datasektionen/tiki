@@ -1,0 +1,323 @@
+defmodule TikiWeb.OrderLive.AttendeesTest do
+  use TikiWeb.ConnCase
+
+  import Phoenix.LiveViewTest
+  import Tiki.FormsFixtures
+
+  defp q(name, opts \\ []),
+    do: Map.merge(%{name: name, name_sv: name, type: "text"}, Map.new(opts))
+
+  defp sorted_tickets(order), do: Enum.sort_by(order.tickets, & &1.id)
+
+  defp answers(index, value), do: %{"#{index}" => %{values: List.wrap(value)}}
+
+  defp submit(view, response) do
+    view |> form("#attendee-form", form_response: response) |> render_submit()
+  end
+
+  defp fill_in(view, name, email, answers \\ %{}) do
+    submit(view, %{attendee_name: name, attendee_email: email, answers: answers})
+  end
+
+  defp rendered_question_ids(view) do
+    view
+    |> render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query(~s|#attendee-form input[name$="[question_id]"]|)
+    |> LazyHTML.attribute("value")
+  end
+
+  defp attendees_path(ticket, query \\ %{}),
+    do: ~p"/orders/#{ticket.order_id}/attendees?#{Map.put(query, :ticket, ticket.id)}"
+
+  describe "after checkout" do
+    test "opens the first ticket pre-filled with the buyer", %{conn: conn} do
+      {order, _form} = paid_order_fixture([q("Song")], 2)
+      [first, second] = sorted_tickets(order)
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees?from=checkout")
+
+      assert has_element?(view, "#attendees-paid")
+      assert has_element?(view, "#attendee-#{first.id} #attendee-form")
+      refute has_element?(view, "#attendee-#{second.id} #attendee-form")
+
+      assert has_element?(
+               view,
+               ~s|#attendee-form input[name="form_response[attendee_name]"][value="Buyer Person"]|
+             )
+
+      assert has_element?(view, "#attendees-skip")
+      assert has_element?(view, "#attendees-progress")
+    end
+
+    test "saving opens the next ticket, empty, and the last one says Save", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 2)
+      [first, second] = sorted_tickets(order)
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees?from=checkout")
+      fill_in(view, "Buyer Person", "buyer@example.com")
+
+      assert has_element?(view, "#attendee-edit-#{first.id}")
+      assert has_element?(view, "#attendee-#{second.id} #attendee-form")
+      assert has_element?(view, "#attendee-save", "Save")
+      refute has_element?(view, "#attendee-save", "continue")
+
+      refute has_element?(
+               view,
+               ~s|#attendee-form input[name="form_response[attendee_name]"][value="Buyer Person"]|
+             )
+
+      fill_in(view, "Friend", "friend@example.com")
+
+      assert has_element?(view, "#attendees-done")
+      assert has_element?(view, "#attendees-view-order")
+      refute has_element?(view, "#attendee-form")
+
+      names =
+        Tiki.Repo.all(Tiki.Forms.Response)
+        |> Enum.filter(&(&1.ticket_id in [first.id, second.id]))
+        |> Enum.map(& &1.attendee_name)
+        |> Enum.sort()
+
+      assert names == ["Buyer Person", "Friend"]
+    end
+
+    test "goes to the attendees step when a ticket has no details", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 2)
+
+      assert {:error, {:live_redirect, %{to: to}}} =
+               live(conn, ~p"/events/#{order.event_id}/purchase/#{order.id}")
+
+      assert to == ~p"/orders/#{order.id}/attendees?from=checkout"
+    end
+
+    test "goes to the order when every ticket has details", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 1)
+      Tiki.Forms.autofill_response(order)
+
+      assert {:error, {:live_redirect, %{to: to}}} =
+               live(conn, ~p"/events/#{order.event_id}/purchase/#{order.id}")
+
+      assert to == ~p"/orders/#{order.id}"
+    end
+  end
+
+  describe "coming back later" do
+    test "opens the requested ticket and goes back to return_to", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 2)
+      [_first, second] = sorted_tickets(order)
+
+      {:ok, view, _html} =
+        live(conn, attendees_path(second, %{return_to: "/tickets/#{second.id}"}))
+
+      refute has_element?(view, "#attendees-paid")
+      refute has_element?(view, "#attendees-skip")
+      assert has_element?(view, "#attendee-#{second.id} #attendee-form")
+      assert has_element?(view, ~s|a[href="/tickets/#{second.id}"]|, "Back")
+      refute has_element?(view, "#attendees-back")
+    end
+
+    test "ignores a return_to that leaves the site", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 1)
+      [ticket] = order.tickets
+
+      {:ok, _} = Tiki.Forms.save_response(ticket, response_params())
+
+      {:ok, view, _html} =
+        live(conn, ~p"/orders/#{order.id}/attendees?#{%{return_to: "//evil.example"}}")
+
+      refute has_element?(view, "#attendee-form")
+      assert has_element?(view, ~s|a[href="/orders/#{order.id}"] #attendees-back|)
+    end
+
+    test "shows saved answers and can edit them", %{conn: conn} do
+      {order, form} = paid_order_fixture([q("Allergies")], 1)
+      [ticket] = order.tickets
+      [allergies] = form.questions
+
+      {:ok, _} =
+        Tiki.Forms.save_response(ticket, response_params(%{allergies.id => "Nuts"}))
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      refute has_element?(view, "#attendee-form")
+      assert has_element?(view, "#attendee-#{ticket.id} dd", "Nuts")
+
+      view |> element("#attendee-edit-#{ticket.id}") |> render_click()
+
+      assert has_element?(
+               view,
+               ~s|#attendee-form input[name="form_response[attendee_name]"][value="Test Attendee"]|
+             )
+
+      assert has_element?(view, ~s|#question-#{allergies.id} input[value="Nuts"]|)
+
+      submit(view, %{answers: answers(0, "Shellfish")})
+
+      assert has_element?(view, "#attendee-#{ticket.id} dd", "Shellfish")
+      assert render(view) =~ "Saved"
+    end
+  end
+
+  describe "the form" do
+    test "shows the organizer's form description", %{conn: conn} do
+      {order, form} = paid_order_fixture([], 1)
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      assert has_element?(view, "#attendee-form-description", form.description)
+    end
+
+    test "shows only active questions, in position order", %{conn: conn} do
+      {order, form} = paid_order_fixture([q("c"), q("a"), q("gone"), q("b")], 1)
+      [c, a, gone, b] = form.questions
+      archive_question!(gone)
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      assert rendered_question_ids(view) == for(question <- [c, a, b], do: "#{question.id}")
+      refute has_element?(view, "#question-#{gone.id}")
+    end
+
+    test "can be submitted when an archived question was required", %{conn: conn} do
+      {order, form} = paid_order_fixture([q("old", required: true), q("current")], 1)
+      [ticket] = order.tickets
+      [old, current] = form.questions
+      archive_question!(old)
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+      submit(view, %{attendee_name: "Kim", answers: answers(0, "hello")})
+
+      response = Tiki.Repo.get_by!(Tiki.Forms.Response, ticket_id: ticket.id)
+      assert [%{question_id: id, values: ["hello"]}] = response.answers
+      assert id == current.id
+    end
+
+    test "shows validation errors, keeps the ticket open and does not save", %{conn: conn} do
+      {order, form} = paid_order_fixture([q("Song", required: true)], 1)
+      [ticket] = order.tickets
+      [song] = form.questions
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+      fill_in(view, "Buyer Person", "buyer@example.com", answers(0, ""))
+
+      assert has_element?(view, "#attendee-#{ticket.id} #attendee-form")
+      assert has_element?(view, "#question-#{song.id} p")
+      refute Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
+    end
+
+    test "a required select has a blank prompt and rejects it", %{conn: conn} do
+      {order, form} =
+        paid_order_fixture(
+          [
+            q("pick",
+              type: "select",
+              required: true,
+              options: [%{label: "Yes", label_sv: "Ja"}, %{label: "No", label_sv: "Nej"}]
+            )
+          ],
+          1
+        )
+
+      [ticket] = order.tickets
+      [pick] = form.questions
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      assert has_element?(view, ~s|#question-#{pick.id} select option[value=""]|)
+
+      submit(view, %{answers: answers(0, "")})
+
+      assert has_element?(view, "#question-#{pick.id} p")
+      refute Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
+    end
+
+    test "ignores tickets from other orders", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 1)
+      {other, _form} = paid_order_fixture([], 1)
+      [other_ticket] = other.tickets
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+      render_click(view, "open", %{"id" => other_ticket.id})
+
+      refute has_element?(view, "#attendee-#{other_ticket.id}")
+    end
+  end
+
+  describe "embedded shop" do
+    test "paying goes to the embedded order page, with no details step", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 2)
+
+      assert {:error, {:live_redirect, %{to: to}}} =
+               live(conn, ~p"/embed/events/#{order.event_id}/purchase/#{order.id}")
+
+      assert to == ~p"/embed/orders/#{order.id}"
+    end
+
+    test "the embedded order page opens the attendees page in a new tab", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 2)
+      [first | _] = sorted_tickets(order)
+
+      {:ok, view, _html} = live(conn, ~p"/embed/orders/#{order.id}")
+
+      assert has_element?(view, ~s|a[href="#{attendees_path(first)}"][target="_blank"]|)
+    end
+
+    test "has no embedded attendees page", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 1)
+
+      assert conn |> get("/embed/orders/#{order.id}/attendees") |> response(404)
+    end
+  end
+
+  describe "links" do
+    test "the old form URL redirects to the ticket on the attendees page", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 1)
+      [ticket] = order.tickets
+
+      conn = get(conn, ~p"/tickets/#{ticket.id}/form?return_to=/tickets/#{ticket.id}")
+
+      assert redirected_to(conn) ==
+               attendees_path(ticket, %{return_to: "/tickets/#{ticket.id}"})
+    end
+
+    test "the order page links to the attendees page", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 2)
+      [first | _] = sorted_tickets(order)
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}")
+
+      assert has_element?(view, "#missing-details-banner", "2 tickets")
+      assert has_element?(view, ~s|a[href="/orders/#{order.id}/attendees"]|)
+      assert has_element?(view, ~s|a[href="#{attendees_path(first)}"]|)
+    end
+
+    test "a ticket without details shows the ticket with a link to fill them in", %{conn: conn} do
+      {order, _form} = paid_order_fixture([q("Song", required: true)], 1)
+      [ticket] = order.tickets
+
+      {:ok, view, _html} = live(conn, ~p"/tickets/#{ticket.id}")
+
+      assert has_element?(view, "#ticket-information-missing")
+      refute has_element?(view, "#ticket-information")
+
+      assert has_element?(
+               view,
+               ~s|a[href="#{attendees_path(ticket, %{return_to: "/tickets/#{ticket.id}"})}"] #ticket-edit-details|
+             )
+    end
+
+    test "the ticket page's edit link comes back to the ticket", %{conn: conn} do
+      {order, _form} = paid_order_fixture([], 1)
+      [ticket] = order.tickets
+      {:ok, _} = Tiki.Forms.save_response(ticket, response_params())
+
+      {:ok, view, _html} = live(conn, ~p"/tickets/#{ticket.id}")
+
+      assert has_element?(
+               view,
+               ~s|a[href="#{attendees_path(ticket, %{return_to: "/tickets/#{ticket.id}"})}"]|
+             )
+    end
+  end
+end

@@ -75,6 +75,35 @@ defmodule Tiki.FormsFixtures do
     {Tiki.Repo.reload!(ticket), Tiki.Forms.get_form!(form.id)}
   end
 
+  @doc """
+  A paid order for a buyer named "Buyer Person" with `count` tickets whose
+  ticket type uses a new form with the given questions. Returns `{order, form}`.
+  """
+  def paid_order_fixture(question_attrs, count \\ 1) do
+    {ticket, form} = ticket_with_form_fixture(question_attrs)
+    ticket = Tiki.Repo.preload(ticket, :order)
+
+    user =
+      Tiki.AccountsFixtures.user_fixture()
+      |> Ecto.Changeset.change(first_name: "Buyer", last_name: "Person")
+      |> Tiki.Repo.update!(returning: [:full_name])
+
+    ticket.order
+    |> Ecto.Changeset.change(user_id: user.id, status: :paid)
+    |> Tiki.Repo.update!()
+
+    for _ <- 2..count//1 do
+      {:ok, _} =
+        Tiki.OrdersFixtures.create_ticket(%{
+          ticket_type_id: ticket.ticket_type_id,
+          order_id: ticket.order_id,
+          price: ticket.price
+        })
+    end
+
+    {Tiki.Orders.get_order!(ticket.order_id), form}
+  end
+
   @doc "Archives a question without going through the builder."
   def archive_question!(question) do
     question
