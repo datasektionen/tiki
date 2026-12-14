@@ -66,7 +66,7 @@ A ticket type is a purchasable item that lives inside a batch. It has:
 - **Price**: in SEK, as an integer (no decimals). Set to 0 for free tickets.
 - **Release time**: if set, the ticket type is not purchasable before this time, and attendees will see when it becomes available. This is the simple FCFS mechanism; for a lottery-based release, see [Releases](/releases/releases).
 - **Expire time**: if set, the ticket type becomes unpurchasable after this time
-- **Promo code**: if set, the attendee must enter this code during checkout to see the ticket type
+- **Requires promo code**: when checked, the ticket type is hidden until the attendee enters a promo code that unlocks it. See [Promo codes](#promo-codes) below.
 
 ### Release time vs. the Release system
 
@@ -83,4 +83,16 @@ Prices are stored and processed in whole SEK. Tiki does not support decimals or 
 
 ### Promo codes
 
-A promo code gates visibility of a ticket type. Attendees who enter the correct code during checkout will see the ticket type; others won't. This is a simple access mechanism — it does not prevent someone who knows the code from sharing it.
+Promo codes let you offer ticket types to a specific group only, for example a cheaper ticket for members or a ticket for performers. Manage them under **Tickets → Promo codes** in the event's admin.
+
+A promo code has:
+
+- **Code**: what attendees type in. Codes are not case-sensitive, and each code must be unique within the event. Use **Generate** to get a random code that is hard to guess.
+- **Name**: optional, only shown to admins, e.g. "Sponsor X" or "Choir members".
+- **Unlocks ticket types**: one code can unlock several ticket types, and one ticket type can be unlocked by several codes. This lets you, for example, give each sponsor their own code for the same ticket type.
+
+For a code to hide anything, the ticket types it unlocks must have **Requires promo code** checked. A ticket type without it is already visible to everyone, so linking a code to it does nothing. The promo code form marks those ticket types with a warning sign.
+
+Attendees enter the code on the event page, and the unlocked ticket types appear with an "Unlocked with promo code" label. An invalid code shows an error. You can also share a link with the code already filled in by adding `?promo_codes[]=YOURCODE` to the event's URL.
+
+Promo codes control who can _see and buy_ a ticket type. They do not give discounts, and they don't limit how many times a code can be used, so anyone who has the code can share it. Use the ticket type's purchase limit and its batch's capacity to cap how many tickets are sold.

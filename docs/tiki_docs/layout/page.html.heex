@@ -223,11 +223,11 @@
               let currentGroup = null;
 
               for (const h of hs) {
-                const anchor = h.querySelector('a.anchor[id]');
+                const anchor = h.id ? h : h.querySelector('a.anchor[id]');
                 if (!anchor) continue;
                 const id = anchor.id;
                 const text = h.textContent.trim();
-                flatItems.push({ el: anchor, id });
+                flatItems.push({ el: h, id });
 
                 if (h.tagName === 'H2') {
                   currentGroup = { id, text, children: [] };
