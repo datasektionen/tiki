@@ -12,13 +12,14 @@ defmodule TikiWeb.Component.Sidebar do
 
   def sidebar(%{current_scope: %{team: nil}} = assigns) do
     ~H"""
-    <nav class="flex flex-col gap-1 px-2 py-5">
+    <div class="flex shrink-0 flex-col px-2 pt-5">
       <.sidebar_header
         mobile={@mobile}
         current_team={@current_scope.team}
         current_user={@current_scope.user}
       />
-
+    </div>
+    <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-5">
       <div :if={Policy.authorize?(:tiki_admin, @current_scope.user)} class="flex w-full flex-col py-4">
         <.admin_items active_tab={@active_tab} />
       </div>
@@ -30,12 +31,14 @@ defmodule TikiWeb.Component.Sidebar do
 
   def sidebar(%{current_scope: %{event: nil}} = assigns) do
     ~H"""
-    <nav class="flex flex-col gap-1 px-2 py-5">
+    <div class="flex shrink-0 flex-col px-2 pt-5">
       <.sidebar_header
         mobile={@mobile}
         current_team={@current_scope.team}
         current_user={@current_scope.user}
       />
+    </div>
+    <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-5">
       <div class="flex w-full flex-col py-4">
         <.all_event_items active_tab={@active_tab} />
       </div>
@@ -50,12 +53,14 @@ defmodule TikiWeb.Component.Sidebar do
 
   def sidebar(assigns) do
     ~H"""
-    <nav class="flex flex-col gap-1 px-2 py-5">
+    <div class="flex shrink-0 flex-col px-2 pt-5">
       <.sidebar_header
         mobile={@mobile}
         current_team={@current_scope.team}
         current_user={@current_scope.user}
       />
+    </div>
+    <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-5">
       <div class="flex w-full flex-col py-4">
         <.event_items active_tab={@active_tab} event={@current_scope.event} />
       </div>
@@ -329,7 +334,21 @@ defmodule TikiWeb.Component.Sidebar do
 
   defp sidebar_footer(assigns) do
     ~H"""
-    <nav class="mt-auto flex flex-col gap-1 px-2 py-2">
+    <nav class="flex shrink-0 flex-col gap-1 border-t px-2 py-2">
+      <a
+        id={"sidebar-docs-link#{if @mobile, do: "-mobile"}"}
+        href={Application.get_env(:tiki, :docs_url)}
+        target="_blank"
+        rel="noopener"
+        class="text-foreground inline-flex items-center gap-2 rounded-md p-2 hover:bg-accent"
+      >
+        <.icon name="hero-book-open" class="h-4 w-4" />
+        <div class="text-sm">{gettext("Documentation")}</div>
+        <.icon
+          name="hero-arrow-top-right-on-square-mini"
+          class="text-muted-foreground ml-auto h-4 w-4"
+        />
+      </a>
       <.dropdown_menu>
         <.dropdown_menu_trigger>
           <button class="flex w-full flex-row items-center gap-2 rounded-md p-2 hover:bg-accent">

@@ -11,6 +11,8 @@ Tiki is the event and ticket management platform for the Computer Science Chapte
 
 > **Who this documentation is for:** This is documentation for **team admins and team members**, the people who create and manage events in Tiki. If you're an attendee looking to buy or manage your own tickets, the platform will guide you through checkout.
 
+You can always get back to this documentation from the **Documentation** link at the bottom of the admin sidebar.
+
 ## Who manages Tiki
 
 Access in Tiki is organized around teams and roles ([Teams and Access](/introduction/teams-and-access) covers this in full):

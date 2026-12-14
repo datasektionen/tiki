@@ -15,7 +15,8 @@ config :tiki,
   swish_module: Swish,
   permission_service_module: Tiki.Hive,
   metrics_port: 9001,
-  env_test: false
+  env_test: false,
+  docs_url: "https://tiki-docs.datasektionen.se"
 
 config :tiki, Tiki.Repo,
   migration_timestamps: [

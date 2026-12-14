@@ -102,7 +102,7 @@ msgid "Registrations"
 msgstr ""
 
 #: lib/tiki_web/components/sidebar.ex:180
-#: lib/tiki_web/components/sidebar.ex:368
+#: lib/tiki_web/components/sidebar.ex:379
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr ""
@@ -120,7 +120,7 @@ msgid "Tickets"
 msgstr ""
 
 #: lib/tiki_web/components/layouts/nav.html.heex:120
-#: lib/tiki_web/components/sidebar.ex:376
+#: lib/tiki_web/components/sidebar.ex:387
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr ""
@@ -3226,4 +3226,9 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:113
 #, elixir-autogen, elixir-format
 msgid "Hidden for buyers without a valid promo code for the ticket type."
+msgstr ""
+
+#: lib/tiki_web/components/sidebar.ex:341
+#, elixir-autogen, elixir-format
+msgid "Documentation"
 msgstr ""
