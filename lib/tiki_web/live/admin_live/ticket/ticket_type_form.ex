@@ -105,7 +105,13 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
           label={gettext("Ticket batch")}
           options={options_for_batch(@event.ticket_batches)}
         />
-        <.input field={@form[:promo_code]} type="text" label={gettext("Promo code")} />
+
+        <.input
+          field={@form[:restricted]}
+          type="checkbox"
+          label={gettext("Requires promo code")}
+          description={gettext("Hidden for buyers without a valid promo code for the ticket type.")}
+        />
 
         <:actions>
           <div>

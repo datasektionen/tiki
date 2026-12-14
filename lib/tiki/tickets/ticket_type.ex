@@ -9,7 +9,7 @@ defmodule Tiki.Tickets.TicketType do
     field :description, :string
     field :description_sv, :string
     field :price, :integer
-    field :promo_code, :string
+    field :restricted, :boolean, default: false
 
     # TODO: implement release time and expire time
     field :release_time, Tiki.Types.DatetimeStockholm
@@ -44,7 +44,7 @@ defmodule Tiki.Tickets.TicketType do
       :release_time,
       :expire_time,
       :ticket_batch_id,
-      :promo_code,
+      :restricted,
       :start_time,
       :end_time,
       :form_id,

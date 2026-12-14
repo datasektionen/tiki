@@ -76,6 +76,10 @@ defmodule TikiWeb.Nav do
   tab AdminLive.Releases.Index, :edit, :event_releases
   tab AdminLive.Releases.Show, :show, :event_releases
 
+  tab AdminLive.PromoCodes.Index, :index, :event_promo_codes
+  tab AdminLive.PromoCodes.Index, :new, :event_promo_codes
+  tab AdminLive.PromoCodes.Index, :edit, :event_promo_codes
+
   tab AdminLive.Forms.Index, :index, :event_forms
   tab AdminLive.Forms.Form, :new, :event_forms
   tab AdminLive.Forms.Form, :edit, :event_forms
