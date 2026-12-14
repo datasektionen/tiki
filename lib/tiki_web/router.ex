@@ -179,6 +179,11 @@ defmodule TikiWeb.Router do
           live "/tickets/batches/new", Ticket.Index, :new_batch
           live "/tickets/batches/:batch_id/edit", Ticket.Index, :edit_batch
 
+          # Promo codes
+          live "/promo-codes", PromoCodes.Index, :index
+          live "/promo-codes/new", PromoCodes.Index, :new
+          live "/promo-codes/:promo_code_id/edit", PromoCodes.Index, :edit
+
           # Relases
           live "/releases", Releases.Index, :index
           live "/releases/new", Releases.Index, :new

@@ -350,8 +350,15 @@ defmodule Tiki.Tickets do
     Tiki.OrderHandler.Worker.get_ticket_types(event_id)
   end
 
-  def request_tickets(%Scope{} = scope, event_id, ticket_types) do
-    with {:ok, tickets_scope} <- acquisition_scope(ticket_types) do
+  @doc """
+  Requests tickets: reserves an order, or signs up for the release governing
+  the requested ticket types. This is the single entry point for both, so
+  promo code access is enforced here: every restricted ticket type requested
+  must be unlocked by one of `promo_codes`.
+  """
+  def request_tickets(%Scope{} = scope, event_id, ticket_types, promo_codes \\ []) do
+    with {:ok, tickets_scope} <- acquisition_scope(ticket_types),
+         :ok <- validate_promo_access(event_id, ticket_types, promo_codes) do
       case tickets_scope do
         nil ->
           wrap(
@@ -363,6 +370,24 @@ defmodule Tiki.Tickets do
           wrap(:signup, Releases.sign_up(scope, release.id, ticket_types))
       end
     end
+  end
+
+  defp validate_promo_access(event_id, ticket_types, promo_codes) do
+    ids = for {id, qty} <- ticket_types, qty > 0, do: id
+
+    restricted_ids =
+      Repo.all(
+        from tt in TicketType,
+          join: tb in assoc(tt, :ticket_batch),
+          where: tt.id in ^ids and (tt.restricted or tb.event_id != ^event_id),
+          select: tt.id
+      )
+
+    unlocked = Tiki.PromoCodes.unlocked_ticket_type_ids(event_id, promo_codes)
+
+    if Enum.all?(restricted_ids, &MapSet.member?(unlocked, &1)),
+      do: :ok,
+      else: {:error, :unknown_ticket_type}
   end
 
   defp acquisition_scope(ticket_types) do

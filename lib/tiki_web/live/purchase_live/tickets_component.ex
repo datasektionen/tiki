@@ -1,6 +1,7 @@
 defmodule TikiWeb.PurchaseLive.TicketsComponent do
   use TikiWeb, :live_component
 
+  alias Tiki.PromoCodes
   alias Tiki.Releases
   alias Tiki.Tickets
   alias Tiki.Localizer
@@ -8,9 +9,9 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
   @impl Phoenix.LiveComponent
   def render(assigns) do
     ~H"""
-    <div class="flex flex-col gap-4">
+    <div id={@id} class="flex flex-col gap-4">
       <h2 class="text-xl/6 font-semibold">{gettext("Tickets")}</h2>
-      <div :if={@error != nil} class="mt-3 text-red-700">
+      <div :if={@error != nil} id="tickets-error" class="text-error mt-3">
         {error_message(@error)}
       </div>
 
@@ -34,11 +35,16 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
               {time_to_string(date, format: :Hm)}
             </span>
           </div>
-          <div :for={ticket_type <- ticket_types} class="bg-accent rounded-xl">
-            <div :if={ticket_type.promo_code != nil}>
-              <div class="bg-cyan-700 py-1 text-center text-sm text-cyan-100">
-                {ticket_type.promo_code}
-              </div>
+          <div
+            :for={ticket_type <- ticket_types}
+            id={"ticket-type-#{ticket_type.id}"}
+            class="bg-accent rounded-xl"
+          >
+            <div
+              :if={ticket_type.restricted}
+              class="bg-primary text-primary-foreground rounded-t-xl py-1 text-center text-sm"
+            >
+              {gettext("Unlocked with promo code")}
             </div>
 
             <div class="flex flex-row justify-between px-4 py-4">
@@ -65,6 +71,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
               <div :if={purchasable(@now, ticket_type)} class="flex flex-row items-center gap-2">
                 <button
                   :if={@counts[ticket_type.id] > 0}
+                  id={"ticket-type-#{ticket_type.id}-dec"}
                   class="bg-background flex h-8 w-8 items-center justify-center rounded-full text-2xl shadow-md hover:bg-accent hover:cursor-pointer"
                   phx-click={JS.push("dec", value: %{id: ticket_type.id})}
                   phx-target={@myself}
@@ -72,12 +79,17 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
                   <.icon name="hero-minus-mini" />
                 </button>
 
-                <div class="flex h-10 w-8 items-center justify-center rounded-lg bg-slate-200 dark:bg-zinc-900">
+                <div
+                  id={"ticket-type-#{ticket_type.id}-count"}
+                  class="flex h-10 w-8 items-center justify-center rounded-lg bg-slate-200 dark:bg-zinc-900"
+                >
                   {@counts[ticket_type.id]}
                 </div>
 
+                <%!-- Same id as the enabled button below; only one of them renders. --%>
                 <button
                   :if={compare_available(@counts, ticket_type, @event) in [:gt, :eq]}
+                  id={"ticket-type-#{ticket_type.id}-inc"}
                   class="bg-accent flex h-8 w-8 items-center justify-center rounded-full text-2xl shadow-md"
                   disabled
                 >
@@ -86,6 +98,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
 
                 <button
                   :if={compare_available(@counts, ticket_type, @event) == :lt}
+                  id={"ticket-type-#{ticket_type.id}-inc"}
                   class="bg-background flex h-8 w-8 items-center justify-center rounded-full text-2xl shadow-md hover:bg-accent hover:cursor-pointer"
                   phx-click={JS.push("inc", value: %{id: ticket_type.id})}
                   phx-target={@myself}
@@ -95,7 +108,11 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
               </div>
             </div>
 
-            <.not_available_label ticket_type={ticket_type} now={@now} />
+            <.not_available_label
+              id={"ticket-type-#{ticket_type.id}-status"}
+              ticket_type={ticket_type}
+              now={@now}
+            />
           </div>
         </div>
       </div>
@@ -104,19 +121,25 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
         <.form
           for={%{}}
           as={:promo_form}
+          id="promo-code-form"
           phx-change="update_promo"
           phx-submit="activate_promo"
-          class="flex w-full flex-row justify-between"
+          class="flex w-full flex-col gap-1"
           phx-target={@myself}
         >
-          <input
-            type="text"
-            name="code"
-            placeholder={gettext("Promo code")}
-            value={@promo_code}
-            class="border-input bg-background ring-offset-background flex h-10 w-full rounded-md border px-3 py-2 text-sm placeholder:text-muted-foreground focus:ring-offset-background focus:border-input focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 md:w-auto"
-          />
-          <.button :if={@promo_code != ""}>{gettext("Activate")}</.button>
+          <div class="flex flex-row justify-between gap-2">
+            <input
+              type="text"
+              name="code"
+              placeholder={gettext("Promo code")}
+              value={@promo_code}
+              class="border-input bg-background ring-offset-background flex h-9 w-full rounded-md border px-3 py-2 text-sm placeholder:text-muted-foreground focus:ring-offset-background focus:border-input focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 md:w-auto"
+            />
+            <.button :if={@promo_code != ""}>{gettext("Activate")}</.button>
+          </div>
+          <p :if={@promo_error} id="promo-code-error" class="text-error mt-1 text-sm">
+            {@promo_error}
+          </p>
         </.form>
 
         <div class="bg-background border-border fixed right-0 bottom-0 left-0 z-30 border-t px-6 py-3 lg:relative lg:border-none lg:p-0">
@@ -126,6 +149,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
             </.link>
           <% else %>
             <.button
+              id="request-tickets"
               phx-click="request-tickets"
               phx-target={@myself}
               class={"#{@promo_code != "" && "lg:hidden"} w-full"}
@@ -139,6 +163,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
     """
   end
 
+  attr :id, :string, required: true
   attr :ticket_type, :any, required: true
   attr :now, :any, required: true
 
@@ -184,6 +209,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
     ~H"""
     <div
       :if={@label}
+      id={@id}
       class="text-muted-foreground bg-muted-foreground/5 py-1 text-center text-sm dark:bg-background/50"
     >
       {@label}
@@ -204,25 +230,30 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
      |> assign(assigns)
      |> assign(
        promo_code: "",
-       promo_codes: Map.get(assigns, :promo_codes, []),
+       promo_error: nil,
        error: nil
      )
+     |> assign_promo_codes(Map.get(assigns, :promo_codes, []))
      |> update_time()
      |> assign_ticket_types(get_available_ticket_types(event.id))}
   end
 
+  defp assign_promo_codes(socket, codes) do
+    codes =
+      for(code when is_binary(code) <- codes, code = String.trim(code), code != "", do: code)
+      |> Enum.uniq()
+
+    unlocked = PromoCodes.unlocked_ticket_type_ids(socket.assigns.event.id, codes)
+
+    assign(socket, promo_codes: codes, unlocked_ticket_type_ids: unlocked)
+  end
+
   defp assign_ticket_types(socket, ticket_types) do
-    counts =
-      for tt <- ticket_types, into: %{} do
-        value = get_in(socket.assigns, [:counts, tt.id]) || 0
-        {tt.id, min(value, tt.available) |> max(0)}
-      end
+    %{unlocked_ticket_type_ids: unlocked} = socket.assigns
 
     ticket_types =
       ticket_types
-      |> Enum.filter(fn tt ->
-        tt.promo_code == nil || tt.promo_code in socket.assigns.promo_codes
-      end)
+      |> Enum.filter(fn tt -> !tt.restricted || MapSet.member?(unlocked, tt.id) end)
       |> Enum.sort_by(fn tt -> tt.price end)
 
     ticket_types =
@@ -236,6 +267,16 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
           end)
           |> Enum.map(fn tt -> %{tt | active_release: nil} end)
       end
+
+    # Counts only cover the ticket types shown, so hidden ones can't be selected.
+    counts =
+      for tt <- ticket_types, into: %{} do
+        value = get_in(socket.assigns, [:counts, tt.id]) || 0
+        {tt.id, min(value, tt.available) |> max(0)}
+      end
+
+    ticket_types =
+      ticket_types
       |> Enum.group_by(fn tt -> tt.start_time end)
       |> Enum.sort(fn {start_a, _}, {start_b, _} ->
         case {start_a, start_b} do
@@ -250,26 +291,39 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
 
   @impl Phoenix.LiveComponent
   def handle_event("inc", %{"id" => id}, socket) do
-    counts = Map.update(socket.assigns.counts, id, 0, &(&1 + 1))
-    {:noreply, assign(socket, counts: counts) |> update_time()}
+    {:noreply, update_count(socket, id, &(&1 + 1))}
   end
 
   def handle_event("dec", %{"id" => id}, socket) do
-    counts = Map.update(socket.assigns.counts, id, 0, &(&1 - 1))
-    {:noreply, assign(socket, counts: counts) |> update_time()}
+    {:noreply, update_count(socket, id, &max(&1 - 1, 0))}
   end
 
   def handle_event("update_promo", %{"code" => code}, socket) do
-    {:noreply, assign(socket, promo_code: code) |> update_time()}
+    {:noreply, assign(socket, promo_code: code, promo_error: nil) |> update_time()}
   end
 
   def handle_event("activate_promo", %{"code" => code}, socket) do
     %{event: %{id: event_id}, promo_codes: codes} = socket.assigns
+    code = String.trim(code)
 
-    {:noreply,
-     assign(socket, promo_code: "", promo_codes: [code | codes])
-     |> update_time()
-     |> assign_ticket_types(get_available_ticket_types(event_id))}
+    cond do
+      code == "" ->
+        {:noreply, socket}
+
+      PromoCodes.valid_code?(event_id, code) ->
+        {:noreply,
+         socket
+         |> assign(promo_code: "", promo_error: nil)
+         |> assign_promo_codes([code | codes])
+         |> update_time()
+         |> assign_ticket_types(get_available_ticket_types(event_id))}
+
+      true ->
+        {:noreply,
+         socket
+         |> assign(promo_code: "", promo_error: gettext("Invalid promo code"))
+         |> update_time()}
+    end
   end
 
   def handle_event("request-tickets", _params, socket) do
@@ -279,7 +333,9 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
 
     %{event: %{id: event_id}} = socket.assigns
 
-    case Tickets.request_tickets(socket.assigns.current_scope, event_id, to_purchase) do
+    %{current_scope: scope, promo_codes: promo_codes} = socket.assigns
+
+    case Tickets.request_tickets(scope, event_id, to_purchase, promo_codes) do
       {:ok, {:order, order}} ->
         to =
           ~p"/events/#{event_id}/purchase/#{order}?#{%{"promo_codes" => socket.assigns.promo_codes}}"
@@ -293,6 +349,17 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
       {:error, reason} ->
         {:noreply, assign(socket, error: reason) |> update_time()}
     end
+  end
+
+  # Ignores ids that aren't shown, e.g. from a hand-crafted event.
+  defp update_count(socket, id, fun) do
+    counts =
+      case socket.assigns.counts do
+        %{^id => _} = counts -> Map.update!(counts, id, fun)
+        counts -> counts
+      end
+
+    assign(socket, counts: counts) |> update_time()
   end
 
   defp purchasable(now, ticket_type) do
@@ -368,8 +435,17 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
   defp error_message(:exceeds_order_limit),
     do: gettext("You've requested too many tickets")
 
+  defp error_message(:empty_request),
+    do: gettext("Select at least one ticket")
+
+  defp error_message(:unknown_ticket_type),
+    do: gettext("One or more of the selected tickets are not available")
+
   defp error_message(:not_open),
     do: gettext("This release is no longer accepting sign ups")
+
+  defp error_message(_other),
+    do: gettext("Something went wrong, please try again")
 
   defp request_text(counts, ticket_types) do
     selected_active_release =

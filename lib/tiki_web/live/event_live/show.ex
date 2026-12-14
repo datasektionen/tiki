@@ -41,7 +41,10 @@ defmodule TikiWeb.EventLive.Show do
             <.card_title>{gettext("Organized by")}</.card_title>
             <div class="flex flex-row items-center gap-2">
               <.avatar>
-                <.avatar_image src={image_url(@event.team.logo_url, width: 64, height: 64)} />
+                <.avatar_image
+                  id="event-team-logo"
+                  src={image_url(@event.team.logo_url, width: 64, height: 64)}
+                />
                 <.avatar_fallback>
                   {@event.team.name}
                 </.avatar_fallback>

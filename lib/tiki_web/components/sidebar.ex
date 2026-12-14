@@ -125,6 +125,11 @@ defmodule TikiWeb.Component.Sidebar do
         active={@active_tab == :event_tickets}
       />
       <:item
+        text={gettext("Promo codes")}
+        to={~p"/admin/events/#{@event}/promo-codes"}
+        active={@active_tab == :event_promo_codes}
+      />
+      <:item
         :if={FunWithFlags.enabled?(:releases, for: @event)}
         text={gettext("Releases")}
         to={~p"/admin/events/#{@event}/releases"}
