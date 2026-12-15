@@ -116,7 +116,10 @@ config :tails,
     "success",
     "success-background",
     "error",
-    "error-background"
+    "error-background",
+    "warning",
+    "warning-foreground",
+    "warning-background"
   ]
 
 config :tiki, Oban,

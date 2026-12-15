@@ -110,7 +110,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
     ~H"""
     <div
       id="import-warnings"
-      class="border-amber-500/50 rounded-lg border bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
+      class="border-warning/50 bg-warning-background text-warning-foreground rounded-lg border p-4 text-sm"
     >
       <p class="flex items-center gap-2 font-medium">
         <.icon name="hero-exclamation-triangle" class="size-4" />
@@ -412,7 +412,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
   defp warning_dot(assigns) do
     ~H"""
     <span
-      class={["size-2 inline-block shrink-0 rounded-full bg-amber-500", @class]}
+      class={["size-2 bg-warning inline-block shrink-0 rounded-full", @class]}
       title={gettext("Has warnings")}
     />
     """
@@ -485,7 +485,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
             </div>
             <p
               :if={@ctx.warnings["#{@item.path}.#{key}"]}
-              class="mt-1 flex items-start gap-1 text-xs text-amber-700 dark:text-amber-400"
+              class="text-warning mt-1 flex items-start gap-1 text-xs"
             >
               <.icon name="hero-exclamation-triangle" class="size-3.5 mt-px shrink-0" />
               {@ctx.warnings["#{@item.path}.#{key}"]}
