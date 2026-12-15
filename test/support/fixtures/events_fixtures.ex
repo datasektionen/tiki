@@ -15,7 +15,7 @@ defmodule Tiki.EventsFixtures do
       |> Enum.into(%{
         description: "some description",
         description_sv: "någon beskrivning",
-        start_time: ~U[2023-03-25 16:55:00Z] |> DateTime.shift_zone!("Europe/Stockholm"),
+        start_time: future_start_time(),
         name: "some name",
         name_sv: "något namn",
         location: "some location",
@@ -25,6 +25,13 @@ defmodule Tiki.EventsFixtures do
       |> Tiki.Events.create_event()
 
     event
+  end
+
+  # In the future, so the event hasn't ended and its form answers aren't anonymised.
+  defp future_start_time do
+    DateTime.utc_now(:second)
+    |> DateTime.add(60, :day)
+    |> DateTime.shift_zone!("Europe/Stockholm")
   end
 
   @doc """

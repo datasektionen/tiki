@@ -42,7 +42,7 @@ defmodule TikiWeb.OrderLive.Show do
     </div>
 
     <div
-      :if={@missing_details > 0}
+      :if={@missing_details > 0 and not @anonymized}
       id="missing-details-banner"
       class="border-border mt-6 flex flex-col gap-3 rounded-xl border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
     >
@@ -113,7 +113,7 @@ defmodule TikiWeb.OrderLive.Show do
           </div>
 
           <div
-            :if={!ticket.form_response}
+            :if={!ticket.form_response and not @anonymized}
             id={"ticket-details-prompt-#{ticket.id}"}
             class="border-border flex flex-row items-center justify-between border-t px-4 py-6 sm:px-6 lg:gap-x-8 lg:p-8"
           >
@@ -295,6 +295,7 @@ defmodule TikiWeb.OrderLive.Show do
     {:ok,
      assign(socket, order: order, required_form_ids: required_form_ids)
      |> assign(missing_details: missing_details)
+     |> assign(anonymized: Tiki.Forms.anonymized?(order.event))
      |> assign_async(:payment_method, fn ->
        payment_method =
          cond do

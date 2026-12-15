@@ -1121,9 +1121,20 @@ defmodule Tiki.FormsTest do
       assert Tiki.Forms.anonymization_date(event) == ~D[2027-03-31]
     end
 
-    test "is never before 2027-02-01" do
+    test "is never before 2027-02-01 by default" do
       event = %Event{start_time: at("2026-01-01T18:00:00Z"), end_time: nil}
+      Application.delete_env(:tiki, :forms_anonymize_from)
+      on_exit(fn -> Application.put_env(:tiki, :forms_anonymize_from, ~D[2000-01-01]) end)
+
       assert Tiki.Forms.anonymization_date(event) == ~D[2027-02-01]
+    end
+
+    test "anonymized?/1 is true from the anonymization date" do
+      ended = %Event{start_time: at("2026-01-01T18:00:00Z"), end_time: nil}
+      upcoming = %Event{start_time: DateTime.add(DateTime.utc_now(), 1, :day), end_time: nil}
+
+      assert Tiki.Forms.anonymized?(ended)
+      refute Tiki.Forms.anonymized?(upcoming)
     end
   end
 end
