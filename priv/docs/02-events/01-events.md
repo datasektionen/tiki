@@ -21,7 +21,7 @@ Optional fields:
 
 - **End time**: if set, must be after start time
 - **Location**
-- **Cover image**
+- **Cover image**: the edit form shows the current image; use **Remove image** and save to clear it
 - **Max order size**: caps how many tickets a single order can contain; useful for preventing one person from buying for a large group
 - **Hidden**: hides the event from the public listing, though the event remains accessible via direct link
 

@@ -243,7 +243,7 @@ msgstr "Beskrivning"
 msgid "Edit event"
 msgstr "Redigera evenemang"
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:85
+#: lib/tiki_web/live/admin_live/event/form_component.ex:89
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Save event"
 msgstr "Spara evenemang"
@@ -266,7 +266,7 @@ msgstr "Sålda biljetter"
 
 #: lib/tiki_web/live/admin_live/event/edit.ex:39
 #: lib/tiki_web/live/admin_live/event/edit.ex:130
-#: lib/tiki_web/live/admin_live/event/form_component.ex:91
+#: lib/tiki_web/live/admin_live/event/form_component.ex:95
 #, elixir-autogen, elixir-format
 msgid "Delete event"
 msgstr "Radera evenemang"
@@ -281,21 +281,21 @@ msgstr "Radera evenemang?"
 msgid "Deleted event"
 msgstr "Evenemang togs bort"
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:186
+#: lib/tiki_web/live/admin_live/event/form_component.ex:190
 #, elixir-autogen, elixir-format
 msgid "Event created successfully"
 msgstr "Evenemang skapades"
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:171
+#: lib/tiki_web/live/admin_live/event/form_component.ex:175
 #, elixir-autogen, elixir-format
 msgid "Event updated successfully"
 msgstr "Evenemang uppdaterades"
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:85
+#: lib/tiki_web/live/admin_live/event/form_component.ex:89
 #: lib/tiki_web/live/admin_live/forms/form.ex:231
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:97
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:73
-#: lib/tiki_web/live/admin_live/team/form.ex:22
+#: lib/tiki_web/live/admin_live/team/form.ex:26
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:33
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:44
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:122
@@ -891,7 +891,7 @@ msgstr "Obligatorisk"
 msgid "Save form"
 msgstr "Spara formulär"
 
-#: lib/tiki_web/live/admin_live/team/form.ex:23
+#: lib/tiki_web/live/admin_live/team/form.ex:27
 #, elixir-autogen, elixir-format
 msgid "Save team"
 msgstr "Spara team"
@@ -1220,14 +1220,14 @@ msgstr "Beställd"
 msgid "Developed by Adrian Salamon."
 msgstr "Utvecklat av Adrian Salamon."
 
-#: lib/tiki_web/components/core_components.ex:365
+#: lib/tiki_web/components/core_components.ex:393
 #, elixir-autogen, elixir-format
 msgid "Accepts"
 msgstr "Tillåter"
 
 #: lib/tiki_web/components/sidebar.ex:197
-#: lib/tiki_web/live/admin_live/team/form.ex:51
-#: lib/tiki_web/live/admin_live/team/form.ex:72
+#: lib/tiki_web/live/admin_live/team/form.ex:55
+#: lib/tiki_web/live/admin_live/team/form.ex:76
 #, elixir-autogen, elixir-format
 msgid "Edit team"
 msgstr "Redigera team"
@@ -1247,7 +1247,7 @@ msgstr "Hantera medlemskap för ditt team."
 msgid "Manage public information about your team."
 msgstr "Hantera publik information om ditt team."
 
-#: lib/tiki_web/live/admin_live/team/form.ex:90
+#: lib/tiki_web/live/admin_live/team/form.ex:94
 #: lib/tiki_web/live/admin_live/team/index.ex:13
 #, elixir-autogen, elixir-format
 msgid "New Team"
@@ -1263,22 +1263,22 @@ msgstr "Föredraget språk"
 msgid "Select team"
 msgstr "Välj team"
 
-#: lib/tiki_web/live/admin_live/team/form.ex:135
+#: lib/tiki_web/live/admin_live/team/form.ex:139
 #, elixir-autogen, elixir-format
 msgid "Team created successfully"
 msgstr "Teamet skapades"
 
-#: lib/tiki_web/live/admin_live/team/form.ex:19
+#: lib/tiki_web/live/admin_live/team/form.ex:22
 #, elixir-autogen, elixir-format
 msgid "Team logo"
 msgstr "Logga"
 
-#: lib/tiki_web/live/admin_live/team/form.ex:122
+#: lib/tiki_web/live/admin_live/team/form.ex:126
 #, elixir-autogen, elixir-format
 msgid "Team updated successfully"
 msgstr "Team uppdaterades"
 
-#: lib/tiki_web/components/core_components.ex:358
+#: lib/tiki_web/components/core_components.ex:386
 #, elixir-autogen, elixir-format
 msgid "Upload a file"
 msgstr "Ladda upp en fil"
@@ -1310,12 +1310,12 @@ msgstr "Ladda upp en fil"
 #: lib/tiki_web/live/admin_live/releases/index.ex:88
 #: lib/tiki_web/live/admin_live/releases/index.ex:118
 #: lib/tiki_web/live/admin_live/releases/index.ex:142
-#: lib/tiki_web/live/admin_live/releases/show.ex:223
-#: lib/tiki_web/live/admin_live/releases/show.ex:251
-#: lib/tiki_web/live/admin_live/releases/show.ex:270
-#: lib/tiki_web/live/admin_live/team/form.ex:62
-#: lib/tiki_web/live/admin_live/team/form.ex:80
-#: lib/tiki_web/live/admin_live/team/form.ex:101
+#: lib/tiki_web/live/admin_live/releases/show.ex:226
+#: lib/tiki_web/live/admin_live/releases/show.ex:254
+#: lib/tiki_web/live/admin_live/releases/show.ex:273
+#: lib/tiki_web/live/admin_live/team/form.ex:66
+#: lib/tiki_web/live/admin_live/team/form.ex:84
+#: lib/tiki_web/live/admin_live/team/form.ex:105
 #: lib/tiki_web/live/admin_live/team/index.ex:53
 #: lib/tiki_web/live/admin_live/team/index.ex:67
 #: lib/tiki_web/live/admin_live/team/members.ex:17
@@ -1336,17 +1336,17 @@ msgstr "Ladda upp en fil"
 msgid "You are not authorized to do that."
 msgstr "Du är inte behörig."
 
-#: lib/tiki_web/components/core_components.ex:361
+#: lib/tiki_web/components/core_components.ex:389
 #, elixir-autogen, elixir-format
 msgid "or drag and drop"
 msgstr "eller dra en fil hit"
 
-#: lib/tiki_web/components/core_components.ex:365
+#: lib/tiki_web/components/core_components.ex:393
 #, elixir-autogen, elixir-format
 msgid "up to"
 msgstr "upp till"
 
-#: lib/tiki_web/components/core_components.ex:377
+#: lib/tiki_web/components/core_components.ex:405
 #, elixir-autogen, elixir-format
 msgid "uploaded"
 msgstr "uppladdad"
@@ -2781,12 +2781,12 @@ msgstr "Anmälningsfönstret har redan stängt."
 msgid "This release is no longer accepting sign ups"
 msgstr "Detta biljettsläpp tar inte längre emot anmälningar"
 
-#: lib/tiki_web/live/admin_live/releases/show.ex:273
+#: lib/tiki_web/live/admin_live/releases/show.ex:276
 #, elixir-autogen, elixir-format
 msgid "This signup cannot be rejected."
 msgstr "Denna anmälan kan inte avvisas."
 
-#: lib/tiki_web/live/admin_live/releases/show.ex:254
+#: lib/tiki_web/live/admin_live/releases/show.ex:257
 #, elixir-autogen, elixir-format
 msgid "This signup cannot be seeded."
 msgstr "Denna anmälan kan inte tilldelas."
@@ -3511,3 +3511,13 @@ msgstr "Förhandsgranska specen igen innan du skapar den."
 #, elixir-autogen, elixir-format
 msgid "This event has orders, so it can't be deleted. Orders and payments must be kept for bookkeeping."
 msgstr "Evenemanget har beställningar och kan därför inte tas bort. Beställningar och betalningar måste sparas i bokföringssyfte."
+
+#: lib/tiki_web/components/core_components.ex:365
+#, elixir-autogen, elixir-format
+msgid "Current image"
+msgstr "Nuvarande bild"
+
+#: lib/tiki_web/components/core_components.ex:378
+#, elixir-autogen, elixir-format
+msgid "Remove image"
+msgstr "Ta bort bild"

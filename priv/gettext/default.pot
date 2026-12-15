@@ -243,7 +243,7 @@ msgstr ""
 msgid "Edit event"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:85
+#: lib/tiki_web/live/admin_live/event/form_component.ex:89
 #, elixir-autogen, elixir-format
 msgid "Save event"
 msgstr ""
@@ -266,7 +266,7 @@ msgstr ""
 
 #: lib/tiki_web/live/admin_live/event/edit.ex:39
 #: lib/tiki_web/live/admin_live/event/edit.ex:130
-#: lib/tiki_web/live/admin_live/event/form_component.ex:91
+#: lib/tiki_web/live/admin_live/event/form_component.ex:95
 #, elixir-autogen, elixir-format
 msgid "Delete event"
 msgstr ""
@@ -281,21 +281,21 @@ msgstr ""
 msgid "Deleted event"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:186
+#: lib/tiki_web/live/admin_live/event/form_component.ex:190
 #, elixir-autogen, elixir-format
 msgid "Event created successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:171
+#: lib/tiki_web/live/admin_live/event/form_component.ex:175
 #, elixir-autogen, elixir-format
 msgid "Event updated successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:85
+#: lib/tiki_web/live/admin_live/event/form_component.ex:89
 #: lib/tiki_web/live/admin_live/forms/form.ex:231
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:97
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:73
-#: lib/tiki_web/live/admin_live/team/form.ex:22
+#: lib/tiki_web/live/admin_live/team/form.ex:26
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:33
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:44
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:122
@@ -891,7 +891,7 @@ msgstr ""
 msgid "Save form"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/team/form.ex:23
+#: lib/tiki_web/live/admin_live/team/form.ex:27
 #, elixir-autogen, elixir-format
 msgid "Save team"
 msgstr ""
@@ -1220,14 +1220,14 @@ msgstr ""
 msgid "Developed by Adrian Salamon."
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:365
+#: lib/tiki_web/components/core_components.ex:393
 #, elixir-autogen, elixir-format
 msgid "Accepts"
 msgstr ""
 
 #: lib/tiki_web/components/sidebar.ex:197
-#: lib/tiki_web/live/admin_live/team/form.ex:51
-#: lib/tiki_web/live/admin_live/team/form.ex:72
+#: lib/tiki_web/live/admin_live/team/form.ex:55
+#: lib/tiki_web/live/admin_live/team/form.ex:76
 #, elixir-autogen, elixir-format
 msgid "Edit team"
 msgstr ""
@@ -1247,7 +1247,7 @@ msgstr ""
 msgid "Manage public information about your team."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/team/form.ex:90
+#: lib/tiki_web/live/admin_live/team/form.ex:94
 #: lib/tiki_web/live/admin_live/team/index.ex:13
 #, elixir-autogen, elixir-format
 msgid "New Team"
@@ -1263,22 +1263,22 @@ msgstr ""
 msgid "Select team"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/team/form.ex:135
+#: lib/tiki_web/live/admin_live/team/form.ex:139
 #, elixir-autogen, elixir-format
 msgid "Team created successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/team/form.ex:19
+#: lib/tiki_web/live/admin_live/team/form.ex:22
 #, elixir-autogen, elixir-format
 msgid "Team logo"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/team/form.ex:122
+#: lib/tiki_web/live/admin_live/team/form.ex:126
 #, elixir-autogen, elixir-format
 msgid "Team updated successfully"
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:358
+#: lib/tiki_web/components/core_components.ex:386
 #, elixir-autogen, elixir-format
 msgid "Upload a file"
 msgstr ""
@@ -1310,12 +1310,12 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/releases/index.ex:88
 #: lib/tiki_web/live/admin_live/releases/index.ex:118
 #: lib/tiki_web/live/admin_live/releases/index.ex:142
-#: lib/tiki_web/live/admin_live/releases/show.ex:223
-#: lib/tiki_web/live/admin_live/releases/show.ex:251
-#: lib/tiki_web/live/admin_live/releases/show.ex:270
-#: lib/tiki_web/live/admin_live/team/form.ex:62
-#: lib/tiki_web/live/admin_live/team/form.ex:80
-#: lib/tiki_web/live/admin_live/team/form.ex:101
+#: lib/tiki_web/live/admin_live/releases/show.ex:226
+#: lib/tiki_web/live/admin_live/releases/show.ex:254
+#: lib/tiki_web/live/admin_live/releases/show.ex:273
+#: lib/tiki_web/live/admin_live/team/form.ex:66
+#: lib/tiki_web/live/admin_live/team/form.ex:84
+#: lib/tiki_web/live/admin_live/team/form.ex:105
 #: lib/tiki_web/live/admin_live/team/index.ex:53
 #: lib/tiki_web/live/admin_live/team/index.ex:67
 #: lib/tiki_web/live/admin_live/team/members.ex:17
@@ -1336,17 +1336,17 @@ msgstr ""
 msgid "You are not authorized to do that."
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:361
+#: lib/tiki_web/components/core_components.ex:389
 #, elixir-autogen, elixir-format
 msgid "or drag and drop"
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:365
+#: lib/tiki_web/components/core_components.ex:393
 #, elixir-autogen, elixir-format
 msgid "up to"
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:377
+#: lib/tiki_web/components/core_components.ex:405
 #, elixir-autogen, elixir-format
 msgid "uploaded"
 msgstr ""
@@ -2781,12 +2781,12 @@ msgstr ""
 msgid "This release is no longer accepting sign ups"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/releases/show.ex:273
+#: lib/tiki_web/live/admin_live/releases/show.ex:276
 #, elixir-autogen, elixir-format
 msgid "This signup cannot be rejected."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/releases/show.ex:254
+#: lib/tiki_web/live/admin_live/releases/show.ex:257
 #, elixir-autogen, elixir-format
 msgid "This signup cannot be seeded."
 msgstr ""
@@ -3510,4 +3510,14 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/event/edit.ex:80
 #, elixir-autogen, elixir-format
 msgid "This event has orders, so it can't be deleted. Orders and payments must be kept for bookkeeping."
+msgstr ""
+
+#: lib/tiki_web/components/core_components.ex:365
+#, elixir-autogen, elixir-format
+msgid "Current image"
+msgstr ""
+
+#: lib/tiki_web/components/core_components.ex:378
+#, elixir-autogen, elixir-format
+msgid "Remove image"
 msgstr ""

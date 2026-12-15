@@ -16,7 +16,11 @@ defmodule TikiWeb.AdminLive.Team.Form do
       <.input field={@form[:name]} type="text" label={gettext("Name")} />
       <.input field={@form[:contact_email]} type="text" label={gettext("Contact email")} />
       <.input field={@form[:description]} type="textarea" label={gettext("Description")} />
-      <.image_upload upload={@uploads.logo} label={gettext("Team logo")} />
+      <.image_upload
+        upload={@uploads.logo}
+        field={@form[:logo_url]}
+        label={gettext("Team logo")}
+      />
 
       <:actions>
         <.button phx-disable-with={gettext("Saving...")}>
