@@ -6,7 +6,7 @@ defmodule TikiWeb.Component.QuestionInput do
   use TikiWeb.Component
 
   import TikiWeb.Component.Input, only: [input: 1]
-  import TikiWeb.CoreComponents, only: [error: 1, translate_error: 1]
+  import TikiWeb.CoreComponents, only: [error: 1, icon: 1, translate_error: 1]
 
   alias Tiki.Forms.Question
 
@@ -36,6 +36,18 @@ defmodule TikiWeb.Component.QuestionInput do
         class="text-muted-foreground mt-2 text-sm"
       >
         {@question.description}
+      </p>
+      <p
+        :if={@question.sensitive}
+        id={"question-#{@question.id}-purpose"}
+        class="text-muted-foreground mt-2 flex items-start gap-1.5 text-sm"
+      >
+        <.icon name="hero-shield-check" class="size-4 mt-0.5 shrink-0" />
+        <span>
+          {gettext("Sensitive information. Why we ask: %{purpose}",
+            purpose: @question.purpose
+          )}
+        </span>
       </p>
     </div>
     """

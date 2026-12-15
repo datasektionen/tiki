@@ -1018,12 +1018,112 @@ defmodule Tiki.FormsTest do
       assert %{required: ["A sensitive question can't be required"]} = errors_on(changeset)
     end
 
+    defp sensitive_q(name),
+      do: %{
+        name: name,
+        name_sv: name,
+        type: "text",
+        sensitive: true,
+        purpose: "For the caterer",
+        purpose_sv: "Till cateringen"
+      }
+
+    test "a sensitive answer needs consent, and consent is recorded" do
+      {ticket, form} = ticket_with_form_fixture([sensitive_q("Allergies")])
+      [allergies] = form.questions
+
+      assert {:error, changeset} =
+               Tiki.Forms.save_response(ticket, response_params(%{allergies.id => "Nuts"}))
+
+      assert %{sensitive_consent: [_]} = errors_on(changeset)
+
+      {:ok, response} =
+        Tiki.Forms.save_response(
+          ticket,
+          response_params(%{allergies.id => "Nuts"}, %{"sensitive_consent" => "true"})
+        )
+
+      assert %DateTime{} = response.sensitive_consent_at
+    end
+
+    test "leaving sensitive questions empty needs no consent" do
+      {ticket, form} = ticket_with_form_fixture([sensitive_q("Allergies"), text_q("Name")])
+      [allergies, name] = form.questions
+
+      assert {:ok, %{sensitive_consent_at: nil}} =
+               Tiki.Forms.save_response(
+                 ticket,
+                 response_params(%{allergies.id => "", name.id => "Anna"})
+               )
+    end
+
+    test "consent keeps its first time and is cleared when withdrawn" do
+      {ticket, form} = ticket_with_form_fixture([sensitive_q("Allergies")])
+      [allergies] = form.questions
+      consent = %{"sensitive_consent" => "true"}
+
+      {:ok, first} =
+        Tiki.Forms.save_response(ticket, response_params(%{allergies.id => "Nuts"}, consent))
+
+      earlier = DateTime.add(first.sensitive_consent_at, -3600)
+      Repo.update!(Ecto.Changeset.change(first, sensitive_consent_at: earlier))
+
+      {:ok, again} =
+        Tiki.Forms.save_response(ticket, response_params(%{allergies.id => "Peanuts"}, consent))
+
+      assert again.sensitive_consent_at == earlier
+
+      {:ok, withdrawn} =
+        Tiki.Forms.save_response(
+          ticket,
+          response_params(%{allergies.id => ""}, %{"sensitive_consent" => "false"})
+        )
+
+      assert withdrawn.sensitive_consent_at == nil
+    end
+
+    test "the consent checkbox starts ticked when consent was given" do
+      {ticket, form} = ticket_with_form_fixture([sensitive_q("Allergies")])
+      [allergies] = form.questions
+
+      {:ok, _} =
+        Tiki.Forms.save_response(
+          ticket,
+          response_params(%{allergies.id => "Nuts"}, %{"sensitive_consent" => "true"})
+        )
+
+      {form, response} = Tiki.Forms.form_and_response(ticket)
+      changeset = Tiki.Forms.change_response(form, response)
+      assert Ecto.Changeset.get_field(changeset, :sensitive_consent)
+    end
+
     test "the purpose is localized" do
       question = %Question{name: "Q", name_sv: "F", purpose: "Why", purpose_sv: "Varför"}
 
       Gettext.with_locale(TikiWeb.Gettext, "sv", fn ->
         assert %{purpose: "Varför"} = Tiki.Localizer.localize(question)
       end)
+    end
+  end
+
+  describe "anonymization_date/1" do
+    alias Tiki.Events.Event
+
+    defp at(iso), do: iso |> DateTime.from_iso8601() |> elem(1)
+
+    test "is 30 days after the event ends" do
+      event = %Event{start_time: at("2027-03-01T18:00:00Z"), end_time: at("2027-03-02T02:00:00Z")}
+      assert Tiki.Forms.anonymization_date(event) == ~D[2027-04-01]
+    end
+
+    test "falls back to the start time" do
+      event = %Event{start_time: at("2027-03-01T18:00:00Z"), end_time: nil}
+      assert Tiki.Forms.anonymization_date(event) == ~D[2027-03-31]
+    end
+
+    test "is never before 2027-02-01" do
+      event = %Event{start_time: at("2026-01-01T18:00:00Z"), end_time: nil}
+      assert Tiki.Forms.anonymization_date(event) == ~D[2027-02-01]
     end
   end
 end

@@ -16,12 +16,31 @@ defmodule Tiki.Forms do
   alias Tiki.Forms.Question
   alias Tiki.Forms.Response
 
+  # Form answers are anonymised this many days after the event ends, but never
+  # before @anonymize_from, so organizers have time to learn about it.
+  @retention_days 30
+  @anonymize_from ~D[2027-02-01]
+
   @default_form_attrs %{
     description: "We need some information to organize our event",
     description_sv: "Vi behöver några information för att organisera vårt evenemang",
     name: "Default form",
     name_sv: "Standardformulär"
   }
+
+  @doc """
+  The date the answers to an event's forms are anonymised: #{@retention_days} days
+  after the event ends (or starts, if it has no end time), and never before
+  #{@anonymize_from}.
+  """
+  def anonymization_date(%Event{} = event) do
+    date =
+      (event.end_time || event.start_time)
+      |> DateTime.add(@retention_days, :day)
+      |> DateTime.to_date()
+
+    Enum.max([date, @anonymize_from], Date)
+  end
 
   @doc """
   Returns all forms for an event.

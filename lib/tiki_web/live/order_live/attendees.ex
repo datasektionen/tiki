@@ -140,7 +140,12 @@ defmodule TikiWeb.OrderLive.Attendees do
                       class="text-muted-foreground whitespace-pre-line text-sm"
                       phx-no-format
                     >{@form.description}</p>
-                    <.attendee_fields form={@response_form} questions={@questions} />
+                    <.attendee_fields
+                      form={@response_form}
+                      questions={@questions}
+                      stored_until={@stored_until}
+                      contact_email={@contact_email}
+                    />
                   </div>
                   <div class="border-border bg-muted/40 flex justify-end border-t px-4 py-3 sm:px-6">
                     <.button id="attendee-save" phx-disable-with={gettext("Saving...")}>
@@ -285,7 +290,7 @@ defmodule TikiWeb.OrderLive.Attendees do
   def mount(%{"id" => id} = params, _session, socket) do
     order =
       Orders.get_order!(id)
-      |> Tiki.Repo.preload(tickets: [form_response: [form: :questions]])
+      |> Tiki.Repo.preload(tickets: [form_response: [form: :questions]], event: :team)
 
     tickets =
       order.tickets
@@ -306,6 +311,8 @@ defmodule TikiWeb.OrderLive.Attendees do
       socket
       |> assign(order: order, tickets: tickets, responses: responses)
       |> assign(event: Localizer.localize(order.event))
+      |> assign(stored_until: Forms.anonymization_date(order.event))
+      |> assign(contact_email: order.event.team.contact_email)
       |> assign(required_form_ids: required_form_ids)
       |> assign(from_checkout: params["from"] == "checkout")
       |> assign(order_path: order_path)
