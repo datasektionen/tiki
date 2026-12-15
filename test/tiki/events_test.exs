@@ -34,6 +34,18 @@ defmodule Tiki.EventsTest do
       assert Events.list_team_events(team.id) == [event]
     end
 
+    test "list_team_events/1 lists the most recent events first" do
+      team = Tiki.TeamsFixtures.team_fixture()
+
+      old =
+        event_fixture(%{team_id: team.id, name: "A old", start_time: ~U[2024-01-01 18:00:00Z]})
+
+      new =
+        event_fixture(%{team_id: team.id, name: "B new", start_time: ~U[2026-01-01 18:00:00Z]})
+
+      assert Enum.map(Events.list_team_events(team.id), & &1.id) == [new.id, old.id]
+    end
+
     test "get_event!/1 returns the event with given id" do
       event = event_fixture() |> Tiki.Repo.preload([:team])
       assert Events.get_event!(event.id) == event

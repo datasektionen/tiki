@@ -57,7 +57,7 @@ defmodule TikiWeb.AdminLive.Event.Index do
 
   @impl true
   def handle_info({TikiWeb.AdminLive.Event.FormComponent, {:saved, event}}, socket) do
-    {:noreply, stream_insert(socket, :events, event |> Localizer.localize())}
+    {:noreply, stream_insert(socket, :events, event |> Localizer.localize(), at: 0)}
   end
 
   @impl Phoenix.LiveView
