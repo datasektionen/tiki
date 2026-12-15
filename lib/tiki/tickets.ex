@@ -361,10 +361,7 @@ defmodule Tiki.Tickets do
          :ok <- validate_promo_access(event_id, ticket_types, promo_codes) do
       case tickets_scope do
         nil ->
-          wrap(
-            :order,
-            Orders.reserve_tickets(event_id, ticket_types, scope.user && scope.user.id)
-          )
+          wrap(:order, Orders.reserve_tickets(event_id, ticket_types))
 
         release ->
           wrap(:signup, Releases.sign_up(scope, release.id, ticket_types))

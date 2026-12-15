@@ -56,7 +56,7 @@ defmodule Tiki.OrderHandlerClusterTest do
 
     Enum.map(nodes, fn node ->
       Task.async(fn ->
-        :rpc.call(node, Tiki.Orders, :reserve_tickets, [event.id, to_buy, nil])
+        :rpc.call(node, Tiki.Orders, :reserve_tickets, [event.id, to_buy])
       end)
     end)
     |> Task.await_many()

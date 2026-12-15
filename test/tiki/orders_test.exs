@@ -254,7 +254,7 @@ defmodule Tiki.OrdersTest do
 
     alias Tiki.Orders.Order
 
-    test "reserve_tickets/3" do
+    test "reserve_tickets/2" do
       ticket_type = ticket_type_fixture() |> Tiki.Repo.preload(ticket_batch: [event: []])
 
       to_purchase = Map.put(%{}, ticket_type.id, 2)
@@ -280,7 +280,7 @@ defmodule Tiki.OrdersTest do
       assert_receive {:tickets_updated, _}
     end
 
-    test "reserve_tickets/3 works with events with release and expire times" do
+    test "reserve_tickets/2 works with events with release and expire times" do
       ticket_type =
         ticket_type_fixture(%{
           release_time: DateTime.utc_now() |> DateTime.add(-60, :second),
@@ -311,7 +311,7 @@ defmodule Tiki.OrdersTest do
       assert_receive {:tickets_updated, _}
     end
 
-    test "reserve_tickets/3 fails if reserving no tickets" do
+    test "reserve_tickets/2 fails if reserving no tickets" do
       ticket_type = ticket_type_fixture() |> Tiki.Repo.preload(ticket_batch: [event: []])
       to_purchase = Map.put(%{}, ticket_type.id, 0)
 
@@ -321,7 +321,7 @@ defmodule Tiki.OrdersTest do
       assert msg =~ "order must contain at least one ticket"
     end
 
-    test "reserve_tickets/3 fails if reserving too many tickets of a single type" do
+    test "reserve_tickets/2 fails if reserving too many tickets of a single type" do
       ticket_type =
         ticket_type_fixture(%{purchase_limit: 2}) |> Tiki.Repo.preload(ticket_batch: [event: []])
 
@@ -333,7 +333,7 @@ defmodule Tiki.OrdersTest do
       assert msg =~ "too many tickets requested"
     end
 
-    test "reserve_tickets/3 fails if reserving too many tickets for an event" do
+    test "reserve_tickets/2 fails if reserving too many tickets for an event" do
       event = Tiki.EventsFixtures.event_fixture(max_order_size: 2)
       batch = ticket_batch_fixture(%{event: event})
 
@@ -349,7 +349,7 @@ defmodule Tiki.OrdersTest do
       assert msg =~ "too many tickets requested"
     end
 
-    test "reserve_tickets/3 fails if reserving tickets that are not purchasable" do
+    test "reserve_tickets/2 fails if reserving tickets that are not purchasable" do
       ticket_type =
         ticket_type_fixture(%{purchasable: false}) |> Tiki.Repo.preload(ticket_batch: [event: []])
 
@@ -361,7 +361,7 @@ defmodule Tiki.OrdersTest do
       assert msg =~ "not all ticket types are purchasable"
     end
 
-    test "reserve_tickets/3 fails if reserving too many tickets" do
+    test "reserve_tickets/2 fails if reserving too many tickets" do
       ticket_type = ticket_type_fixture() |> Tiki.Repo.preload(ticket_batch: [event: []])
       to_purchase = Map.put(%{}, ticket_type.id, 43)
 
@@ -371,7 +371,7 @@ defmodule Tiki.OrdersTest do
       assert msg =~ "not enough tickets available"
     end
 
-    test "reserve_tickets/3 fails if reserving tickets to wrong event" do
+    test "reserve_tickets/2 fails if reserving tickets to wrong event" do
       ticket_type = ticket_type_fixture() |> Tiki.Repo.preload(ticket_batch: [event: []])
       invalid_ticket_type = ticket_type_fixture()
       to_purchase = Map.put(%{}, ticket_type.id, 2) |> Map.put(invalid_ticket_type.id, 1)
@@ -382,7 +382,7 @@ defmodule Tiki.OrdersTest do
       assert msg =~ "not enough tickets"
     end
 
-    test "reserve_tickets/3 fails if reserving tickets that are not released yet" do
+    test "reserve_tickets/2 fails if reserving tickets that are not released yet" do
       ticket_type =
         ticket_type_fixture(%{release_time: DateTime.utc_now() |> DateTime.add(60, :second)})
         |> Tiki.Repo.preload(ticket_batch: [event: []])
@@ -395,7 +395,7 @@ defmodule Tiki.OrdersTest do
       assert msg =~ "not all ticket types are purchasable"
     end
 
-    test "reserve_tickets/3 fails if reserving tickets that have expired" do
+    test "reserve_tickets/2 fails if reserving tickets that have expired" do
       ticket_type =
         ticket_type_fixture(%{expire_time: DateTime.utc_now() |> DateTime.add(-60, :second)})
         |> Tiki.Repo.preload(ticket_batch: [event: []])

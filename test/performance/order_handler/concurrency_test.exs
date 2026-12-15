@@ -62,7 +62,7 @@ defmodule Tiki.Performance.OrderHandler.ConcurrencyTest do
     assert successes == capacity, "expected all #{capacity} to succeed, got #{successes}"
     assert db_count == capacity
 
-    assert {:error, _} = Orders.reserve_tickets(event.id, %{tt.id => 1}, nil)
+    assert {:error, _} = Orders.reserve_tickets(event.id, %{tt.id => 1})
     assert count_active_tickets(event.id) == capacity
   end
 

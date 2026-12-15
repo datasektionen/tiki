@@ -876,17 +876,8 @@ defmodule Tiki.ReleasesLifecycleTest do
       batch = ticket_batch_fixture(%{max_size: 10})
       tt = ticket_type_fixture(%{ticket_batch_id: batch.id})
       _release = persisted_release_in_phase(:open, %{ticket_batch: batch})
-      user = user_fixture()
 
-      assert {:error, _} = Tiki.Orders.reserve_tickets(batch.event_id, %{tt.id => 1}, user.id)
-    end
-
-    test "direct reserve_tickets is blocked for unauthenticated users during active release" do
-      batch = ticket_batch_fixture(%{max_size: 10})
-      tt = ticket_type_fixture(%{ticket_batch_id: batch.id})
-      _release = persisted_release_in_phase(:open, %{ticket_batch: batch})
-
-      assert {:error, _} = Tiki.Orders.reserve_tickets(batch.event_id, %{tt.id => 1}, nil)
+      assert {:error, _} = Tiki.Orders.reserve_tickets(batch.event_id, %{tt.id => 1})
     end
 
     test "direct reserve_tickets is blocked for a ticket type in a child batch of the release's batch" do
@@ -895,10 +886,9 @@ defmodule Tiki.ReleasesLifecycleTest do
       child = ticket_batch_fixture(%{event: event, max_size: 10, parent_batch_id: parent.id})
       tt = ticket_type_fixture(%{ticket_batch_id: child.id})
       _release = persisted_release_in_phase(:open, %{ticket_batch: parent})
-      user = user_fixture()
 
       assert {:error, "tickets are part of an active release" <> _} =
-               Tiki.Orders.reserve_tickets(event.id, %{tt.id => 1}, user.id)
+               Tiki.Orders.reserve_tickets(event.id, %{tt.id => 1})
     end
 
     test "direct reserve_tickets is not blocked by a release on a sibling batch" do
@@ -907,18 +897,16 @@ defmodule Tiki.ReleasesLifecycleTest do
       other = ticket_batch_fixture(%{event: event, max_size: 10})
       tt = ticket_type_fixture(%{ticket_batch_id: other.id})
       _release = persisted_release_in_phase(:open, %{ticket_batch: released})
-      user = user_fixture()
 
-      assert {:ok, _order} = Tiki.Orders.reserve_tickets(event.id, %{tt.id => 1}, user.id)
+      assert {:ok, _order} = Tiki.Orders.reserve_tickets(event.id, %{tt.id => 1})
     end
 
     test "direct reserve_tickets succeeds after the release ends" do
       batch = ticket_batch_fixture(%{max_size: 10})
       tt = ticket_type_fixture(%{ticket_batch_id: batch.id})
       _release = persisted_release_in_phase(:released, %{ticket_batch: batch})
-      user = user_fixture()
 
-      assert {:ok, _order} = Tiki.Orders.reserve_tickets(batch.event_id, %{tt.id => 1}, user.id)
+      assert {:ok, _order} = Tiki.Orders.reserve_tickets(batch.event_id, %{tt.id => 1})
     end
   end
 
@@ -1189,9 +1177,8 @@ defmodule Tiki.ReleasesLifecycleTest do
     test "nil purchase_limit allows any quantity within the order limit" do
       batch = ticket_batch_fixture(%{max_size: 10})
       tt = ticket_type_fixture(%{ticket_batch_id: batch.id, purchase_limit: nil})
-      user = user_fixture()
 
-      assert {:ok, _order} = Tiki.Orders.reserve_tickets(batch.event_id, %{tt.id => 3}, user.id)
+      assert {:ok, _order} = Tiki.Orders.reserve_tickets(batch.event_id, %{tt.id => 3})
     end
   end
 end
