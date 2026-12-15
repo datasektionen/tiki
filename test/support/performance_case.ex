@@ -136,7 +136,7 @@ defmodule Tiki.PerformanceCase do
            receive do
              :go ->
                {req_micros, result} =
-                 :timer.tc(fn -> Orders.reserve_tickets(event_id, %{tt.id => 1}, nil) end)
+                 :timer.tc(fn -> Orders.reserve_tickets(event_id, %{tt.id => 1}) end)
 
                with {:ok, order} <- result do
                  r = :rand.uniform()
@@ -189,7 +189,7 @@ defmodule Tiki.PerformanceCase do
         Task.async(fn ->
           receive do
             :go ->
-              :timer.tc(fn -> Orders.reserve_tickets(event_id, %{ticket_type.id => 1}, nil) end)
+              :timer.tc(fn -> Orders.reserve_tickets(event_id, %{ticket_type.id => 1}) end)
           end
         end)
       end)

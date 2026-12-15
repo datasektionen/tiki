@@ -59,7 +59,7 @@ defmodule Tiki.Performance.OrderHandler.ScenariosTest do
       assert fri_successes == fri_batch.max_size,
              "Expected all #{fri_batch.max_size} Friday slots to fill, got #{fri_successes}"
 
-      assert {:ok, _} = Orders.reserve_tickets(event.id, %{sat_tt.id => 1}, nil),
+      assert {:ok, _} = Orders.reserve_tickets(event.id, %{sat_tt.id => 1}),
              "Saturday reservation failed after Friday sold out"
 
       assert count_active_tickets_in(event.id, batches["Friday"].ticket_types) ==

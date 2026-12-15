@@ -20,10 +20,10 @@ defmodule Tiki.OrderHandler.Worker do
     GenServer.start_link(__MODULE__, event_id, name: via_tuple(event_id))
   end
 
-  def reserve_tickets(event_id, ticket_types, user_id) do
+  def reserve_tickets(event_id, ticket_types) do
     case ensure_started(event_id) do
       {:ok, _pid} ->
-        GenServer.call(via_tuple(event_id), {:reserve_tickets, ticket_types, user_id})
+        GenServer.call(via_tuple(event_id), {:reserve_tickets, ticket_types})
 
       {:error, reason} ->
         {:error, reason}
@@ -88,7 +88,7 @@ defmodule Tiki.OrderHandler.Worker do
     {:reply, ticket_types, state, @timeout}
   end
 
-  def handle_call({:reserve_tickets, requested, _user_id}, _from, %{event_id: event_id} = state) do
+  def handle_call({:reserve_tickets, requested}, _from, %{event_id: event_id} = state) do
     result =
       Repo.transact(fn ->
         with {:ok, _} <- acquire_reservation_lock(event_id),
@@ -198,7 +198,6 @@ defmodule Tiki.OrderHandler.Worker do
     end
   end
 
-  # Safety net: released ticket types can only be requested through `Releases.sign_up/3`.
   defp validate_release_access(requested_ticket_types, event_id) do
     if Tickets.any_under_active_release?(event_id, Map.values(requested_ticket_types)) do
       {:error, "tickets are part of an active release and can only be requested by signing up"}

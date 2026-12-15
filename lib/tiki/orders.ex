@@ -139,15 +139,15 @@ defmodule Tiki.Orders do
   Reserves tickets for an event. Returns the order.
 
   ## Examples
-      iex> reserve_tickets(123, %{12 => 2, 1 => 1, ...}, 456)
+      iex> reserve_tickets(123, %{12 => 2, 1 => 1, ...})
       {:ok, %Order{}}
 
-      iex> reserve_tickets(232, %{12 => 0}, 456)
+      iex> reserve_tickets(232, %{12 => 0})
       {:error, "order must contain at least one ticket"}
   """
-  def reserve_tickets(event_id, ticket_types, user_id \\ nil) do
+  def reserve_tickets(event_id, ticket_types) do
     with {:ok, order, ticket_types} <-
-           OrderHandler.Worker.reserve_tickets(event_id, ticket_types, user_id) do
+           OrderHandler.Worker.reserve_tickets(event_id, ticket_types) do
       Tiki.Workers.OrderTimeoutWorker.schedule(order)
 
       broadcast(order.event_id, {:tickets_updated, ticket_types})
