@@ -78,7 +78,11 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
 
         <.input field={@form[:location]} type="text" label={FieldLabels.label(Event, :location)} />
 
-        <.image_upload upload={@uploads.photo} label={FieldLabels.label(Event, :image_url)} />
+        <.image_upload
+          upload={@uploads.photo}
+          field={@form[:image_url]}
+          label={FieldLabels.label(Event, :image_url)}
+        />
 
         <:actions>
           <div class="flex flex-row gap-2">

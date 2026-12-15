@@ -347,9 +347,37 @@ defmodule TikiWeb.CoreComponents do
   attr :label, :string, required: true
   attr :upload, :any, required: true
 
+  attr :field, Phoenix.HTML.FormField,
+    required: true,
+    doc: "the form field holding the current image path, for showing and clearing it"
+
   def image_upload(assigns) do
     ~H"""
     <.label for={@upload.ref}>{@label}</.label>
+    <input type="hidden" id={@field.id} name={@field.name} value={@field.value} />
+    <div
+      :if={@field.value not in [nil, ""] && @upload.entries == []}
+      id={"#{@field.id}-current"}
+      class="mt-2 flex items-center gap-3"
+    >
+      <img
+        src={TikiWeb.LiveHelpers.image_url(@field.value, width: 200)}
+        alt={gettext("Current image")}
+        class="max-h-16 rounded-md"
+      />
+      <TikiWeb.Component.Button.button
+        type="button"
+        variant="outline"
+        size="sm"
+        phx-click={
+          JS.set_attribute({"value", ""}, to: "##{@field.id}")
+          |> JS.dispatch("input", to: "##{@field.id}")
+        }
+      >
+        <.icon name="hero-trash" class="size-4 mr-1" />
+        {gettext("Remove image")}
+      </TikiWeb.Component.Button.button>
+    </div>
     <div class="border-border mt-2 flex justify-center rounded-lg border border-dashed p-6">
       <div :if={@upload.entries == []} class="text-center" phx-drop-target={@upload.ref}>
         <.icon name="hero-photo-solid" class="size-12 text-muted-foreground/20" />
