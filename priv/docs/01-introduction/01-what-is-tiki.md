@@ -47,4 +47,6 @@ The typical setup sequence for a new event:
 5. **Publish the event** by removing the hidden flag. Attendees can now view and purchase tickets.
 6. **On the day**, use the check-in view to scan QR codes and admit attendees.
 
+Running an event that's similar to one you've done before? [Duplicate it](/events/import-and-duplicate) instead of starting from scratch. You get the same forms, tickets, promo codes and releases, moved to the new date.
+
 Attendees pay via card (Stripe) or Swish; free tickets skip the payment step entirely.
