@@ -59,7 +59,7 @@ A ticket type is a purchasable item that lives inside a batch. It has:
 
 - **Name** (English and Swedish): shown to attendees
 - **Description** (English and Swedish)
-- **Start time / End time**: for events with multiple time slots (e.g. a show with two performances), each ticket type can carry its own time
+- **Start time / End time**: for events with multiple time slots (e.g. a show with two performances), each ticket type can carry its own time. New ticket types default to the event's start and end time
 - **Registration Form**: which registration form attendees must fill in when purchasing this type
 - **Purchasable**: when unchecked, the ticket type is hidden from the checkout
 - **Purchase limit**: maximum number of this ticket type per order
