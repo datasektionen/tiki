@@ -277,6 +277,49 @@ defmodule TikiWeb.Forms.BuilderTest do
     end
   end
 
+  describe "presets" do
+    setup %{conn: conn, user: user} do
+      event = Tiki.EventsFixtures.event_fixture()
+      %{event: event, conn: FormsLiveHelpers.as_team_admin(conn, user, event)}
+    end
+
+    test "adds the preset's questions after the existing ones, and they can be saved", %{
+      conn: conn,
+      event: event
+    } do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
+
+      render_change(view, "validate", %{
+        "form" => %{
+          "name" => "Dinner",
+          "description" => "d",
+          "description_sv" => "d",
+          "questions" => %{"0" => %{"name" => "Nickname", "name_sv" => "Smeknamn"}},
+          "questions_sort" => ["0"]
+        }
+      })
+
+      presets = Tiki.Forms.Presets.list()
+      for preset <- presets, do: view |> element("#add-preset-#{preset.id}") |> render_click()
+
+      preset_questions = Enum.flat_map(presets, & &1.questions)
+      assert question_names(view) == ["Nickname" | Enum.map(preset_questions, & &1["name"])]
+
+      view |> form("#form-form") |> render_submit()
+      assert_redirect(view, ~p"/admin/events/#{event}/forms")
+
+      form = Enum.find(Tiki.Forms.list_forms_for_event(event.id), &(&1.name == "Dinner"))
+      [_nickname | saved] = Tiki.Forms.get_form!(form.id).questions
+
+      for {question, params} <- Enum.zip(saved, preset_questions) do
+        assert question.name == params["name"]
+        assert to_string(question.type) == params["type"]
+        assert question.sensitive == (params["sensitive"] == "true")
+        assert length(question.options) == map_size(params["options"] || %{})
+      end
+    end
+  end
+
   describe "edit form" do
     setup %{conn: conn, user: user} do
       response =
