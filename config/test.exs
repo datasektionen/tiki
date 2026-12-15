@@ -70,3 +70,6 @@ config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
 config :tiki, Oban, testing: :manual
+
+# Anonymise form answers 30 days after events end, without the production grace period.
+config :tiki, :forms_anonymize_from, ~D[2000-01-01]

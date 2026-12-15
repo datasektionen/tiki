@@ -69,6 +69,7 @@ defmodule TikiWeb.OrderLive.Ticket do
           </dl>
         <% else %>
           <div
+            :if={!@anonymized}
             id="ticket-information-missing"
             class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
           >
@@ -82,7 +83,7 @@ defmodule TikiWeb.OrderLive.Ticket do
         <% end %>
       </div>
 
-      <.link navigate={form_path(@ticket)}>
+      <.link :if={!@anonymized} navigate={form_path(@ticket)}>
         <.button id="ticket-edit-details" variant="secondary">
           {if @ticket.form_response, do: gettext("Edit details"), else: gettext("Fill in details")}
         </.button>
@@ -96,7 +97,7 @@ defmodule TikiWeb.OrderLive.Ticket do
     # TODO: fix this preloading nonsense
     ticket =
       Orders.get_ticket!(ticket_id)
-      |> Tiki.Repo.preload(ticket_type: [ticket_batch: :event])
+      |> Tiki.Repo.preload(ticket_type: [ticket_batch: :event], order: :event)
 
     details_required =
       is_nil(ticket.form_response) and
@@ -107,6 +108,7 @@ defmodule TikiWeb.OrderLive.Ticket do
 
     {:ok,
      assign(socket, ticket: ticket, details_required: details_required)
+     |> assign(anonymized: Tiki.Forms.anonymized?(ticket.order.event))
      |> assign(return_to: ~p"/orders/#{ticket.order_id}")}
   end
 

@@ -17,7 +17,8 @@ defmodule Tiki.Forms do
   alias Tiki.Forms.Response
 
   # Form answers are anonymised this many days after the event ends, but never
-  # before @anonymize_from, so organizers have time to learn about it.
+  # before anonymize_from, so organizers have time to learn about it. The tests
+  # set an earlier anonymize_from, to have events that are already anonymised.
   @retention_days 30
   @anonymize_from ~D[2027-02-01]
 
@@ -39,7 +40,15 @@ defmodule Tiki.Forms do
       |> DateTime.add(@retention_days, :day)
       |> DateTime.to_date()
 
-    Enum.max([date, @anonymize_from], Date)
+    Enum.max([date, Application.get_env(:tiki, :forms_anonymize_from, @anonymize_from)], Date)
+  end
+
+  @doc """
+  Whether the event is past its `anonymization_date/1`. Its responses are then
+  no longer linked to tickets, so pages stop asking attendees to fill them in.
+  """
+  def anonymized?(%Event{} = event) do
+    Date.compare(Date.utc_today(), anonymization_date(event)) != :lt
   end
 
   @doc """

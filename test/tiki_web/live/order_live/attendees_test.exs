@@ -521,6 +521,23 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
       assert has_element?(view, ~s|a[href="#{attendees_path(first)}"]|)
     end
 
+    test "no longer asks for details once the event's answers are anonymised", %{conn: conn} do
+      {order, _form} = paid_order_fixture([q("Song", required: true)], 1)
+      [ticket] = order.tickets
+
+      Tiki.Events.get_event!(order.event_id)
+      |> Ecto.Changeset.change(start_time: ~U[2024-01-01 18:00:00Z], end_time: nil)
+      |> Tiki.Repo.update!()
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}")
+      refute has_element?(view, "#missing-details-banner")
+      refute has_element?(view, "#ticket-details-prompt-#{ticket.id}")
+
+      {:ok, view, _html} = live(conn, ~p"/tickets/#{ticket.id}")
+      refute has_element?(view, "#ticket-information-missing")
+      refute has_element?(view, "#ticket-edit-details")
+    end
+
     test "a ticket without details shows the ticket with a link to fill them in", %{conn: conn} do
       {order, _form} = paid_order_fixture([q("Song", required: true)], 1)
       [ticket] = order.tickets
