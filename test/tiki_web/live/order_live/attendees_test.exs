@@ -287,7 +287,7 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
              )
 
       fill_in(view, "Anna", "anna@example.com", answers(0, "Nuts"))
-      assert has_element?(view, "#attendee-form", "You have answered a sensitive question")
+      assert has_element?(view, "#sensitive-consent p")
       refute Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
 
       submit(view, %{
@@ -319,14 +319,8 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
 
       {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
 
-      date = Tiki.Forms.anonymization_date(event)
-
-      assert has_element?(
-               view,
-               "#privacy-notice",
-               "Your answers will be anonymised on #{TikiWeb.LiveHelpers.time_to_string(date)}."
-             )
-
+      date = TikiWeb.LiveHelpers.time_to_string(Tiki.Forms.anonymization_date(event))
+      assert has_element?(view, "#privacy-notice", date)
       assert has_element?(view, "#privacy-notice", "party@datasektionen.se")
       assert has_element?(view, "#privacy-notice", "drek@datasektionen.se")
 

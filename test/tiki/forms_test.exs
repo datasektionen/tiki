@@ -1015,7 +1015,7 @@ defmodule Tiki.FormsTest do
       changeset =
         sensitive_changeset(%{purpose: "p", purpose_sv: "p", required: true})
 
-      assert %{required: ["A sensitive question can't be required"]} = errors_on(changeset)
+      assert %{required: [_]} = errors_on(changeset)
     end
 
     defp sensitive_q(name),

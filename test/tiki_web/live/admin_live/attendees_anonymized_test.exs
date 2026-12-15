@@ -32,19 +32,19 @@ defmodule TikiWeb.AdminLive.AttendeesAnonymizedTest do
     ticket: ticket
   } do
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees/#{ticket.id}")
-    assert render(view) =~ "Attendee has not filled in the required ticket information"
+    assert has_element?(view, "#missing-details-warning")
+    refute has_element?(view, "#answers-anonymized")
 
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees")
-    assert render(view) =~ "Has not filled in ticket information"
+    assert has_element?(view, "#missing-details-#{ticket.id}")
 
     event = end_event(event)
 
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees/#{ticket.id}")
-    html = render(view)
-    assert html =~ "Answers anonymised on"
-    refute html =~ "Attendee has not filled in the required ticket information"
+    assert has_element?(view, "#answers-anonymized")
+    refute has_element?(view, "#missing-details-warning")
 
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees")
-    refute render(view) =~ "Has not filled in ticket information"
+    refute has_element?(view, "#missing-details-#{ticket.id}")
   end
 end

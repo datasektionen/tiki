@@ -45,17 +45,21 @@ defmodule TikiWeb.Component.AttendeeForm do
         <.question_input :if={question} question={question} field={answer[:values]} />
       </.inputs_for>
 
-      <.input
+      <div
         :if={Enum.any?(Map.values(@questions), & &1.sensitive)}
-        field={@form[:sensitive_consent]}
-        type="checkbox"
-        label={
-          gettext(
-            "I consent to my answers to the sensitive questions being stored for the purposes stated above."
-          )
-        }
+        id="sensitive-consent"
         class="sm:col-span-6"
-      />
+      >
+        <.input
+          field={@form[:sensitive_consent]}
+          type="checkbox"
+          label={
+            gettext(
+              "I consent to my answers to the sensitive questions being stored for the purposes stated above."
+            )
+          }
+        />
+      </div>
 
       <%!-- Required on every form that collects personal data, by the chapter's
       information handling policy (§3.1): who to contact, and a link to the policy. --%>

@@ -159,7 +159,11 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
             <.icon name="hero-ticket-mini" class="size-2 mr-1 inline-block" />
             <span class="text-xs">{Localizer.localize(@ticket.ticket_type).name}</span>
           </.badge>
-          <.badge :if={!@ticket.form_response and not @anonymized} variant="warning">
+          <.badge
+            :if={!@ticket.form_response and not @anonymized}
+            id={"missing-details-#{@ticket.id}"}
+            variant="warning"
+          >
             <.icon name="hero-exclamation-triangle" class="size-3 mr-1" />
             <span>{gettext("Has not filled in ticket information")}</span>
           </.badge>

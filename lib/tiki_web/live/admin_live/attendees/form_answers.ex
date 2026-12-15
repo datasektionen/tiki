@@ -32,7 +32,11 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
       </.link>
     </div>
 
-    <p id="anonymization-notice" class="text-muted-foreground mt-4 flex items-center gap-2 text-sm">
+    <p
+      id="anonymization-notice"
+      data-anonymized={@anonymized}
+      class="text-muted-foreground mt-4 flex items-center gap-2 text-sm"
+    >
       <.icon name="hero-shield-check" class="size-4 shrink-0" />
       {if @anonymized,
         do: gettext("Answers anonymised on %{date}.", date: @anonymization_date),
