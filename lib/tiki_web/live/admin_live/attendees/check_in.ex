@@ -245,14 +245,14 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
                 >
                   <%= if @anonymized do %>
                     <.icon name="hero-shield-check" class="text-muted-foreground" />
-                    <dt class="text-muted-foreground text-sm">
+                    <dt id="answers-anonymized" class="text-muted-foreground text-sm">
                       {gettext("Answers anonymised on %{date}.",
                         date: time_to_string(Tiki.Forms.anonymization_date(@event))
                       )}
                     </dt>
                   <% else %>
                     <.icon name="hero-exclamation-triangle" class="text-destructive" />
-                    <dt class="text-foreground text-sm">
+                    <dt id="missing-details-warning" class="text-foreground text-sm">
                       {gettext("Attendee has not filled in the required ticket information")}
                     </dt>
                   <% end %>

@@ -37,7 +37,7 @@ defmodule TikiWeb.Forms.FormAnswersTest do
     {:ok, view, _html} =
       live(conn, ~p"/admin/events/#{event}/attendees/form-answers") |> follow_redirect(conn)
 
-    assert has_element?(view, "#anonymization-notice", "Answers will be anonymised on #{date}.")
+    assert has_element?(view, "#anonymization-notice:not([data-anonymized])", date)
 
     event =
       event
@@ -50,7 +50,7 @@ defmodule TikiWeb.Forms.FormAnswersTest do
     {:ok, view, _html} =
       live(conn, ~p"/admin/events/#{event}/attendees/form-answers") |> follow_redirect(conn)
 
-    assert has_element?(view, "#anonymization-notice", "Answers anonymised on #{date}.")
+    assert has_element?(view, "#anonymization-notice[data-anonymized]", date)
   end
 
   test "counts answers to the same option together", %{conn: conn, user: user} do
