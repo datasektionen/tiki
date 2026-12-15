@@ -324,7 +324,7 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
       assert has_element?(
                view,
                "#privacy-notice",
-               "Your answers will be anonymised on #{Date.to_iso8601(date)}."
+               "Your answers will be anonymised on #{TikiWeb.LiveHelpers.time_to_string(date)}."
              )
 
       assert has_element?(view, "#privacy-notice", "party@datasektionen.se")
