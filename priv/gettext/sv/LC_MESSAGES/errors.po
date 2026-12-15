@@ -116,13 +116,23 @@ msgstr "Överlappar med ett befintligt biljettsläpp"
 msgid "must be on or after start date"
 msgstr "Måste vara på eller efter startdatum"
 
+#: lib/tiki/event_specs/times.ex:98
+#, elixir-autogen, elixir-format
+msgid "%{written} on %{date} is %{local} Stockholm time. Did you mean %{expected}?"
+msgstr "%{written} den %{date} är %{local} svensk tid. Menade du %{expected}?"
+
+#: lib/tiki/event_specs/times.ex:58
+#, elixir-autogen, elixir-format
+msgid "does not exist in Stockholm time"
+msgstr "Finns inte i svensk tid"
+
 #: lib/tiki/event_spec/derived.ex:70
 #: lib/tiki/event_specs/root.ex:122
 #, elixir-autogen, elixir-format
 msgid "is not a known field"
 msgstr "Är inte ett känt fält"
 
-#: lib/tiki/event_specs.ex:116
+#: lib/tiki/event_specs.ex:127
 #, elixir-autogen, elixir-format
 msgid "is not valid JSON: %{reason}"
 msgstr "Är inte giltig JSON: %{reason}"
