@@ -6,10 +6,28 @@ defmodule Tiki.Forms.Question do
 
   @derive {
     Tiki.EventSpec,
-    fields: [:type, :name, :name_sv, :description, :description_sv, :required, :allow_other],
+    fields: [
+      :type,
+      :name,
+      :name_sv,
+      :description,
+      :description_sv,
+      :required,
+      :allow_other,
+      :sensitive,
+      :purpose,
+      :purpose_sv
+    ],
     children: [:options],
     skip: [:position, :archived_at, :form],
-    filter: [options: &Tiki.Forms.Option.active?/1]
+    filter: [options: &Tiki.Forms.Option.active?/1],
+    docs: [
+      sensitive:
+        "Sensitive information, such as health (allergies) or diet. Attendees must consent " <>
+          "before answering, the question can't be required and needs a purpose in both " <>
+          "languages.",
+      purpose: "Why the answer is collected. Required for sensitive questions."
+    ]
   }
   schema "form_questions" do
     field :name, :string
@@ -20,6 +38,11 @@ defmodule Tiki.Forms.Question do
     field :required, :boolean, default: false
     # Select and multi select only: also accept one free text answer ("Other").
     field :allow_other, :boolean, default: false
+
+    # Sensitive information: attendees see the purpose and must consent before answering.
+    field :sensitive, :boolean, default: false
+    field :purpose, :string
+    field :purpose_sv, :string
 
     field :type, Ecto.Enum,
       values: [:text, :text_area, :select, :multi_select, :checkbox, :email, :attendee_name]
@@ -46,6 +69,9 @@ defmodule Tiki.Forms.Question do
       :description_sv,
       :required,
       :allow_other,
+      :sensitive,
+      :purpose,
+      :purpose_sv,
       :form_id
     ])
     |> cast_embed(:options, sort_param: :options_sort, drop_param: :options_drop)
@@ -55,6 +81,7 @@ defmodule Tiki.Forms.Question do
     |> validate_exclusion(:type, [:attendee_name])
     |> validate_options_present()
     |> clear_allow_other()
+    |> validate_sensitive()
   end
 
   @doc "The question name, suffixed when the question has been archived."
@@ -113,6 +140,23 @@ defmodule Tiki.Forms.Question do
     end
   end
 
+  # Consent to sensitive answers must be freely given, so the question can't be
+  # required, and attendees must be told why the answer is collected.
+  defp validate_sensitive(changeset) do
+    cond do
+      not get_field(changeset, :sensitive) ->
+        changeset
+
+      get_field(changeset, :required) ->
+        changeset
+        |> validate_required([:purpose, :purpose_sv])
+        |> add_error(:required, gettext("A sensitive question can't be required"))
+
+      true ->
+        validate_required(changeset, [:purpose, :purpose_sv])
+    end
+  end
+
   defp validate_options_present(changeset) do
     if choice_type?(get_field(changeset, :type)) and
          not Enum.any?(get_field(changeset, :options), &Tiki.Forms.Option.active?/1) do
@@ -129,6 +173,7 @@ defimpl Tiki.Localization, for: Tiki.Forms.Question do
       question
       | name: question.name_sv,
         description: question.description_sv,
+        purpose: question.purpose_sv,
         options:
           Enum.map(question.options, fn %Tiki.Forms.Option{} = option ->
             %{option | label: option.label_sv}

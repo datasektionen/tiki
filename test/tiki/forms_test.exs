@@ -990,4 +990,40 @@ defmodule Tiki.FormsTest do
       assert [%{values: ["Must be an available option"]}] = errors_on(changeset).answers
     end
   end
+
+  describe "sensitive questions" do
+    alias Tiki.Forms.Question
+
+    defp sensitive_changeset(attrs) do
+      Question.changeset(
+        %Question{},
+        Map.merge(
+          %{name: "Allergies", name_sv: "Allergier", type: "text", sensitive: true},
+          attrs
+        )
+      )
+    end
+
+    test "need a purpose in both languages" do
+      changeset = sensitive_changeset(%{})
+      assert %{purpose: ["can't be blank"], purpose_sv: ["can't be blank"]} = errors_on(changeset)
+
+      assert sensitive_changeset(%{purpose: "For the caterer", purpose_sv: "Till cateringen"}).valid?
+    end
+
+    test "can't be required" do
+      changeset =
+        sensitive_changeset(%{purpose: "p", purpose_sv: "p", required: true})
+
+      assert %{required: ["A sensitive question can't be required"]} = errors_on(changeset)
+    end
+
+    test "the purpose is localized" do
+      question = %Question{name: "Q", name_sv: "F", purpose: "Why", purpose_sv: "Varför"}
+
+      Gettext.with_locale(TikiWeb.Gettext, "sv", fn ->
+        assert %{purpose: "Varför"} = Tiki.Localizer.localize(question)
+      end)
+    end
+  end
 end

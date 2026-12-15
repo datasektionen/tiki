@@ -67,7 +67,9 @@ defmodule TikiWeb.FieldLabels do
       type: "Question Type",
       name: "Question",
       required: "Required",
-      allow_other: "Allow \"Other\""
+      allow_other: "Allow \"Other\"",
+      sensitive: "Contains sensitive information",
+      purpose: "Purpose of collecting this information"
     ],
     PromoCode => [
       code: "Code",
