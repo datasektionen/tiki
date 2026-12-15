@@ -34,6 +34,13 @@ defmodule TikiWeb.EventControllerTest do
     assert response(conn, 403)
   end
 
+  test "the event spec schema is public", %{event: _event} do
+    conn = build_conn() |> get(~p"/api/schemas/event-spec.json")
+
+    assert %{"title" => "Tiki event spec", "$defs" => %{"ticket_type" => _}} =
+             json_response(conn, 200)
+  end
+
   describe "export_spec" do
     test "a manager downloads the event spec as json", %{conn: conn, user: user, event: event} do
       conn = FormsLiveHelpers.as_team_admin(conn, user, event)

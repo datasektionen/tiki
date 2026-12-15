@@ -232,5 +232,6 @@ defmodule TikiWeb.Router do
   scope "/api", TikiWeb do
     pipe_through :api
     get "/qr/:code", QrController, :create
+    get "/schemas/event-spec.json", EventController, :spec_schema
   end
 end
