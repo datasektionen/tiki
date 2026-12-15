@@ -19,8 +19,8 @@ defmodule Tiki.Types.DatetimeStockholm do
            minute::2-bytes>>
        )
        when sep in [?\s, ?T] do
-    with {:ok, naive_dt} <-
-           NaiveDateTime.new(to_i(year), to_i(month), to_i(day), to_i(hour), to_i(minute), 0),
+    with [year, month, day, hour, minute] <- to_ints([year, month, day, hour, minute]),
+         {:ok, naive_dt} <- NaiveDateTime.new(year, month, day, hour, minute, 0),
          {:ok, dt} <- to_utc(naive_dt) do
       {:ok, dt}
     else
@@ -50,6 +50,8 @@ defmodule Tiki.Types.DatetimeStockholm do
 
   defp cast_stockholm_datetime(%NaiveDateTime{} = datetime), do: to_utc(datetime)
 
+  defp cast_stockholm_datetime(_), do: :error
+
   def load(%DateTime{} = datetime), do: from_utc(datetime)
   def load(%NaiveDateTime{} = datetime), do: from_utc(datetime)
   def load(_), do: :error
@@ -76,10 +78,13 @@ defmodule Tiki.Types.DatetimeStockholm do
     end
   end
 
-  defp to_i(bin) when is_binary(bin) and byte_size(bin) < 32 do
-    case Integer.parse(bin) do
-      {int, ""} -> int
-      _ -> nil
-    end
+  # All parts as non-negative integers, or :error.
+  defp to_ints(parts) do
+    Enum.reduce_while(parts, [], fn part, ints ->
+      case Integer.parse(part) do
+        {int, ""} when int >= 0 -> {:cont, ints ++ [int]}
+        _ -> {:halt, :error}
+      end
+    end)
   end
 end

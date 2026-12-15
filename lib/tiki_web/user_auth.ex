@@ -124,7 +124,7 @@ defmodule TikiWeb.UserAuth do
 
     if event_id = conn.params["event_id"] do
       event = Tiki.Events.get_event!(event_id)
-      assign(conn, :current_scopoe, Tiki.Accounts.Scope.put_event(current_scope, event))
+      assign(conn, :current_scope, Tiki.Accounts.Scope.put_event(current_scope, event))
     else
       conn
     end

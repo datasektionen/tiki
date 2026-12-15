@@ -54,7 +54,10 @@ defmodule Tiki.Events.Event do
 
   defp validate_greater_than(changeset, field, other_field) do
     validate_change(changeset, field, fn _, value ->
-      if value && DateTime.compare(value, get_field(changeset, other_field)) != :gt do
+      other = get_field(changeset, other_field)
+
+      # A missing other field is reported by validate_required.
+      if value && other && DateTime.compare(value, other) != :gt do
         [{field, gettext("must be greater than %{other_field}", other_field: other_field)}]
       else
         []
