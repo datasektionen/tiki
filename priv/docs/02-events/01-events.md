@@ -11,7 +11,7 @@ An event is the top-level entity in Tiki. Everything else (ticket batches, relea
 
 ## Creating an event
 
-Events are created from the team dashboard. Required fields:
+Events are created from the team dashboard, or by [duplicating or importing](/events/import-and-duplicate) an existing setup. Required fields:
 
 - **Name** (English and Swedish): shown to attendees on the public page
 - **Description** (English and Swedish)
