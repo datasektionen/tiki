@@ -2,6 +2,8 @@ defmodule TikiWeb.AdminLive.Releases.FormComponent do
   use TikiWeb, :live_component
 
   alias Tiki.Releases
+  alias Tiki.Releases.Release
+  alias TikiWeb.FieldLabels
   alias TikiWeb.BilingualTranslation
 
   @impl true
@@ -33,36 +35,36 @@ defmodule TikiWeb.AdminLive.Releases.FormComponent do
         <.input
           field={@form[:opens_at]}
           type="datetime-local"
-          label={gettext("Open time")}
-          description={"#{gettext("Time when release signup opens.")} #{gettext("In 'Europe/Stockholm' timezone")}."}
+          label={FieldLabels.label(Release, :opens_at)}
+          description={FieldLabels.description(Release, :opens_at)}
         />
         <.input
           field={@form[:signup_window_minutes]}
           type="number"
-          label={gettext("Signup window (minutes)")}
+          label={FieldLabels.label(Release, :signup_window_minutes)}
           default="10"
-          description={gettext("Time users have to signup before tickets are allocated.")}
+          description={FieldLabels.description(Release, :signup_window_minutes)}
         />
 
         <.input
           field={@form[:purchase_window_minutes]}
           type="number"
-          label={gettext("Purchase window (minutes)")}
+          label={FieldLabels.label(Release, :purchase_window_minutes)}
           default="30"
-          description={gettext("Time users have to purchase allocated tickets.")}
+          description={FieldLabels.description(Release, :purchase_window_minutes)}
         />
 
         <.input
           field={@form[:max_tickets_per_order]}
           type="number"
-          label={gettext("Max tickets per order")}
+          label={FieldLabels.label(Release, :max_tickets_per_order)}
           default={1}
         />
 
         <.input
           field={@form[:ticket_batch_id]}
           type="select"
-          label={gettext("Ticket batch")}
+          label={FieldLabels.label(Release, :ticket_batch)}
           options={options_for_batch(@event.ticket_batches)}
         />
 

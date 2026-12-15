@@ -2,6 +2,8 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
   use TikiWeb, :live_component
 
   alias Tiki.Events
+  alias Tiki.Events.Event
+  alias TikiWeb.FieldLabels
   alias TikiWeb.BilingualTranslation
 
   @impl true
@@ -42,37 +44,41 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
         <.input
           field={@form[:is_hidden]}
           type="checkbox"
-          label={gettext("Hidden event")}
-          description={gettext("The event will only be accessable using a direct link")}
+          label={FieldLabels.label(Event, :is_hidden)}
+          description={FieldLabels.description(Event, :is_hidden)}
         />
 
         <.input
           :if={@action == :edit}
           field={@form[:default_form_id]}
           type="select"
-          label={gettext("Default signup form")}
+          label={FieldLabels.label(Event, :default_form)}
           options={options_for_forms(@forms)}
           placeholder={gettext("Select a form")}
         />
-        <.input field={@form[:max_order_size]} type="number" label={gettext("Max tickets per order")} />
+        <.input
+          field={@form[:max_order_size]}
+          type="number"
+          label={FieldLabels.label(Event, :max_order_size)}
+        />
 
         <.input
           field={@form[:start_time]}
           type="datetime-local"
-          label={gettext("Event start time")}
-          description={gettext("In 'Europe/Stockholm' timezone")}
+          label={FieldLabels.label(Event, :start_time)}
+          description={FieldLabels.description(Event, :start_time)}
         />
 
         <.input
           field={@form[:end_time]}
           type="datetime-local"
-          label={gettext("Event end time")}
-          description={gettext("In 'Europe/Stockholm' timezone")}
+          label={FieldLabels.label(Event, :end_time)}
+          description={FieldLabels.description(Event, :end_time)}
         />
 
-        <.input field={@form[:location]} type="text" label={gettext("Location")} />
+        <.input field={@form[:location]} type="text" label={FieldLabels.label(Event, :location)} />
 
-        <.image_upload upload={@uploads.photo} label={gettext("Event cover image")} />
+        <.image_upload upload={@uploads.photo} label={FieldLabels.label(Event, :image_url)} />
 
         <:actions>
           <div class="flex flex-row gap-2">

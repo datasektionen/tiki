@@ -2,6 +2,8 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
   use TikiWeb, :live_component
 
   alias Tiki.Tickets
+  alias Tiki.Tickets.TicketType
+  alias TikiWeb.FieldLabels
   alias TikiWeb.BilingualTranslation
 
   @impl true
@@ -46,21 +48,21 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
         <.input
           field={@form[:start_time]}
           type="datetime-local"
-          label={gettext("Start time")}
-          description={gettext("In 'Europe/Stockholm' timezone")}
+          label={FieldLabels.label(TicketType, :start_time)}
+          description={FieldLabels.description(TicketType, :start_time)}
         />
         <.input
           field={@form[:end_time]}
           type="datetime-local"
-          label={gettext("End time")}
-          description={gettext("In 'Europe/Stockholm' timezone")}
+          label={FieldLabels.label(TicketType, :end_time)}
+          description={FieldLabels.description(TicketType, :end_time)}
         />
 
         <.input
           :if={@event.default_form_id != nil}
           field={@form[:form_id]}
           type="select"
-          label={gettext("Signup form")}
+          label={FieldLabels.label(TicketType, :form)}
           options={options_for_forms(@forms)}
           default={@event.default_form_id}
         />
@@ -69,48 +71,50 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
           :if={@event.default_form_id == nil}
           field={@form[:form_id]}
           type="select"
-          label={gettext("Signup form")}
+          label={FieldLabels.label(TicketType, :form)}
           options={options_for_forms(@forms)}
           prompt={gettext("Select a form")}
         />
 
-        <.input field={@form[:purchasable]} type="checkbox" label={gettext("Purchasable")} />
+        <.input
+          field={@form[:purchasable]}
+          type="checkbox"
+          label={FieldLabels.label(TicketType, :purchasable)}
+        />
         <.input
           field={@form[:purchase_limit]}
           type="text"
-          label={gettext("Max number of tickets per order")}
-          description={gettext("Leave blank for unlimited")}
+          label={FieldLabels.label(TicketType, :purchase_limit)}
+          description={FieldLabels.description(TicketType, :purchase_limit)}
         />
 
-        <.input field={@form[:price]} type="number" label={gettext("Price")} />
+        <.input field={@form[:price]} type="number" label={FieldLabels.label(TicketType, :price)} />
         <.input
           field={@form[:release_time]}
           type="datetime-local"
-          label={gettext("Release time")}
-          description={
-            gettext("In 'Europe/Stockholm' timezone. Leave blank to make immediately available")
-          }
+          label={FieldLabels.label(TicketType, :release_time)}
+          description={FieldLabels.description(TicketType, :release_time)}
         />
 
         <.input
           field={@form[:expire_time]}
           type="datetime-local"
-          label={gettext("Purchase deadline")}
-          description={gettext("In 'Europe/Stockholm' timezone. Leave blank for none")}
+          label={FieldLabels.label(TicketType, :expire_time)}
+          description={FieldLabels.description(TicketType, :expire_time)}
         />
 
         <.input
           field={@form[:ticket_batch_id]}
           type="select"
-          label={gettext("Ticket batch")}
+          label={FieldLabels.label(TicketType, :ticket_batch)}
           options={options_for_batch(@event.ticket_batches)}
         />
 
         <.input
           field={@form[:restricted]}
           type="checkbox"
-          label={gettext("Requires promo code")}
-          description={gettext("Hidden for buyers without a valid promo code for the ticket type.")}
+          label={FieldLabels.label(TicketType, :restricted)}
+          description={FieldLabels.description(TicketType, :restricted)}
         />
 
         <:actions>

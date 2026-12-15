@@ -5,6 +5,7 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
   alias Tiki.Localizer
   alias Tiki.PromoCodes
   alias Tiki.PromoCodes.PromoCode
+  alias TikiWeb.FieldLabels
 
   import TikiWeb.Component.Sheet
 
@@ -26,7 +27,7 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
     </.header>
 
     <.table id="promo-codes" rows={@streams.promo_codes}>
-      <:col :let={{_id, pc}} label={gettext("Code")}>
+      <:col :let={{_id, pc}} label={FieldLabels.label(PromoCode, :code)}>
         <span class="font-mono text-xs">{pc.code}</span>
       </:col>
       <:col :let={{_id, pc}} label={gettext("Name")}>{pc.name}</:col>
@@ -62,7 +63,7 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
         </.header>
 
         <.simple_form for={@form} id="promo-code-form" phx-change="validate" phx-submit="save">
-          <.input field={@form[:code]} type="text" label={gettext("Code")}>
+          <.input field={@form[:code]} type="text" label={FieldLabels.label(PromoCode, :code)}>
             <:label_button>
               <.button
                 type="button"
@@ -79,8 +80,8 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
           <.input
             field={@form[:name]}
             type="text"
-            label={gettext("Name")}
-            description={gettext("Optional, only shown to admins.")}
+            label={FieldLabels.label(PromoCode, :name)}
+            description={FieldLabels.description(PromoCode, :name)}
           />
 
           <fieldset id="promo-code-ticket-types" class="flex flex-col gap-2">

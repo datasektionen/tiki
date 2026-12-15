@@ -2,6 +2,8 @@ defmodule TikiWeb.AdminLive.Ticket.BatchFormComponent do
   use TikiWeb, :live_component
 
   alias Tiki.Tickets
+  alias Tiki.Tickets.TicketBatch
+  alias TikiWeb.FieldLabels
 
   @impl true
   def render(assigns) do
@@ -24,11 +26,15 @@ defmodule TikiWeb.AdminLive.Ticket.BatchFormComponent do
         phx-target={@myself}
       >
         <.input field={@form[:name]} type="text" label={gettext("Name")} />
-        <.input field={@form[:max_size]} type="number" label={gettext("Number of tickets")} />
+        <.input
+          field={@form[:max_size]}
+          type="number"
+          label={FieldLabels.label(TicketBatch, :max_size)}
+        />
         <.input
           field={@form[:parent_batch_id]}
           type="select"
-          label={gettext("Parent batch")}
+          label={FieldLabels.label(TicketBatch, :parent_batch)}
           options={options_for_parent_batch(@event.ticket_batches, @batch)}
           prompt={gettext("None")}
         />
