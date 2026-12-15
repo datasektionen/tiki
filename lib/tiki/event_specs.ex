@@ -20,15 +20,17 @@ defmodule Tiki.EventSpecs do
   Import always creates a new, hidden event. The raw data is first rewritten,
   then decoded and written:
 
-    1. `Tiki.EventSpecs.PromoCodes.resolve/1` fills in missing codes
-    2. `Tiki.EventSpecs.Root.decode/1` checks structure, types and refs
-    3. `Tiki.EventSpecs.Importer` writes it through the context functions
+    1. `Tiki.EventSpecs.Times.warnings/1`, on the spec as written
+    2. `Tiki.EventSpecs.PromoCodes.resolve/1` fills in missing codes
+    3. `Tiki.EventSpecs.Times.shift/2` moves it to `:start_date`
+    4. `Tiki.EventSpecs.Root.decode/1` checks structure, types and refs
+    5. `Tiki.EventSpecs.Importer` writes it through the context functions
 
-  `preview/2` runs all of it in a rolled back transaction, so it reports
+  `preview/3` runs all of it in a rolled back transaction, so it reports
   every error a real import would, and returns the rewritten spec, which
   imports as exactly what was previewed.
 
-  Errors are `{path, {message, opts}}`, e.g.
+  Errors and warnings are `{path, {message, opts}}`, e.g.
   `{"batches[0].ticket_types[1].price", {"is invalid", [type: :integer, validation: :cast]}}`,
   with untranslated messages (`errors` gettext domain).
   """
@@ -42,6 +44,7 @@ defmodule Tiki.EventSpecs do
   alias Tiki.EventSpecs.Importer
   alias Tiki.EventSpecs.PromoCodes
   alias Tiki.EventSpecs.Root
+  alias Tiki.EventSpecs.Times
   alias Tiki.Events.Event
   alias Tiki.Forms.Form
   alias Tiki.PromoCodes.PromoCode
@@ -63,30 +66,36 @@ defmodule Tiki.EventSpecs do
   @doc """
   Checks a spec (JSON or parsed data) without writing anything.
 
-      iex> preview(scope, json)
-      {:ok, %{spec: %{...}, summary: %{TicketType => 24, ...}}}
+      iex> preview(scope, json, start_date: ~D[2027-08-27])
+      {:ok, %{spec: %{...}, summary: %{TicketType => 24, ...}, warnings: []}}
 
-  Pass the returned `spec` to `create_event/2` to create what was
-  previewed. `summary` counts the entries per schema.
+  Pass the returned `spec` to `create_event/3`, without options, to create
+  what was previewed. `summary` counts the entries per schema.
+
+  ## Options
+
+    * `:start_date` - moves every time by the days between the event's start
+      and this date, keeping Stockholm wall-clock times
   """
-  def preview(%Scope{} = scope, spec) do
+  def preview(%Scope{} = scope, spec, opts \\ []) do
     with :ok <- authorize_create(scope),
-         {:ok, data, decoded} <- prepare(spec),
+         {:ok, data, decoded, warnings} <- prepare(spec, opts),
          {:error, :preview} <-
            Repo.transact(fn ->
              with {:ok, _event} <- Importer.run(scope, decoded), do: {:error, :preview}
            end) do
-      {:ok, %{spec: data, summary: summary(data)}}
+      {:ok, %{spec: data, summary: summary(data), warnings: warnings}}
     end
   end
 
   @doc """
   Creates a hidden event in the scope's team from a spec, in one
-  transaction. Requires `:event_create` on the team.
+  transaction. Requires `:event_create` on the team. Takes the options of
+  `preview/3`.
   """
-  def create_event(%Scope{} = scope, spec) do
+  def create_event(%Scope{} = scope, spec, opts \\ []) do
     with :ok <- authorize_create(scope),
-         {:ok, _data, decoded} <- prepare(spec) do
+         {:ok, _data, decoded, _warnings} <- prepare(spec, opts) do
       Repo.transact(fn -> Importer.run(scope, decoded) end)
     end
   end
@@ -96,11 +105,13 @@ defmodule Tiki.EventSpecs do
   defp authorize_create(%Scope{} = scope),
     do: Tiki.Policy.authorize(:event_create, scope.user, scope.team)
 
-  defp prepare(spec) do
+  defp prepare(spec, opts) do
     with {:ok, data} <- parse(spec),
+         warnings = Times.warnings(data),
          data = PromoCodes.resolve(data),
+         {:ok, data} <- Times.shift(data, opts[:start_date]),
          {:ok, decoded} <- decode(data) do
-      {:ok, data, decoded}
+      {:ok, data, decoded, warnings}
     end
   end
 

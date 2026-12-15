@@ -92,7 +92,7 @@ defmodule Tiki.EventSpecs.ImportTest do
     spec |> EventSpecs.to_json() |> Jason.decode!()
   end
 
-  describe "create_event/2" do
+  describe "create_event/3" do
     test "creates the reception party with a shared code per group", %{scope: scope} do
       assert {:ok, event} = EventSpecs.create_event(scope, Jason.encode!(reception_spec()))
 
@@ -336,7 +336,7 @@ defmodule Tiki.EventSpecs.ImportTest do
     end
   end
 
-  describe "preview/2" do
+  describe "preview/3" do
     test "summarizes the spec and writes nothing", %{scope: scope} do
       events = count(Tiki.Events.Event)
 
@@ -361,6 +361,80 @@ defmodule Tiki.EventSpecs.ImportTest do
       %{"promo_codes" => promo_codes} = exported(event)
 
       assert Enum.sort(for {_key, %{"code" => code}} <- promo_codes, do: code) == Enum.sort(codes)
+    end
+
+    test "warns about offsets that aren't Stockholm's", %{scope: scope} do
+      spec = put_in(reception_spec(1), ["event", "start_time"], "2026-11-20T18:00:00+02:00")
+
+      assert {:ok, %{warnings: warnings}} = EventSpecs.preview(scope, spec)
+
+      assert [{"event.start_time", {_message, opts}}] = warnings
+
+      assert opts == [
+               written: "18:00+02:00",
+               date: "2026-11-20",
+               local: "17:00",
+               expected: "+01:00"
+             ]
+
+      assert {:ok, %{warnings: []}} = EventSpecs.preview(scope, reception_spec(1))
+    end
+
+    test "start_date shifts every time by whole days in Stockholm time", %{scope: scope} do
+      # From summer to winter time: 18:00 stays 18:00.
+      opts = [start_date: ~D[2026-11-20]]
+      assert {:ok, %{spec: resolved}} = EventSpecs.preview(scope, reception_spec(1), opts)
+      # The previewed spec is already shifted.
+      assert resolved["event"]["start_time"] == "2026-11-20T18:00:00+01:00"
+      assert {:ok, event} = EventSpecs.create_event(scope, resolved)
+
+      assert %{
+               "event" => %{"start_time" => "2026-11-20T18:00:00+01:00"},
+               "batches" => [%{"releases" => [%{"opens_at" => "2026-11-12T12:00:00+01:00"}]}]
+             } = exported(event)
+    end
+
+    test "start_date only shifts time fields", %{scope: scope} do
+      spec = put_in(reception_spec(1), ["event", "location"], "2026-08-28 18:00")
+
+      assert {:ok, %{spec: resolved}} =
+               EventSpecs.preview(scope, spec, start_date: ~D[2026-11-20])
+
+      assert resolved["event"]["location"] == "2026-08-28 18:00"
+    end
+
+    test "start_date rejects times that fall into a DST gap", %{scope: scope} do
+      spec =
+        put_in(
+          reception_spec(1),
+          ["batches", Access.at(0), "releases", Access.at(0), "opens_at"],
+          "2026-08-20T02:30:00+02:00"
+        )
+
+      # 2026-08-20 moves to 2027-03-28, when 02:30 doesn't exist.
+      assert {:error,
+              [{"batches[0].releases[0].opens_at", {"does not exist in Stockholm time", []}}]} =
+               EventSpecs.preview(scope, spec, start_date: ~D[2027-04-05])
+    end
+
+    test "start_date takes summer time for the hour repeated when DST ends", %{scope: scope} do
+      spec = put_in(reception_spec(1), ["event", "end_time"], "2026-08-29T02:30:00+02:00")
+
+      # 2026-08-29 moves to 2026-10-25, when 02:30 happens twice.
+      assert {:ok, %{spec: resolved}} =
+               EventSpecs.preview(scope, spec, start_date: ~D[2026-10-24])
+
+      assert resolved["event"]["end_time"] == "2026-10-25T02:30:00+02:00"
+    end
+
+    test "reports time fields that aren't times", %{scope: scope} do
+      for value <- [1_756_396_800, %{}, true, [], "2026-08-xx 18:00"] do
+        spec = put_in(reception_spec(1), ["event", "start_time"], value)
+
+        assert {:error, [{"event.start_time", {"is invalid", _}}]} =
+                 EventSpecs.preview(scope, spec, start_date: ~D[2026-11-20]),
+               "#{inspect(value)}"
+      end
     end
 
     test "reports a missing start_time when end_time is set", %{scope: scope} do
