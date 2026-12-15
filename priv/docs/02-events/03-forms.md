@@ -49,6 +49,20 @@ Questions can be marked **required**, which prevents the attendee from skipping 
 
 Select and multi-select questions can **allow "Other"**: the attendee can then write their own answer instead of picking one of the options. "Other" answers are shown as written in summaries and exports.
 
+## Ready-made questions
+
+Under **New question**, the form builder has a button for each common question that many events ask. The added questions are ordinary questions. You can edit, reorder or remove them like any other, and changing them doesn't affect other forms.
+
+## Sensitive questions
+
+Mark questions about health, diet or similar as **Contains sensitive information**. Under GDPR, a sensitive question needs a purpose that attendees see, can't be required, and is only stored if the attendee consents.
+
+## Privacy and anonymisation
+
+Every form ends with a privacy notice linking to the information handling policy. You don't need to add a GDPR question.
+
+30 days after an event ends, its answers are anonymised: attendee names and emails, email answers and the free text of sensitive questions are deleted, and responses are no longer linked to tickets. Other answers are kept for summaries and exports. Orders and payments are not affected. This starts on 1 February 2027.
+
 ## Editing a form that has answers
 
 You can edit a form at any time, including after people have answered it:
