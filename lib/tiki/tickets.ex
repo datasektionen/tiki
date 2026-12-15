@@ -416,24 +416,11 @@ defmodule Tiki.Tickets do
 
         case event_ids do
           [event_id] ->
-            batch_parents =
-              Repo.all(
-                from tb in TicketBatch,
-                  where: tb.event_id == ^event_id,
-                  select: {tb.id, tb.parent_batch_id}
-              )
-              |> Map.new()
-
-            releases_by_batch =
-              Repo.all(from r in Releases.Release, where: r.event_id == ^event_id)
-              |> Enum.filter(&Releases.is_active?/1)
-              |> Enum.group_by(& &1.ticket_batch_id)
+            governing_release = governing_release_lookup(event_id)
 
             active_releases =
               tt_rows
-              |> Enum.map(fn {_tt_id, batch_id, _} ->
-                find_governing_release(batch_id, batch_parents, releases_by_batch)
-              end)
+              |> Enum.map(fn {_tt_id, batch_id, _} -> governing_release.(batch_id) end)
               |> Enum.uniq()
 
             case active_releases do
@@ -445,6 +432,34 @@ defmodule Tiki.Tickets do
             {:error, :mixed_request}
         end
     end
+  end
+
+  @doc """
+  Whether any of `ticket_types` is locked out of normal checkout because an
+  active release governs its batch or an ancestor batch.
+  """
+  def any_under_active_release?(event_id, ticket_types) do
+    governing_release = governing_release_lookup(event_id)
+    Enum.any?(ticket_types, &governing_release.(&1.ticket_batch_id))
+  end
+
+  # Returns a function mapping a batch id of `event_id` to the active release
+  # governing it (on the batch itself or an ancestor), or nil.
+  defp governing_release_lookup(event_id) do
+    batch_parents =
+      Repo.all(
+        from tb in TicketBatch,
+          where: tb.event_id == ^event_id,
+          select: {tb.id, tb.parent_batch_id}
+      )
+      |> Map.new()
+
+    releases_by_batch =
+      Repo.all(from r in Releases.Release, where: r.event_id == ^event_id)
+      |> Enum.filter(&Releases.is_active?/1)
+      |> Enum.group_by(& &1.ticket_batch_id)
+
+    &find_governing_release(&1, batch_parents, releases_by_batch)
   end
 
   defp find_governing_release(batch_id, batch_parents, releases_by_batch) do

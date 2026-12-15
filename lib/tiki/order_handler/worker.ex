@@ -88,7 +88,7 @@ defmodule Tiki.OrderHandler.Worker do
     {:reply, ticket_types, state, @timeout}
   end
 
-  def handle_call({:reserve_tickets, requested, user_id}, _from, %{event_id: event_id} = state) do
+  def handle_call({:reserve_tickets, requested, _user_id}, _from, %{event_id: event_id} = state) do
     result =
       Repo.transact(fn ->
         with {:ok, _} <- acquire_reservation_lock(event_id),
@@ -96,7 +96,7 @@ defmodule Tiki.OrderHandler.Worker do
              {:ok, ticket_types} <- fetch_ticket_types(requested),
              {:ok, event} <- fetch_event(event_id),
              {:ok, _} <- validate_all_purchasable(ticket_types),
-             {:ok, _} <- validate_release_access(ticket_types, user_id),
+             {:ok, _} <- validate_release_access(ticket_types, event_id),
              {:ok, _} <- validate_ticket_limits(ticket_types, requested, event),
              {:ok, total_price} <- calculate_total_price(ticket_types, requested),
              {:ok, order} <- insert_order(event_id, total_price),
@@ -198,38 +198,12 @@ defmodule Tiki.OrderHandler.Worker do
     end
   end
 
-  defp validate_release_access(requested_ticket_types, user_id) do
-    releases_query =
-      from(r in Releases.Release,
-        join: tb in assoc(r, :ticket_batch),
-        join: tt in assoc(tb, :ticket_types),
-        where: tt.id in ^Map.keys(requested_ticket_types)
-      )
-
-    releases_query =
-      if user_id do
-        join(releases_query, :left, [r, ...], rs in Releases.Signup,
-          on: rs.release_id == r.id and rs.user_id == ^user_id
-        )
-        |> preload([..., rs], signups: rs)
-      else
-        join(releases_query, :left, [r, ...], rs in Releases.Signup,
-          on: rs.release_id == r.id and is_nil(rs.user_id)
-        )
-        |> preload([..., rs], signups: rs)
-      end
-
-    all_valid =
-      Repo.all(releases_query)
-      |> Enum.filter(&Releases.is_active?/1)
-      |> Enum.all?(fn release ->
-        Enum.any?(release.signups, &(&1.status == :accepted))
-      end)
-
-    if all_valid do
-      {:ok, :ok}
+  # Safety net: released ticket types can only be requested through `Releases.sign_up/3`.
+  defp validate_release_access(requested_ticket_types, event_id) do
+    if Tickets.any_under_active_release?(event_id, Map.values(requested_ticket_types)) do
+      {:error, "tickets are part of an active release and can only be requested by signing up"}
     else
-      {:error, "tickets are part of an active release, which you are not accepted to"}
+      {:ok, :ok}
     end
   end
 
