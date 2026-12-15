@@ -133,7 +133,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:145
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:173
 #: lib/tiki_web/live/admin_live/event/index.ex:94
-#: lib/tiki_web/live/admin_live/event/show.ex:157
+#: lib/tiki_web/live/admin_live/event/show.ex:190
 #, elixir-autogen, elixir-format
 msgid "Date"
 msgstr ""
@@ -154,7 +154,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:167
 #: lib/tiki_web/live/admin_live/event/form_component.ex:29
 #: lib/tiki_web/live/admin_live/event/index.ex:92
-#: lib/tiki_web/live/admin_live/event/show.ex:154
+#: lib/tiki_web/live/admin_live/event/show.ex:187
 #: lib/tiki_web/live/admin_live/forms/form.ex:17
 #: lib/tiki_web/live/admin_live/forms/index.ex:23
 #: lib/tiki_web/live/admin_live/orders/show.ex:15
@@ -234,7 +234,8 @@ msgstr ""
 
 #: lib/tiki_web/live/admin_live/event/edit.ex:21
 #: lib/tiki_web/live/admin_live/event/index.ex:35
-#: lib/tiki_web/live/admin_live/event/show.ex:91
+#: lib/tiki_web/live/admin_live/event/show.ex:93
+#: lib/tiki_web/live/admin_live/event/show.ex:110
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Edit event"
 msgstr ""
@@ -376,7 +377,7 @@ msgstr ""
 msgid "All teams"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/show.ex:126
+#: lib/tiki_web/live/admin_live/event/show.ex:159
 #, elixir-autogen, elixir-format
 msgid "Current visitors"
 msgstr ""
@@ -405,7 +406,7 @@ msgid "Please select a team to get started."
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:154
-#: lib/tiki_web/live/admin_live/event/show.ex:141
+#: lib/tiki_web/live/admin_live/event/show.ex:174
 #, elixir-autogen, elixir-format
 msgid "Recent orders"
 msgstr ""
@@ -416,7 +417,7 @@ msgid "Select a team"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:70
-#: lib/tiki_web/live/admin_live/event/show.ex:100
+#: lib/tiki_web/live/admin_live/event/show.ex:133
 #, elixir-autogen, elixir-format
 msgid "Tickets sold"
 msgstr ""
@@ -432,12 +433,12 @@ msgid "Total events"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:104
-#: lib/tiki_web/live/admin_live/event/show.ex:113
+#: lib/tiki_web/live/admin_live/event/show.ex:146
 #, elixir-autogen, elixir-format
 msgid "Total sales"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/show.ex:84
+#: lib/tiki_web/live/admin_live/event/show.ex:86
 #, elixir-autogen, elixir-format
 msgid "View event page"
 msgstr ""
@@ -1286,7 +1287,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/event/edit.ex:32
 #: lib/tiki_web/live/admin_live/event/edit.ex:59
 #: lib/tiki_web/live/admin_live/event/index.ex:23
-#: lib/tiki_web/live/admin_live/event/show.ex:30
+#: lib/tiki_web/live/admin_live/event/show.ex:32
 #: lib/tiki_web/live/admin_live/event/status.ex:28
 #: lib/tiki_web/live/admin_live/forms/form.ex:255
 #: lib/tiki_web/live/admin_live/forms/form.ex:278
@@ -2141,7 +2142,7 @@ msgstr ""
 msgid "Upcoming"
 msgstr ""
 
-#: lib/tiki/events/event.ex:61
+#: lib/tiki/events/event.ex:81
 #, elixir-autogen, elixir-format
 msgid "must be greater than %{other_field}"
 msgstr ""
@@ -2842,7 +2843,7 @@ msgstr ""
 msgid "You've requested too many tickets"
 msgstr ""
 
-#: lib/tiki/forms/question.ex:57
+#: lib/tiki/forms/question.ex:64
 #, elixir-autogen, elixir-format
 msgid "(archived)"
 msgstr ""
@@ -2862,7 +2863,7 @@ msgstr ""
 msgid "Remove this question? It will be hidden from the form. Existing answers are kept."
 msgstr ""
 
-#: lib/tiki/forms/question.ex:104
+#: lib/tiki/forms/question.ex:119
 #, elixir-autogen, elixir-format
 msgid "Add at least one option"
 msgstr "Add at least one option"
@@ -3198,7 +3199,7 @@ msgstr ""
 msgid "Unlocks ticket types"
 msgstr ""
 
-#: lib/tiki/promo_codes/promo_code.ex:28
+#: lib/tiki/promo_codes/promo_code.ex:36
 #, elixir-autogen, elixir-format
 msgid "already exists for this event"
 msgstr ""
@@ -3228,7 +3229,17 @@ msgstr ""
 msgid "Documentation"
 msgstr ""
 
+#: lib/tiki_web/live/admin_live/event/show.ex:120
+#, elixir-autogen, elixir-format
+msgid "Export spec"
+msgstr ""
+
 #: lib/tiki_web/field_labels.ex:95
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Time when release signup opens. In 'Europe/Stockholm' timezone."
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:101
+#, elixir-autogen, elixir-format
+msgid "More actions"
 msgstr ""

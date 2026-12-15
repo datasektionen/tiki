@@ -11,6 +11,7 @@ defmodule Tiki.Forms.Option do
   use Ecto.Schema
   import Ecto.Changeset
 
+  @derive {Tiki.EventSpec, fields: [:label, :label_sv], skip: [:archived_at]}
   @primary_key {:id, :binary_id, autogenerate: true}
   embedded_schema do
     field :label, :string

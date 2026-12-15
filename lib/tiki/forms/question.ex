@@ -4,6 +4,13 @@ defmodule Tiki.Forms.Question do
 
   use Gettext, backend: TikiWeb.Gettext
 
+  @derive {
+    Tiki.EventSpec,
+    fields: [:type, :name, :name_sv, :description, :description_sv, :required, :allow_other],
+    children: [:options],
+    skip: [:position, :archived_at, :form],
+    filter: [options: &Tiki.Forms.Option.active?/1]
+  }
   schema "form_questions" do
     field :name, :string
     field :name_sv, :string
@@ -59,6 +66,14 @@ defmodule Tiki.Forms.Question do
   @doc "The options that can still be chosen (not archived), in order."
   def active_options(%__MODULE__{options: options}),
     do: Enum.filter(options, &Tiki.Forms.Option.active?/1)
+
+  @doc """
+  Whether the question is part of an exported event spec: archived questions
+  and legacy `:attendee_name` questions (which can't be created any more) are
+  left out.
+  """
+  def exportable?(%__MODULE__{archived_at: archived_at, type: type}),
+    do: is_nil(archived_at) and type != :attendee_name
 
   @doc "Whether the question type has options to choose from."
   def choice?(%__MODULE__{type: type}), do: choice_type?(type)

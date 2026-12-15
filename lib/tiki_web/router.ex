@@ -106,6 +106,7 @@ defmodule TikiWeb.Router do
       get "/clear_team", UserSessionController, :clear_team
 
       get "/events/:event_id/attendees/form-answers/export", EventController, :export_form_answers
+      get "/events/:event_id/spec/export", EventController, :export_spec
     end
 
     scope "/admin", AdminLive do

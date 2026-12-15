@@ -7,6 +7,8 @@ defmodule TikiWeb.AdminLive.Event.Show do
   alias Tiki.Localizer
 
   import TikiWeb.Component.Card
+  import TikiWeb.Component.DropdownMenu
+  import TikiWeb.Component.Menu
 
   @impl Phoenix.LiveView
   def mount(%{"event_id" => event_id}, _session, socket) do
@@ -90,6 +92,37 @@ defmodule TikiWeb.AdminLive.Event.Show do
         >
           {gettext("Edit event")}
         </.button>
+        <.dropdown_menu id="event-actions">
+          <.dropdown_menu_trigger>
+            <.button
+              variant="outline"
+              size="icon"
+              class="inline-block"
+              aria-label={gettext("More actions")}
+            >
+              <.icon name="hero-ellipsis-horizontal" class="size-4" />
+            </.button>
+          </.dropdown_menu_trigger>
+          <.dropdown_menu_content align="end">
+            <.menu class="w-48">
+              <.link navigate={~p"/admin/events/#{@event}/edit"} class="lg:hidden">
+                <.menu_item>
+                  <.icon name="hero-pencil-square" class="size-4 mr-2" />{gettext("Edit event")}
+                </.menu_item>
+              </.link>
+              <.link
+                id="export-event-spec"
+                href={~p"/admin/events/#{@event}/spec/export"}
+                target="_blank"
+              >
+                <.menu_item>
+                  <.icon name="hero-arrow-up-tray" class="size-4 mr-2" />
+                  {gettext("Export spec")}
+                </.menu_item>
+              </.link>
+            </.menu>
+          </.dropdown_menu_content>
+        </.dropdown_menu>
       </:actions>
     </.header>
     <div class="flex flex-col gap-8">

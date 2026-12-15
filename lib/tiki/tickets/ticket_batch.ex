@@ -4,6 +4,10 @@ defmodule Tiki.Tickets.TicketBatch do
 
   alias Tiki.Tickets.TicketBatch
 
+  @derive {Tiki.EventSpec,
+           fields: [:name, :max_size],
+           children: [:sub_batches, :ticket_types, :releases],
+           skip: [:event, :parent_batch]}
   schema "ticket_batches" do
     field :max_size, :integer
     field :name, :string

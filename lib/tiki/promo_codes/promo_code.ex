@@ -3,6 +3,14 @@ defmodule Tiki.PromoCodes.PromoCode do
   use Gettext, backend: TikiWeb.Gettext
   import Ecto.Changeset
 
+  @derive {Tiki.EventSpec,
+           fields: [:code, :name],
+           skip: [:event, :ticket_types],
+           optional: [:code],
+           docs: [
+             code:
+               "The code buyers enter, case-insensitive. If left out, a code is generated on import."
+           ]}
   schema "promo_codes" do
     field :code, :string
     field :name, :string

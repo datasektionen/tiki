@@ -2,6 +2,17 @@ defmodule Tiki.Releases.Release do
   use Tiki.Schema
   import Ecto.Changeset
 
+  # The draw state (seed, drawn_at) is never part of a spec.
+  @derive {Tiki.EventSpec,
+           fields: [
+             :name,
+             :name_sv,
+             :opens_at,
+             :signup_window_minutes,
+             :purchase_window_minutes,
+             :max_tickets_per_order
+           ],
+           skip: [:seed, :drawn_at, :event, :ticket_batch, :signups]}
   @primary_key {:id, :binary_id, autogenerate: false}
   schema "releases" do
     field :name, :string

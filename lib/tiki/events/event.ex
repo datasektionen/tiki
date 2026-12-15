@@ -4,6 +4,26 @@ defmodule Tiki.Events.Event do
 
   use Gettext, backend: TikiWeb.Gettext
 
+  # Forms and batches are exported at the top level of the spec, see Tiki.EventSpecs.
+  @derive {Tiki.EventSpec,
+           fields: [
+             :name,
+             :name_sv,
+             :description,
+             :description_sv,
+             :start_time,
+             :end_time,
+             :location,
+             :image_url,
+             :is_hidden,
+             :max_order_size
+           ],
+           refs: [:default_form],
+           skip: [:forms, :ticket_batches, :orders, :team],
+           docs: [
+             default_form: "The key of the form in `forms` that is the event's default form.",
+             is_hidden: "Imported events are always created hidden."
+           ]}
   @primary_key {:id, Ecto.UUID, autogenerate: false}
   schema "events" do
     field :description, :string
