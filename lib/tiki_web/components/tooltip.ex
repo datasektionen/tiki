@@ -154,4 +154,34 @@ defmodule TikiWeb.Component.Tooltip do
   defp hide_tooltip(js \\ %JS{}) do
     JS.set_attribute(js, {"data-tooltip-state", "closed"}, to: {:inner, "[data-tooltip-state]"})
   end
+
+  @doc """
+  A hover hint for icons and badges: CSS only and made of spans, so it also
+  works inside buttons and links, where `tooltip/1` doesn't.
+
+      <.hint text={gettext("Requires a promo code")}>
+        <.icon name="hero-lock-closed" />
+      </.hint>
+  """
+  attr :text, :string, required: true
+  attr :align, :string, default: "center", values: ~w(center end)
+  slot :inner_block, required: true
+
+  def hint(assigns) do
+    ~H"""
+    <span class="group/hint relative inline-flex">
+      {render_slot(@inner_block)}
+      <span
+        role="tooltip"
+        class={[
+          "bg-popover text-popover-foreground pointer-events-none absolute bottom-full z-50 mb-2 hidden w-max max-w-xs whitespace-normal rounded-md border px-3 py-1.5 text-left text-xs font-normal shadow-md group-hover/hint:block",
+          @align == "center" && "left-1/2 -translate-x-1/2",
+          @align == "end" && "right-0"
+        ]}
+      >
+        {@text}
+      </span>
+    </span>
+    """
+  end
 end

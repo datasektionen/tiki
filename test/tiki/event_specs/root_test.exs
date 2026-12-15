@@ -25,6 +25,18 @@ defmodule Tiki.EventSpecs.RootTest do
            ]
   end
 
+  test "ref_entry/4 finds the entry a ref names" do
+    data = %{"forms" => %{"main" => %{"name" => "Main"}}, "promo_codes" => %{"a" => %{}}}
+
+    assert %{path: "forms.main", key: "main", schema: Tiki.Forms.Form, data: %{"name" => "Main"}} =
+             Root.ref_entry(data, Tiki.Tickets.TicketType, :form, "main")
+
+    assert %{path: "promo_codes.a", schema: Tiki.PromoCodes.PromoCode} =
+             Root.ref_entry(data, Tiki.Tickets.TicketType, :promo_codes, "a")
+
+    assert Root.ref_entry(data, Tiki.Events.Event, :default_form, "missing") == nil
+  end
+
   test "decoded nodes carry the same paths as entries/1" do
     data = %{
       "version" => 1,
