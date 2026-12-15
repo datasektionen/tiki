@@ -3,6 +3,23 @@ defmodule TikiWeb.EventController do
 
   require Logger
 
+  # The event is put in the scope by UserAuth.assign_event_to_scope.
+  def export_spec(%{assigns: %{current_scope: %{event: event} = scope}} = conn, _params) do
+    case Tiki.EventSpecs.export(scope, event) do
+      {:ok, spec} ->
+        conn
+        |> put_resp_content_type("application/json")
+        |> put_resp_header(
+          "content-disposition",
+          ~s(attachment; filename="#{Tiki.EventSpecs.filename(event)}")
+        )
+        |> send_resp(200, Tiki.EventSpecs.to_json(spec))
+
+      {:error, :unauthorized} ->
+        conn |> put_status(403) |> text("Unauthorized")
+    end
+  end
+
   def export_form_answers(conn, %{"event_id" => event_id}) do
     event = Tiki.Events.get_event!(event_id)
 

@@ -2,6 +2,11 @@ defmodule Tiki.Forms.Form do
   use Tiki.Schema
   import Ecto.Changeset
 
+  @derive {Tiki.EventSpec,
+           fields: [:name, :description, :description_sv],
+           children: [:questions],
+           skip: [:event, :responses, :ticket_types],
+           filter: [questions: &Tiki.Forms.Question.exportable?/1]}
   schema "forms" do
     field :name, :string
     field :description, :string

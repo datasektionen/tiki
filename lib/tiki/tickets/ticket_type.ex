@@ -2,6 +2,31 @@ defmodule Tiki.Tickets.TicketType do
   use Tiki.Schema
   import Ecto.Changeset
 
+  @derive {Tiki.EventSpec,
+           fields: [
+             :name,
+             :name_sv,
+             :description,
+             :description_sv,
+             :price,
+             :restricted,
+             :release_time,
+             :expire_time,
+             :purchase_limit,
+             :purchasable,
+             :start_time,
+             :end_time
+           ],
+           refs: [:form, :promo_codes],
+           skip: [:ticket_batch, :tickets],
+           docs: [
+             restricted:
+               "Hidden from buyers unless they enter one of the ticket type's promo codes.",
+             promo_codes:
+               "The keys of the promo codes in `promo_codes` that unlock this ticket type. " <>
+                 "Only has an effect when `restricted` is true.",
+             form: "The key of a form in `forms`. Defaults to the event's default form."
+           ]}
   @primary_key {:id, Ecto.UUID, autogenerate: false}
   schema "ticket_types" do
     field :name, :string
@@ -27,6 +52,8 @@ defmodule Tiki.Tickets.TicketType do
     belongs_to :form, Tiki.Forms.Form
 
     has_many :tickets, Tiki.Orders.Ticket
+
+    many_to_many :promo_codes, Tiki.PromoCodes.PromoCode, join_through: "promo_code_ticket_types"
 
     timestamps()
   end

@@ -33,4 +33,28 @@ defmodule TikiWeb.EventControllerTest do
 
     assert response(conn, 403)
   end
+
+  describe "export_spec" do
+    test "a manager downloads the event spec as json", %{conn: conn, user: user, event: event} do
+      conn = FormsLiveHelpers.as_team_admin(conn, user, event)
+      conn = get(conn, ~p"/admin/events/#{event}/spec/export")
+
+      assert ["application/json" <> _] = get_resp_header(conn, "content-type")
+
+      assert [~s(attachment; filename=") <> rest] = get_resp_header(conn, "content-disposition")
+      assert rest =~ ~r/^[a-z0-9-]+\.tiki\.json"$/
+
+      assert %{"version" => 1, "event" => %{"name" => name}} = json_response(conn, 200)
+      assert name == event.name
+    end
+
+    test "a manager of another event gets 403", %{conn: conn, user: user, event: event} do
+      other = Tiki.EventsFixtures.event_fixture()
+      conn = FormsLiveHelpers.as_team_admin(conn, user, other)
+
+      conn = get(conn, ~p"/admin/events/#{event}/spec/export")
+
+      assert response(conn, 403)
+    end
+  end
 end
