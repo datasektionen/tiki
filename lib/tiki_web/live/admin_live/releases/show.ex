@@ -310,14 +310,9 @@ defmodule TikiWeb.AdminLive.Releases.Show do
     {:noreply, socket |> assign(refresh_timer: nil) |> reload_sign_ups()}
   end
 
-  @impl true
-  def handle_info(_message, socket), do: {:noreply, socket}
-
   # Coalesce bursts of updates (e.g. many signups when a release opens) into one reload.
-  @refresh_debounce_ms 500
-
   defp schedule_refresh(%{assigns: %{refresh_timer: nil}} = socket) do
-    assign(socket, refresh_timer: Process.send_after(self(), :refresh, @refresh_debounce_ms))
+    assign(socket, refresh_timer: Process.send_after(self(), :refresh, 500))
   end
 
   defp schedule_refresh(socket), do: socket
