@@ -13,9 +13,6 @@ defmodule Tiki.Forms.Response do
 
     embeds_many :answers, Answer, on_replace: :delete
 
-    # Legacy storage, read only by the data migration. Dropped in a later cleanup.
-    has_many :question_responses, Tiki.Forms.QuestionResponse
-
     timestamps()
   end
 

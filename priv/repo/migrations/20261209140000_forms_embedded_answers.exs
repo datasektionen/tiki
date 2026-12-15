@@ -3,7 +3,8 @@ defmodule Tiki.Repo.Migrations.FormsEmbeddedAnswers do
 
   # Moves answers from form_question_responses into form_responses.answers (jsonb)
   # and attendee name/email into their own columns. form_question_responses is
-  # left untouched so this can be rolled back; it is dropped in a later cleanup.
+  # left untouched so this can be rolled back; it is dropped by
+  # 20261215120000_drop_form_question_responses.
   def up do
     alter table(:form_responses) do
       add :answers, :jsonb, null: false, default: fragment("'[]'::jsonb")
@@ -17,8 +18,7 @@ defmodule Tiki.Repo.Migrations.FormsEmbeddedAnswers do
   end
 
   @doc """
-  The SQL that fills the new columns from form_question_responses, in order. Public
-  so that test/tiki/forms_migration_test.exs can run it against legacy rows. Runs in
+  The SQL that fills the new columns from form_question_responses, in order. Runs in
   the migration's transaction (the temp table is dropped on commit).
   """
   def backfill_statements do
