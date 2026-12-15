@@ -341,7 +341,7 @@ defmodule Tiki.Releases do
                })
                |> Repo.update() do
           updated = Repo.preload(updated, [:user, :release, items: [:ticket_type], order: []])
-          broadcast_signup_updated(updated, signup.release_id)
+          broadcast_signup_updated(updated, updated.release.event_id)
           {:ok, updated}
         end
       else
