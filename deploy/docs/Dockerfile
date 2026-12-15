@@ -1,6 +1,8 @@
-ARG ELIXIR_VERSION=1.19.5
-ARG OTP_VERSION=28.5
-ARG DEBIAN_VERSION=trixie-20260505-slim
+# CI passes ELIXIR_VERSION and OTP_VERSION from .tool-versions; keep these
+# defaults (for local builds) and DEBIAN_VERSION in step with deploy/app/Dockerfile.
+ARG ELIXIR_VERSION=1.19.7
+ARG OTP_VERSION=28.5.0.8
+ARG DEBIAN_VERSION=trixie-20261104-slim
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
 

@@ -11,6 +11,8 @@
 #   - https://pkgs.org/ - resource for finding needed packages
 #   - Ex: hexpm/elixir:1.14.3-erlang-25.2.2-debian-bullseye-20230109-slim
 #
+# CI passes ELIXIR_VERSION and OTP_VERSION from .tool-versions; keep these
+# defaults (for local builds) in step with it.
 ARG ELIXIR_VERSION=1.19.7
 ARG OTP_VERSION=28.5.0.8
 ARG DEBIAN_VERSION=trixie-20261104-slim
