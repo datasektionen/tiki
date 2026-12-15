@@ -245,7 +245,7 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
             id={"promo-code-tt-warning-trigger-#{tt.id}"}
             class="flex items-center"
           >
-            <.icon name="hero-exclamation-triangle" class="text-chart-3 size-4" />
+            <.icon name="hero-exclamation-triangle" class="text-warning size-4" />
             <span class="sr-only">{gettext("Visible to everyone")}</span>
             <.tooltip_content
               id={"promo-code-tt-warning-#{tt.id}"}
