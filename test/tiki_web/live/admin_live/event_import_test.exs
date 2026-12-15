@@ -263,6 +263,43 @@ defmodule TikiWeb.AdminLive.EventImportTest do
     end
   end
 
+  test "duplicates an event, moved to a new start date", %{conn: conn} = ctx do
+    join_team(ctx, :admin)
+    scope = ctx.user |> Tiki.Accounts.Scope.for_user() |> Tiki.Accounts.Scope.put_team(ctx.team)
+
+    {:ok, source} =
+      Tiki.EventSpecs.create_event(scope, put_in(spec(), ["event", "name"], "Gasque"))
+
+    {:ok, view, html} = live(conn, ~p"/admin/events/#{source}/duplicate")
+    assert html =~ "Duplicate Gasque"
+
+    view
+    |> form("#import-form", %{"import" => %{"start_date" => "2027-08-27"}})
+    |> render_submit()
+
+    assert has_element?(view, "#import-preview", "2027-08-27 18:00")
+    assert has_element?(view, "#item-batches-0-ticket_types-0", "Alcohol")
+
+    view |> element("#create-button") |> render_click()
+
+    copy =
+      Repo.one!(from e in Tiki.Events.Event, where: e.name == "Gasque" and e.id != ^source.id)
+
+    assert copy.is_hidden
+    assert copy.team_id == ctx.team.id
+
+    assert DateTime.to_date(DateTime.shift_zone!(copy.start_time, "Europe/Stockholm")) ==
+             ~D[2027-08-27]
+  end
+
+  test "can't duplicate an event the user can't manage", %{conn: conn} = ctx do
+    join_team(ctx, :admin)
+    other = Tiki.EventsFixtures.event_fixture()
+
+    assert {:error, {:redirect, %{to: "/admin/events"}}} =
+             live(conn, ~p"/admin/events/#{other}/duplicate")
+  end
+
   test "requires permission to create events in the team", %{conn: conn} = ctx do
     join_team(ctx, :member)
 

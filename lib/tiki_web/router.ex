@@ -169,6 +169,7 @@ defmodule TikiWeb.Router do
           # Event settings
           live "/edit", Event.Edit, :edit
           live "/delete", Event.Edit, :delete
+          live "/duplicate", Event.Import, :duplicate
 
           # Tickets overview
           live "/tickets", Ticket.Index, :index

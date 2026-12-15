@@ -110,6 +110,12 @@ defmodule TikiWeb.AdminLive.Event.Show do
                   <.icon name="hero-pencil-square" class="size-4 mr-2" />{gettext("Edit event")}
                 </.menu_item>
               </.link>
+              <.link id="duplicate-event" navigate={~p"/admin/events/#{@event}/duplicate"}>
+                <.menu_item>
+                  <.icon name="hero-document-duplicate" class="size-4 mr-2" />
+                  {gettext("Duplicate")}
+                </.menu_item>
+              </.link>
               <.link
                 id="export-event-spec"
                 href={~p"/admin/events/#{@event}/spec/export"}

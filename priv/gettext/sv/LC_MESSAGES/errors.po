@@ -126,7 +126,7 @@ msgstr "%{written} den %{date} är %{local} svensk tid. Menade du %{expected}?"
 msgid "does not exist in Stockholm time"
 msgstr "Finns inte i svensk tid"
 
-#: lib/tiki_web/live/admin_live/event/import.ex:121
+#: lib/tiki_web/live/admin_live/event/import.ex:144
 #, elixir-autogen, elixir-format
 msgid "is not a date"
 msgstr "Är inte ett datum"
@@ -181,7 +181,7 @@ msgstr "Måste vara ett objekt"
 msgid "%{key} is not in %{section}"
 msgstr "%{key} finns inte i %{section}"
 
-#: lib/tiki_web/live/admin_live/event/import.ex:70
+#: lib/tiki_web/live/admin_live/event/import.ex:93
 #, elixir-autogen, elixir-format
 msgid "is not UTF-8 encoded text"
 msgstr "Är inte UTF-8-kodad text"
