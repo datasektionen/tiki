@@ -234,7 +234,7 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
               name="promo_code[ticket_type_ids][]"
               value={tt.id}
               checked={tt.id in @selected_ids}
-              class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0"
+              class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
             />
             <span>{Localizer.localize(tt).name}</span>
             <span class="text-muted-foreground">{tt.price} kr</span>
