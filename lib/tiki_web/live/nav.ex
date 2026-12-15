@@ -49,6 +49,7 @@ defmodule TikiWeb.Nav do
   tab AdminLive.Event.Edit, :new, :new_event
 
   tab AdminLive.Event.Import, :new, :import_event
+  tab AdminLive.Event.Import, :duplicate, :event_overview
 
   tab AdminLive.Event.Status, :index, :live_status
 

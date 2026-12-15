@@ -136,7 +136,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:145
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:173
 #: lib/tiki_web/live/admin_live/event/index.ex:121
-#: lib/tiki_web/live/admin_live/event/show.ex:190
+#: lib/tiki_web/live/admin_live/event/show.ex:196
 #, elixir-autogen, elixir-format
 msgid "Date"
 msgstr ""
@@ -157,7 +157,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:167
 #: lib/tiki_web/live/admin_live/event/form_component.ex:29
 #: lib/tiki_web/live/admin_live/event/index.ex:119
-#: lib/tiki_web/live/admin_live/event/show.ex:187
+#: lib/tiki_web/live/admin_live/event/show.ex:193
 #: lib/tiki_web/live/admin_live/forms/form.ex:17
 #: lib/tiki_web/live/admin_live/forms/index.ex:23
 #: lib/tiki_web/live/admin_live/orders/show.ex:15
@@ -380,7 +380,7 @@ msgstr ""
 msgid "All teams"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/show.ex:159
+#: lib/tiki_web/live/admin_live/event/show.ex:165
 #, elixir-autogen, elixir-format
 msgid "Current visitors"
 msgstr ""
@@ -409,7 +409,7 @@ msgid "Please select a team to get started."
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:154
-#: lib/tiki_web/live/admin_live/event/show.ex:174
+#: lib/tiki_web/live/admin_live/event/show.ex:180
 #, elixir-autogen, elixir-format
 msgid "Recent orders"
 msgstr ""
@@ -420,7 +420,7 @@ msgid "Select a team"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:70
-#: lib/tiki_web/live/admin_live/event/show.ex:133
+#: lib/tiki_web/live/admin_live/event/show.ex:139
 #, elixir-autogen, elixir-format
 msgid "Tickets sold"
 msgstr ""
@@ -436,7 +436,7 @@ msgid "Total events"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:104
-#: lib/tiki_web/live/admin_live/event/show.ex:146
+#: lib/tiki_web/live/admin_live/event/show.ex:152
 #, elixir-autogen, elixir-format
 msgid "Total sales"
 msgstr ""
@@ -1292,7 +1292,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:43
 #: lib/tiki_web/live/admin_live/event/edit.ex:32
 #: lib/tiki_web/live/admin_live/event/edit.ex:59
-#: lib/tiki_web/live/admin_live/event/import.ex:35
+#: lib/tiki_web/live/admin_live/event/import.ex:39
 #: lib/tiki_web/live/admin_live/event/index.ex:26
 #: lib/tiki_web/live/admin_live/event/show.ex:32
 #: lib/tiki_web/live/admin_live/event/status.ex:28
@@ -3242,7 +3242,7 @@ msgstr ""
 msgid "Documentation"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/show.ex:120
+#: lib/tiki_web/live/admin_live/event/show.ex:126
 #, elixir-autogen, elixir-format
 msgid "Export spec"
 msgstr ""
@@ -3252,12 +3252,12 @@ msgstr ""
 msgid "Check these times"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:161
+#: lib/tiki_web/live/admin_live/event/import.ex:209
 #, elixir-autogen, elixir-format
 msgid "Checking..."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:133
+#: lib/tiki_web/live/admin_live/event/import.ex:164
 #, elixir-autogen, elixir-format
 msgid "Create a new event from an event spec: a JSON file exported from another event, or written by hand, a script or an LLM."
 msgstr ""
@@ -3272,50 +3272,50 @@ msgstr ""
 msgid "Creating..."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:105
+#: lib/tiki_web/live/admin_live/event/import.ex:128
 #, elixir-autogen, elixir-format
 msgid "Event imported. It is hidden until you publish it."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:186
+#: lib/tiki_web/live/admin_live/event/import.ex:234
 #, elixir-autogen, elixir-format
 msgid "Event spec"
 msgstr ""
 
 #: lib/tiki_web/components/sidebar.ex:182
-#: lib/tiki_web/live/admin_live/event/import.ex:42
-#: lib/tiki_web/live/admin_live/event/import.ex:131
+#: lib/tiki_web/live/admin_live/event/import.ex:54
+#: lib/tiki_web/live/admin_live/event/import.ex:162
 #: lib/tiki_web/live/admin_live/event/index.ex:105
 #, elixir-autogen, elixir-format
 msgid "Import event"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:137
+#: lib/tiki_web/live/admin_live/event/import.ex:168
 #, elixir-autogen, elixir-format
 msgid "JSON Schema"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:203
+#: lib/tiki_web/live/admin_live/event/import.ex:251
 #, elixir-autogen, elixir-format
 msgid "Moves every time in the spec by the same number of days, keeping the time of day."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:201
+#: lib/tiki_web/live/admin_live/event/import.ex:249
 #, elixir-autogen, elixir-format
 msgid "New start date (optional)"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:222
+#: lib/tiki_web/live/admin_live/event/import.ex:270
 #, elixir-autogen, elixir-format
 msgid "Only .json files are accepted"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:152
+#: lib/tiki_web/live/admin_live/event/import.ex:199
 #, elixir-autogen, elixir-format
 msgid "Or upload a .json file:"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:162
+#: lib/tiki_web/live/admin_live/event/import.ex:210
 #, elixir-autogen, elixir-format
 msgid "Preview"
 msgstr ""
@@ -3325,22 +3325,22 @@ msgstr ""
 msgid "The event is created hidden."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:221
+#: lib/tiki_web/live/admin_live/event/import.ex:269
 #, elixir-autogen, elixir-format
 msgid "The file is too large"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:168
+#: lib/tiki_web/live/admin_live/event/import.ex:216
 #, elixir-autogen, elixir-format
 msgid "The spec has errors. Nothing was created."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:224
+#: lib/tiki_web/live/admin_live/event/import.ex:272
 #, elixir-autogen, elixir-format
 msgid "The upload failed"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:223
+#: lib/tiki_web/live/admin_live/event/import.ex:271
 #, elixir-autogen, elixir-format
 msgid "Upload one file at a time"
 msgstr ""
@@ -3467,6 +3467,31 @@ msgstr ""
 msgid "Time when release signup opens. In 'Europe/Stockholm' timezone."
 msgstr ""
 
+#: lib/tiki_web/live/admin_live/event/import.ex:190
+#, elixir-autogen, elixir-format
+msgid "Advanced: edit the spec"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/import.ex:156
+#, elixir-autogen, elixir-format
+msgid "Creates a new, hidden event with the same setup: details, forms, tickets, releases and promo codes. Attendees and orders are not copied."
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:116
+#, elixir-autogen, elixir-format
+msgid "Duplicate"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/import.ex:154
+#, elixir-autogen, elixir-format
+msgid "Duplicate %{name}"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/import.ex:64
+#, elixir-autogen, elixir-format
+msgid "Duplicate event"
+msgstr ""
+
 #: lib/tiki_web/live/admin_live/event/show.ex:101
 #, elixir-autogen, elixir-format
 msgid "More actions"
@@ -3477,7 +3502,7 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/import.ex:115
+#: lib/tiki_web/live/admin_live/event/import.ex:138
 #, elixir-autogen, elixir-format
 msgid "Preview the spec again before creating it."
 msgstr ""

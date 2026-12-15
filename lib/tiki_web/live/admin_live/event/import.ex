@@ -3,6 +3,9 @@ defmodule TikiWeb.AdminLive.Event.Import do
   Imports an event spec (see `Tiki.EventSpecs`) as a new event in the
   current team: paste or upload the JSON, optionally move it to a new start
   date, preview what will be created, then create it.
+
+  The `:duplicate` action prefills the spec with the export of the event in
+  the URL.
   """
   use TikiWeb, :live_view
 
@@ -15,20 +18,21 @@ defmodule TikiWeb.AdminLive.Event.Import do
   def mount(_params, _session, socket) do
     %{current_team: team, current_user: user} = socket.assigns
 
-    case Tiki.Policy.authorize(:event_create, user, team) do
-      :ok ->
-        {:ok,
-         socket
-         |> assign_page()
-         |> assign_form(%{"spec" => "", "start_date" => ""})
-         |> allow_upload(:spec_file,
-           accept: ~w(.json),
-           max_entries: 1,
-           max_file_size: 1_000_000,
-           auto_upload: true,
-           progress: &handle_progress/3
-         )}
-
+    with :ok <- Tiki.Policy.authorize(:event_create, user, team),
+         {:ok, source, spec} <- source(socket.assigns.current_scope, socket.assigns.live_action) do
+      {:ok,
+       socket
+       |> assign(source: source)
+       |> assign_page(source)
+       |> assign_form(%{"spec" => spec, "start_date" => ""})
+       |> allow_upload(:spec_file,
+         accept: ~w(.json),
+         max_entries: 1,
+         max_file_size: 1_000_000,
+         auto_upload: true,
+         progress: &handle_progress/3
+       )}
+    else
       {:error, :unauthorized} ->
         {:ok,
          socket
@@ -37,13 +41,32 @@ defmodule TikiWeb.AdminLive.Event.Import do
     end
   end
 
-  defp assign_page(socket) do
+  defp source(_scope, :new), do: {:ok, nil, ""}
+
+  # The event in the URL, put in the scope by UserAuth. Export authorizes it.
+  defp source(%{event: event} = scope, :duplicate) do
+    with {:ok, spec} <- EventSpecs.export(scope, event),
+         do: {:ok, event, EventSpecs.to_json(spec)}
+  end
+
+  defp assign_page(socket, nil) do
     socket
     |> assign(page_title: gettext("Import event"))
     |> assign_breadcrumbs([
       {"Dashboard", ~p"/admin"},
       {"Events", ~p"/admin/events"},
       {"Import event", ~p"/admin/events/import"}
+    ])
+  end
+
+  defp assign_page(socket, event) do
+    socket
+    |> assign(page_title: gettext("Duplicate event"))
+    |> assign_breadcrumbs([
+      {"Dashboard", ~p"/admin"},
+      {"Events", ~p"/admin/events"},
+      {event.name, ~p"/admin/events/#{event}"},
+      {"Duplicate", ~p"/admin/events/#{event}/duplicate"}
     ])
   end
 
@@ -127,7 +150,15 @@ defmodule TikiWeb.AdminLive.Event.Import do
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <.header>
+    <.header :if={@source}>
+      {gettext("Duplicate %{name}", name: @source.name)}
+      <:subtitle>
+        {gettext(
+          "Creates a new, hidden event with the same setup: details, forms, tickets, releases and promo codes. Attendees and orders are not copied."
+        )}
+      </:subtitle>
+    </.header>
+    <.header :if={!@source}>
       {gettext("Import event")}
       <:subtitle>
         {gettext(
@@ -147,15 +178,32 @@ defmodule TikiWeb.AdminLive.Event.Import do
         phx-submit="preview"
         class="flex flex-col gap-4"
       >
-        <.spec_input field={@form[:spec]} />
-        <div class="text-muted-foreground flex items-center gap-2 text-sm">
-          <label for={@uploads.spec_file.ref}>{gettext("Or upload a .json file:")}</label>
-          <.live_file_input upload={@uploads.spec_file} />
-        </div>
-        <.error :for={err <- upload_errors(@uploads.spec_file)}>
-          {upload_error(err)}
-        </.error>
-        <.start_date field={@form[:start_date]} />
+        <%= if @source do %>
+          <.start_date field={@form[:start_date]} />
+          <%!-- open is toggled client side; keep it across re-renders --%>
+          <details
+            id="spec-details"
+            class="text-sm"
+            phx-mounted={JS.ignore_attributes(["open"])}
+          >
+            <summary class="text-muted-foreground cursor-pointer">
+              {gettext("Advanced: edit the spec")}
+            </summary>
+            <div class="mt-4">
+              <.spec_input field={@form[:spec]} />
+            </div>
+          </details>
+        <% else %>
+          <.spec_input field={@form[:spec]} />
+          <div class="text-muted-foreground flex items-center gap-2 text-sm">
+            <label for={@uploads.spec_file.ref}>{gettext("Or upload a .json file:")}</label>
+            <.live_file_input upload={@uploads.spec_file} />
+          </div>
+          <.error :for={err <- upload_errors(@uploads.spec_file)}>
+            {upload_error(err)}
+          </.error>
+          <.start_date field={@form[:start_date]} />
+        <% end %>
 
         <div>
           <.button type="submit" id="preview-button" phx-disable-with={gettext("Checking...")}>
