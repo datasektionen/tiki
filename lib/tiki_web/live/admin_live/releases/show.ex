@@ -210,10 +210,13 @@ defmodule TikiWeb.AdminLive.Releases.Show do
          true <- FunWithFlags.enabled?(:releases, for: event) do
       if connected?(socket) do
         Releases.subscribe(release_id, sign_ups: true)
+        # Order payments and cancellations change the winners' badges and the
+        # conversion count, and are only broadcast on the event topic.
+        Tiki.Orders.subscribe(event.id)
       end
 
       {:ok,
-       assign(socket, event: event, release: release)
+       assign(socket, event: event, release: release, refresh_timer: nil)
        |> assign_stats(release, sign_ups)
        |> stream(:sign_ups, sign_ups)}
     else
@@ -279,18 +282,48 @@ defmodule TikiWeb.AdminLive.Releases.Show do
 
   @impl true
   def handle_info({:release_updated, release}, socket) do
-    sign_ups = Releases.get_release_sign_ups(release.id)
-    {:noreply, assign(socket, release: release) |> assign_stats(release, sign_ups)}
+    # Reload the whole list: after the draw, signups get statuses and orders at once.
+    {:noreply, socket |> assign(release: release) |> reload_sign_ups()}
   end
 
   @impl true
   def handle_info({:signup_updated, sign_up}, socket) do
-    {:noreply, stream_insert(socket, :sign_ups, sign_up)}
+    {:noreply, socket |> stream_insert(:sign_ups, sign_up) |> schedule_refresh()}
   end
 
   @impl true
   def handle_info({:signup_deleted, sign_up}, socket) do
-    {:noreply, stream_delete(socket, :sign_ups, sign_up)}
+    {:noreply, socket |> stream_delete(:sign_ups, sign_up) |> schedule_refresh()}
+  end
+
+  # Broadcast whenever an order of the event is created, paid or cancelled.
+  # Only orders of drawn winners show up on this page.
+  @impl true
+  def handle_info({:tickets_updated, _ticket_types}, socket) do
+    if socket.assigns.drawn?,
+      do: {:noreply, schedule_refresh(socket)},
+      else: {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info(:refresh, socket) do
+    {:noreply, socket |> assign(refresh_timer: nil) |> reload_sign_ups()}
+  end
+
+  # Coalesce bursts of updates (e.g. many signups when a release opens) into one reload.
+  defp schedule_refresh(%{assigns: %{refresh_timer: nil}} = socket) do
+    assign(socket, refresh_timer: Process.send_after(self(), :refresh, 500))
+  end
+
+  defp schedule_refresh(socket), do: socket
+
+  defp reload_sign_ups(socket) do
+    release = socket.assigns.release
+    sign_ups = Releases.get_release_sign_ups(release.id)
+
+    socket
+    |> assign_stats(release, sign_ups)
+    |> stream(:sign_ups, sign_ups, reset: true)
   end
 
   defp assign_stats(socket, release, sign_ups) do
