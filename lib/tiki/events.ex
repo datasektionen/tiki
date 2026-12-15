@@ -223,19 +223,40 @@ defmodule Tiki.Events do
   end
 
   @doc """
-  Deletes a event.
+  Deletes an event together with its ticket batches, ticket types, forms,
+  releases and promo codes.
+
+  Events that have orders can't be deleted, because orders, tickets and
+  payments must be kept for bookkeeping. Returns `{:error, :has_orders}` then.
 
   ## Examples
 
       iex> delete_event(event)
       {:ok, %Event{}}
 
-      iex> delete_event(event)
-      {:error, %Ecto.Changeset{}}
+      iex> delete_event(event_with_orders)
+      {:error, :has_orders}
 
   """
   def delete_event(%Event{} = event) do
-    Repo.delete(event)
+    Repo.transact(fn ->
+      if Repo.exists?(from o in Tiki.Orders.Order, where: o.event_id == ^event.id) do
+        {:error, :has_orders}
+      else
+        batch_ids =
+          from b in Tiki.Tickets.TicketBatch, where: b.event_id == ^event.id, select: b.id
+
+        # Ticket types reference both batches and forms without cascading, and
+        # batches are only detached when an event is deleted, so remove them explicitly.
+        Repo.delete_all(
+          from t in Tiki.Tickets.TicketType, where: t.ticket_batch_id in subquery(batch_ids)
+        )
+
+        Repo.delete_all(from b in Tiki.Tickets.TicketBatch, where: b.event_id == ^event.id)
+
+        Repo.delete(event)
+      end
+    end)
   end
 
   @doc """

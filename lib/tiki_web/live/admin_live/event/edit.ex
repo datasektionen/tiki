@@ -72,7 +72,18 @@ defmodule TikiWeb.AdminLive.Event.Edit do
          put_flash(socket, :info, gettext("Deleted event"))
          |> push_navigate(to: ~p"/admin/events")}
 
-      {:error, _event} ->
+      {:error, :has_orders} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext(
+             "This event has orders, so it can't be deleted. Orders and payments must be kept for bookkeeping."
+           )
+         )
+         |> push_patch(to: ~p"/admin/events/#{socket.assigns.event}/edit")}
+
+      {:error, _changeset} ->
         {:noreply,
          put_flash(socket, :error, gettext("Something went wrong"))
          |> assign(:delete_form, to_form(params))}

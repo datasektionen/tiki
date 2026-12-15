@@ -265,13 +265,13 @@ msgid "Sold tickets"
 msgstr "Sålda biljetter"
 
 #: lib/tiki_web/live/admin_live/event/edit.ex:39
-#: lib/tiki_web/live/admin_live/event/edit.ex:119
+#: lib/tiki_web/live/admin_live/event/edit.ex:130
 #: lib/tiki_web/live/admin_live/event/form_component.ex:91
 #, elixir-autogen, elixir-format
 msgid "Delete event"
 msgstr "Radera evenemang"
 
-#: lib/tiki_web/live/admin_live/event/edit.ex:103
+#: lib/tiki_web/live/admin_live/event/edit.ex:114
 #, elixir-autogen, elixir-format
 msgid "Delete event?"
 msgstr "Radera evenemang?"
@@ -305,18 +305,18 @@ msgstr "Evenemang uppdaterades"
 msgid "Saving..."
 msgstr "Sparar..."
 
-#: lib/tiki_web/live/admin_live/event/edit.ex:77
+#: lib/tiki_web/live/admin_live/event/edit.ex:88
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:124
 #, elixir-autogen, elixir-format
 msgid "Something went wrong"
 msgstr "Något gick fel"
 
-#: lib/tiki_web/live/admin_live/event/edit.ex:106
+#: lib/tiki_web/live/admin_live/event/edit.ex:117
 #, elixir-autogen, elixir-format
 msgid "This will permanently delete the event"
 msgstr "Detta kommer radera evenemanget permanent"
 
-#: lib/tiki_web/live/admin_live/event/edit.ex:112
+#: lib/tiki_web/live/admin_live/event/edit.ex:123
 #, elixir-autogen, elixir-format
 msgid "Type the full name of the event"
 msgstr "Skriv hela namnet på evenemanget"
@@ -3506,3 +3506,8 @@ msgstr "Åtgärder"
 #, elixir-autogen, elixir-format
 msgid "Preview the spec again before creating it."
 msgstr "Förhandsgranska specen igen innan du skapar den."
+
+#: lib/tiki_web/live/admin_live/event/edit.ex:80
+#, elixir-autogen, elixir-format
+msgid "This event has orders, so it can't be deleted. Orders and payments must be kept for bookkeeping."
+msgstr "Evenemanget har beställningar och kan därför inte tas bort. Beställningar och betalningar måste sparas i bokföringssyfte."
