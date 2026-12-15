@@ -701,7 +701,7 @@ msgstr ""
 msgid "Ticket type updated successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:173
+#: lib/tiki_web/live/admin_live/attendees/index.ex:177
 #, elixir-autogen, elixir-format
 msgid "Purchased"
 msgstr ""
@@ -1285,7 +1285,7 @@ msgstr ""
 
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:57
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:118
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:143
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:147
 #: lib/tiki_web/live/admin_live/attendees/index.ex:87
 #: lib/tiki_web/live/admin_live/attendees/show.ex:38
 #: lib/tiki_web/live/admin_live/attendees/show.ex:87
@@ -1920,7 +1920,7 @@ msgstr ""
 msgid "Export all"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:59
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:63
 #: lib/tiki_web/live/admin_live/event/import_preview.ex:760
 #, elixir-autogen, elixir-format
 msgid "Form"
@@ -1932,7 +1932,7 @@ msgstr ""
 msgid "Form answers"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:156
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:160
 #, elixir-autogen, elixir-format
 msgid "Invalid form for event"
 msgstr ""
@@ -1992,7 +1992,7 @@ msgstr ""
 msgid "Manage check-in for your event. You can either use the table to manually check in users, or scan the qr-code on their ticket. To scan, you need to allow the website to use your camera."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:107
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:111
 #, elixir-autogen, elixir-format
 msgid "No answers"
 msgstr ""
@@ -2845,7 +2845,7 @@ msgstr ""
 msgid "Email could not be changed. The address may already be in use."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:164
+#: lib/tiki_web/live/admin_live/attendees/index.ex:168
 #, elixir-autogen, elixir-format
 msgid "Has not filled in ticket information"
 msgstr ""
@@ -2891,7 +2891,7 @@ msgstr ""
 msgid "Choose an option"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:82
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:86
 #, elixir-autogen, elixir-format
 msgid "This event has no forms."
 msgstr ""
@@ -3536,17 +3536,17 @@ msgstr ""
 msgid "Sensitive information. Why we ask: %{purpose}"
 msgstr ""
 
-#: lib/tiki_web/components/attendee_form.ex:70
+#: lib/tiki_web/components/attendee_form.ex:74
 #, elixir-autogen, elixir-format
 msgid "Contact %{email} or the board at %{board} if you have any questions."
 msgstr ""
 
-#: lib/tiki_web/components/attendee_form.ex:75
+#: lib/tiki_web/components/attendee_form.ex:79
 #, elixir-autogen, elixir-format
 msgid "Contact the board at %{board} if you have any questions."
 msgstr ""
 
-#: lib/tiki_web/components/attendee_form.ex:63
+#: lib/tiki_web/components/attendee_form.ex:67
 #, elixir-autogen, elixir-format
 msgid "Information collected in this form is processed in accordance with the chapter's"
 msgstr ""
@@ -3556,29 +3556,29 @@ msgstr ""
 msgid "You have answered a sensitive question, so you need to consent to your answers being stored."
 msgstr ""
 
-#: lib/tiki_web/components/attendee_form.ex:65
+#: lib/tiki_web/components/attendee_form.ex:69
 #, elixir-autogen, elixir-format
 msgid "information handling policy"
 msgstr ""
 
-#: lib/tiki_web/components/attendee_form.ex:53
+#: lib/tiki_web/components/attendee_form.ex:57
 #, elixir-autogen, elixir-format
 msgid "I consent to my answers to the sensitive questions being stored for the purposes stated above."
 msgstr ""
 
-#: lib/tiki_web/components/attendee_form.ex:65
+#: lib/tiki_web/components/attendee_form.ex:69
 #, elixir-autogen, elixir-format
 msgid "Your answers will be anonymised on %{date}."
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:249
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:38
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:42
 #: lib/tiki_web/live/admin_live/attendees/show.ex:146
 #, elixir-autogen, elixir-format
 msgid "Answers anonymised on %{date}."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:39
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:43
 #, elixir-autogen, elixir-format
 msgid "Answers will be anonymised on %{date}."
 msgstr ""
