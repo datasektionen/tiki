@@ -274,4 +274,23 @@ defmodule Tiki.EventSpecs.Root do
       walk(schema, item, "#{path}[#{i}]", nil, parent, acc, fun)
     end)
   end
+
+  @doc """
+  The entry that `key` names in ref `ref` of a `schema` entry, or nil.
+
+      iex> ref_entry(spec, TicketType, :form, "default")
+      %{path: "forms.default", schema: Form, key: "default", ...}
+  """
+  def ref_entry(data, schema, ref, key) do
+    related = Derived.related(schema, ref)
+    section = section_for(related)
+
+    case data[to_string(section)] do
+      %{^key => item} ->
+        %{path: "#{section}.#{key}", parent: nil, schema: related, key: key, data: item}
+
+      _ ->
+        nil
+    end
+  end
 end

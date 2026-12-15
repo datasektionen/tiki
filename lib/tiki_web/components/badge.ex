@@ -3,7 +3,7 @@ defmodule TikiWeb.Component.Badge do
   use TikiWeb.Component
 
   @doc """
-  Renders a badge component
+  Renders a badge. It is a `<span>`, so it can be used inside buttons and text.
 
   ## Examples
 
@@ -24,7 +24,7 @@ defmodule TikiWeb.Component.Badge do
     assigns = assign(assigns, :variant_class, variant(assigns))
 
     ~H"""
-    <div
+    <span
       class={
         classes([
           "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2",
@@ -35,7 +35,7 @@ defmodule TikiWeb.Component.Badge do
       {@rest}
     >
       {render_slot(@inner_block)}
-    </div>
+    </span>
     """
   end
 

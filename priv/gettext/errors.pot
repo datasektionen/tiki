@@ -134,6 +134,11 @@ msgstr ""
 msgid "does not exist in Stockholm time"
 msgstr ""
 
+#: lib/tiki_web/live/admin_live/event/import.ex:121
+#, elixir-autogen, elixir-format
+msgid "is not a date"
+msgstr ""
+
 #: lib/tiki/event_spec/derived.ex:70
 #: lib/tiki/event_specs/root.ex:122
 #, elixir-autogen, elixir-format
@@ -182,4 +187,9 @@ msgstr ""
 #: lib/tiki/event_specs/root.ex:195
 #, elixir-autogen, elixir-format
 msgid "%{key} is not in %{section}"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/import.ex:70
+#, elixir-autogen, elixir-format
+msgid "is not UTF-8 encoded text"
 msgstr ""

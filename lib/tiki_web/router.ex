@@ -148,6 +148,7 @@ defmodule TikiWeb.Router do
         # General event stuff
         live "/events", Event.Index, :index
         live "/events/new", Event.Edit, :new
+        live "/events/import", Event.Import, :new
 
         # Membership management for team
         live "/team/members", Team.Members, :index

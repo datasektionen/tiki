@@ -178,6 +178,11 @@ defmodule TikiWeb.Component.Sidebar do
         to={~p"/admin/events/new"}
         active={@active_tab == :new_event}
       />
+      <:item
+        text={gettext("Import event")}
+        to={~p"/admin/events/import"}
+        active={@active_tab == :import_event}
+      />
     </.sidebar_group>
     <.sidebar_group>
       <:header>

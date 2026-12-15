@@ -4,6 +4,9 @@ defmodule TikiWeb.AdminLive.Event.Index do
   alias Tiki.Events
   alias Tiki.Events.Event
   import TikiWeb.Component.Card
+  import TikiWeb.Component.DropdownMenu
+  import TikiWeb.Component.Menu
+
   alias Tiki.Localizer
 
   @impl Phoenix.LiveView
@@ -78,9 +81,33 @@ defmodule TikiWeb.AdminLive.Event.Index do
           <.simple_select id="sort" name="sort" options={[gettext("Sort by date")]} value="" />
         </div>
 
-        <.button navigate={~p"/admin/events/new"} class="ml-auto">
-          {gettext("New event")}
-        </.button>
+        <.dropdown_menu id="event-actions" class="ml-auto">
+          <.dropdown_menu_trigger>
+            <.button
+              variant="outline"
+              size="icon"
+              class="inline-block"
+              aria-label={gettext("Actions")}
+            >
+              <.icon name="hero-ellipsis-horizontal" class="size-4" />
+            </.button>
+          </.dropdown_menu_trigger>
+          <.dropdown_menu_content align="end">
+            <.menu class="w-48">
+              <.link navigate={~p"/admin/events/new"}>
+                <.menu_item>
+                  <.icon name="hero-plus-circle" class="size-4 mr-2" />
+                  {gettext("New event")}
+                </.menu_item>
+              </.link>
+              <.link navigate={~p"/admin/events/import"}>
+                <.menu_item>
+                  <.icon name="hero-arrow-down-tray" class="size-4 mr-2" />{gettext("Import event")}
+                </.menu_item>
+              </.link>
+            </.menu>
+          </.dropdown_menu_content>
+        </.dropdown_menu>
       </div>
 
       <.card class="sm:col-span-6">
