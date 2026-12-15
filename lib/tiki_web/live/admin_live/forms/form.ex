@@ -4,6 +4,8 @@ defmodule TikiWeb.AdminLive.Forms.Form do
   import TikiWeb.Component.Card
 
   alias Tiki.Forms
+  alias Tiki.Forms.Question
+  alias TikiWeb.FieldLabels
   alias Tiki.Localizer
 
   alias TikiWeb.BilingualTranslation
@@ -94,22 +96,15 @@ defmodule TikiWeb.AdminLive.Forms.Form do
               class="sm:w-1/2"
               field={f_nested[:type]}
               type="select"
-              label={gettext("Question Type")}
-              options={[
-                {gettext("Text"), :text},
-                {gettext("Long text"), :text_area},
-                {gettext("Select"), :select},
-                {gettext("Multiple select"), :multi_select},
-                {gettext("Checkbox"), :checkbox},
-                {gettext("Email"), :email}
-              ]}
+              label={FieldLabels.label(Question, :type)}
+              options={FieldLabels.options(Question, :type)}
             />
 
             <.bilingual_input
               field_en={f_nested[:name]}
               field_sv={f_nested[:name_sv]}
               type="text"
-              label={gettext("Question")}
+              label={FieldLabels.label(Question, :name)}
               type_context="form question"
               translation={@translation}
             />
@@ -199,7 +194,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 <.input
                   field={f_nested[:allow_other]}
                   type="checkbox"
-                  label={gettext("Allow \"Other\"")}
+                  label={FieldLabels.label(Question, :allow_other)}
                 />
               </div>
 
@@ -211,7 +206,11 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
           <%!-- Card footer: settings that apply to every question type --%>
           <.card_footer class="justify-end border-t p-4 py-3">
-            <.input field={f_nested[:required]} type="checkbox" label={gettext("Required")} />
+            <.input
+              field={f_nested[:required]}
+              type="checkbox"
+              label={FieldLabels.label(Question, :required)}
+            />
           </.card_footer>
         </.card>
       </.inputs_for>
