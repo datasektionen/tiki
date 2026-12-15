@@ -127,6 +127,33 @@ defmodule Tiki.EventsTest do
       assert_raise Ecto.NoResultsError, fn -> Events.get_event!(event.id) end
     end
 
+    test "delete_event/1 deletes batches, ticket types and forms with the event" do
+      event = event_fixture()
+      batch = Tiki.TicketsFixtures.ticket_batch_fixture(%{event: event})
+
+      sub_batch =
+        Tiki.TicketsFixtures.ticket_batch_fixture(%{event: event, parent_batch_id: batch.id})
+
+      scope = Tiki.FormsFixtures.manager_scope(event)
+
+      {:ok, form} =
+        Tiki.Forms.create_form(scope, event, %{name: "Extra form", description: "Extra"})
+
+      ticket_type =
+        Tiki.TicketsFixtures.ticket_type_fixture(%{
+          ticket_batch_id: sub_batch.id,
+          form_id: form.id
+        })
+
+      assert {:ok, %Event{}} = Events.delete_event(event)
+
+      refute Tiki.Repo.get(Event, event.id)
+      refute Tiki.Repo.get(Tiki.Tickets.TicketBatch, batch.id)
+      refute Tiki.Repo.get(Tiki.Tickets.TicketBatch, sub_batch.id)
+      refute Tiki.Repo.get(Tiki.Tickets.TicketType, ticket_type.id)
+      refute Tiki.Repo.get(Tiki.Forms.Form, form.id)
+    end
+
     test "change_event/1 returns a event changeset" do
       event = event_fixture()
       assert %Ecto.Changeset{} = Events.change_event(event)
