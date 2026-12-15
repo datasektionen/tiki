@@ -1,6 +1,6 @@
 defmodule Tiki.EventSpecs do
   @moduledoc """
-  Export of an event's setup as an *event spec*: JSON without
+  Export and import of an event's setup as an *event spec*: JSON without
   database ids, where references are local keys.
 
       {
@@ -14,11 +14,33 @@ defmodule Tiki.EventSpecs do
   Sales, orders and draw state are never exported, nor are archived questions
   and options. The sections are defined in `Tiki.EventSpecs.Root`, and what
   each schema writes in `@derive Tiki.EventSpec` (see `Tiki.EventSpec`).
+
+  ## Import
+
+  Import always creates a new, hidden event. The raw data is first rewritten,
+  then decoded and written:
+
+    1. `Tiki.EventSpecs.PromoCodes.resolve/1` fills in missing codes
+    2. `Tiki.EventSpecs.Root.decode/1` checks structure, types and refs
+    3. `Tiki.EventSpecs.Importer` writes it through the context functions
+
+  `preview/2` runs all of it in a rolled back transaction, so it reports
+  every error a real import would, and returns the rewritten spec, which
+  imports as exactly what was previewed.
+
+  Errors are `{path, {message, opts}}`, e.g.
+  `{"batches[0].ticket_types[1].price", {"is invalid", [type: :integer, validation: :cast]}}`,
+  with untranslated messages (`errors` gettext domain).
   """
+
+  # Messages are returned untranslated; dgettext_noop marks them for extraction.
+  use Gettext, backend: TikiWeb.Gettext
 
   import Ecto.Query, warn: false
 
   alias Tiki.Accounts.Scope
+  alias Tiki.EventSpecs.Importer
+  alias Tiki.EventSpecs.PromoCodes
   alias Tiki.EventSpecs.Root
   alias Tiki.Events.Event
   alias Tiki.Forms.Form
@@ -37,6 +59,71 @@ defmodule Tiki.EventSpecs do
       {:ok, build(event)}
     end
   end
+
+  @doc """
+  Checks a spec (JSON or parsed data) without writing anything.
+
+      iex> preview(scope, json)
+      {:ok, %{spec: %{...}, summary: %{TicketType => 24, ...}}}
+
+  Pass the returned `spec` to `create_event/2` to create what was
+  previewed. `summary` counts the entries per schema.
+  """
+  def preview(%Scope{} = scope, spec) do
+    with :ok <- authorize_create(scope),
+         {:ok, data, decoded} <- prepare(spec),
+         {:error, :preview} <-
+           Repo.transact(fn ->
+             with {:ok, _event} <- Importer.run(scope, decoded), do: {:error, :preview}
+           end) do
+      {:ok, %{spec: data, summary: summary(data)}}
+    end
+  end
+
+  @doc """
+  Creates a hidden event in the scope's team from a spec, in one
+  transaction. Requires `:event_create` on the team.
+  """
+  def create_event(%Scope{} = scope, spec) do
+    with :ok <- authorize_create(scope),
+         {:ok, _data, decoded} <- prepare(spec) do
+      Repo.transact(fn -> Importer.run(scope, decoded) end)
+    end
+  end
+
+  defp authorize_create(%Scope{team: nil}), do: {:error, :unauthorized}
+
+  defp authorize_create(%Scope{} = scope),
+    do: Tiki.Policy.authorize(:event_create, scope.user, scope.team)
+
+  defp prepare(spec) do
+    with {:ok, data} <- parse(spec),
+         data = PromoCodes.resolve(data),
+         {:ok, decoded} <- decode(data) do
+      {:ok, data, decoded}
+    end
+  end
+
+  defp parse(json) when is_binary(json) do
+    case Jason.decode(json) do
+      {:ok, data} ->
+        {:ok, data}
+
+      {:error, error} ->
+        {:error,
+         [
+           {"",
+            {dgettext_noop("errors", "is not valid JSON: %{reason}"),
+             reason: Exception.message(error)}}
+         ]}
+    end
+  end
+
+  defp parse(data), do: {:ok, data}
+
+  defdelegate decode(data), to: Root
+
+  defp summary(data), do: data |> Root.entries() |> Enum.frequencies_by(& &1.schema)
 
   def to_json(spec), do: Jason.encode!(spec, pretty: true)
 

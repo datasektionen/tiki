@@ -115,3 +115,53 @@ msgstr "Överlappar med ett befintligt biljettsläpp"
 
 msgid "must be on or after start date"
 msgstr "Måste vara på eller efter startdatum"
+
+#: lib/tiki/event_spec/derived.ex:70
+#: lib/tiki/event_specs/root.ex:122
+#, elixir-autogen, elixir-format
+msgid "is not a known field"
+msgstr "Är inte ett känt fält"
+
+#: lib/tiki/event_specs.ex:116
+#, elixir-autogen, elixir-format
+msgid "is not valid JSON: %{reason}"
+msgstr "Är inte giltig JSON: %{reason}"
+
+#: lib/tiki/event_spec/derived.ex:81
+#: lib/tiki/event_specs/root.ex:144
+#, elixir-autogen, elixir-format
+msgid "is required"
+msgstr "Krävs"
+
+#: lib/tiki/event_specs/root.ex:147
+#, elixir-autogen, elixir-format
+msgid "must be %{version}"
+msgstr "Måste vara %{version}"
+
+#: lib/tiki/event_spec/derived.ex:143
+#: lib/tiki/event_specs/root.ex:179
+#, elixir-autogen, elixir-format
+msgid "must be a list"
+msgstr "Måste vara en lista"
+
+#: lib/tiki/event_spec/derived.ex:114
+#, elixir-autogen, elixir-format
+msgid "must be a list of strings"
+msgstr "Måste vara en lista med strängar"
+
+#: lib/tiki/event_spec/derived.ex:119
+#, elixir-autogen, elixir-format
+msgid "must be a string"
+msgstr "Måste vara en sträng"
+
+#: lib/tiki/event_spec/derived.ex:84
+#: lib/tiki/event_specs/root.ex:141
+#: lib/tiki/event_specs/root.ex:176
+#, elixir-autogen, elixir-format
+msgid "must be an object"
+msgstr "Måste vara ett objekt"
+
+#: lib/tiki/event_specs/root.ex:195
+#, elixir-autogen, elixir-format
+msgid "%{key} is not in %{section}"
+msgstr "%{key} finns inte i %{section}"

@@ -123,3 +123,53 @@ msgstr ""
 
 msgid "must be on or after start date"
 msgstr ""
+
+#: lib/tiki/event_spec/derived.ex:70
+#: lib/tiki/event_specs/root.ex:122
+#, elixir-autogen, elixir-format
+msgid "is not a known field"
+msgstr ""
+
+#: lib/tiki/event_specs.ex:116
+#, elixir-autogen, elixir-format
+msgid "is not valid JSON: %{reason}"
+msgstr ""
+
+#: lib/tiki/event_spec/derived.ex:81
+#: lib/tiki/event_specs/root.ex:144
+#, elixir-autogen, elixir-format
+msgid "is required"
+msgstr ""
+
+#: lib/tiki/event_specs/root.ex:147
+#, elixir-autogen, elixir-format
+msgid "must be %{version}"
+msgstr ""
+
+#: lib/tiki/event_spec/derived.ex:143
+#: lib/tiki/event_specs/root.ex:179
+#, elixir-autogen, elixir-format
+msgid "must be a list"
+msgstr ""
+
+#: lib/tiki/event_spec/derived.ex:114
+#, elixir-autogen, elixir-format
+msgid "must be a list of strings"
+msgstr ""
+
+#: lib/tiki/event_spec/derived.ex:119
+#, elixir-autogen, elixir-format
+msgid "must be a string"
+msgstr ""
+
+#: lib/tiki/event_spec/derived.ex:84
+#: lib/tiki/event_specs/root.ex:141
+#: lib/tiki/event_specs/root.ex:176
+#, elixir-autogen, elixir-format
+msgid "must be an object"
+msgstr ""
+
+#: lib/tiki/event_specs/root.ex:195
+#, elixir-autogen, elixir-format
+msgid "%{key} is not in %{section}"
+msgstr ""
