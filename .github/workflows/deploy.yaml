@@ -29,6 +29,11 @@ jobs:
           curl -LO https://releases.hashicorp.com/nomad/${{ env.NOMAD_VERSION }}/nomad_${{ env.NOMAD_VERSION }}_linux_amd64.zip
           unzip -d /usr/local/bin nomad_${{ env.NOMAD_VERSION }}_linux_amd64.zip nomad
 
+      - name: Read Erlang/Elixir versions
+        run: |
+          echo "OTP_VERSION=$(awk '$1 == "erlang" {print $2}' .tool-versions)" >> "$GITHUB_ENV"
+          echo "ELIXIR_VERSION=$(awk '$1 == "elixir" {sub(/-otp-.*/, "", $2); print $2}' .tool-versions)" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -42,8 +47,11 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v5
         with:
+          build-args: |
+            ELIXIR_VERSION=${{ env.ELIXIR_VERSION }}
+            OTP_VERSION=${{ env.OTP_VERSION }}
           push: true
-          file: Dockerfile.prod
+          file: deploy/app/Dockerfile
           tags: ${{ env.latest }},${{ env.current }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -53,4 +61,4 @@ jobs:
           NOMAD_ADDR: ${{ vars.NOMAD_ADDR }}
           NOMAD_TOKEN: ${{ secrets.NOMAD_TOKEN }}
         run: |
-          nomad run -var=image_tag=${{ env.current }} job.nomad.hcl
+          nomad run -var=image_tag=${{ env.current }} deploy/app/job.nomad.hcl

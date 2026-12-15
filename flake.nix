@@ -20,7 +20,7 @@
       ];
 
       flake = {
-        # Keep in step with Dockerfile.prod (ELIXIR_VERSION / OTP_VERSION). nixpkgs
+        # Keep in step with .tool-versions (used by CI and the Docker builds). nixpkgs
         # carries the latest patch release of each, so OTP may be a patch ahead of prod.
         overlays.default = final: prev: {
           erlang = final.beam28Packages.erlang;

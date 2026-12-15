@@ -14,8 +14,8 @@ jobs:
 
       - uses: erlef/setup-beam@v1
         with:
-          otp-version: 28.x
-          elixir-version: 1.19.x
+          version-file: .tool-versions
+          version-type: strict
 
       - uses: actions/cache@v3
         id: cache-deps
@@ -23,8 +23,8 @@ jobs:
           path: |
             deps
             _build
-          key: ${{ runner.os }}-mix-lint-${{ hashFiles('**/mix.lock') }}
-          restore-keys: ${{ runner.os }}-mix-lint-
+          key: ${{ runner.os }}-mix-lint-${{ hashFiles('.tool-versions') }}-${{ hashFiles('**/mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-lint-${{ hashFiles('.tool-versions') }}-
 
       - run: mix do deps.get --check-locked, deps.compile
         if: steps.cache-deps.outputs.cache-hit != 'true'
@@ -62,8 +62,8 @@ jobs:
 
       - uses: erlef/setup-beam@v1
         with:
-          otp-version: 27.x
-          elixir-version: 1.17.x
+          version-file: .tool-versions
+          version-type: strict
 
       - uses: actions/cache@v3
         id: cache-deps
@@ -71,8 +71,8 @@ jobs:
           path: |
             deps
             _build
-          key: ${{ runner.os }}-mix-test-${{ hashFiles('**/mix.lock') }}
-          restore-keys: ${{ runner.os }}-mix-test-
+          key: ${{ runner.os }}-mix-test-${{ hashFiles('.tool-versions') }}-${{ hashFiles('**/mix.lock') }}
+          restore-keys: ${{ runner.os }}-mix-test-${{ hashFiles('.tool-versions') }}-
 
       - run: mix do deps.get --check-locked, deps.compile
         if: steps.cache-deps.outputs.cache-hit != 'true'
