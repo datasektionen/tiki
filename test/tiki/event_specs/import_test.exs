@@ -170,7 +170,14 @@ defmodule Tiki.EventSpecs.ImportTest do
                 "allow_other" => true,
                 "options" => [%{"label" => "Vegan", "label_sv" => "Vegansk"}]
               },
-              %{"type" => "text", "name" => "Allergies", "name_sv" => "Allergier"}
+              %{
+                "type" => "text",
+                "name" => "Allergies",
+                "name_sv" => "Allergier",
+                "sensitive" => true,
+                "purpose" => "For the caterer",
+                "purpose_sv" => "Till cateringen"
+              }
             ]
           }
         })
@@ -182,7 +189,16 @@ defmodule Tiki.EventSpecs.ImportTest do
       exported = exported(event)
 
       assert %{"default" => %{"name" => "Default"}, "food" => food} = exported["forms"]
-      assert [%{"type" => "select", "options" => [_]}, %{"type" => "text"}] = food["questions"]
+
+      assert [
+               %{"type" => "select", "options" => [_], "sensitive" => false},
+               %{
+                 "type" => "text",
+                 "sensitive" => true,
+                 "purpose" => "For the caterer",
+                 "purpose_sv" => "Till cateringen"
+               }
+             ] = food["questions"]
 
       [%{"sub_batches" => [%{"ticket_types" => [first, second]}]}] = exported["batches"]
       assert first["form"] == "food"

@@ -195,6 +195,88 @@ defmodule TikiWeb.Forms.BuilderTest do
     end
   end
 
+  describe "sensitive questions" do
+    setup %{conn: conn, user: user} do
+      event = Tiki.EventsFixtures.event_fixture()
+      %{event: event, conn: FormsLiveHelpers.as_team_admin(conn, user, event)}
+    end
+
+    defp question_params(question) do
+      %{
+        "form" => %{
+          "name" => "Diet form",
+          "description" => "d",
+          "description_sv" => "d",
+          "questions" => %{
+            "0" =>
+              Map.merge(
+                %{"name" => "Allergies", "name_sv" => "Allergier", "type" => "text"},
+                question
+              )
+          },
+          "questions_sort" => ["0"]
+        }
+      }
+    end
+
+    test "marking a question sensitive asks for a purpose and disables required", %{
+      conn: conn,
+      event: event
+    } do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
+
+      render_change(view, "validate", question_params(%{"sensitive" => "false"}))
+      refute has_element?(view, ~s|input[name="form[questions][0][purpose]"]|)
+      refute has_element?(view, ~s|input[name="form[questions][0][required]"][disabled]|)
+
+      render_change(view, "validate", question_params(%{"sensitive" => "true"}))
+      assert has_element?(view, ~s|input[name="form[questions][0][purpose]"]|)
+      assert has_element?(view, ~s|input[name="form[questions][0][purpose_sv]"]|)
+      assert has_element?(view, ~s|input[name="form[questions][0][required]"][disabled]|)
+    end
+
+    test "saving a sensitive question unticks required", %{conn: conn, event: event} do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
+
+      render_submit(
+        view,
+        "save",
+        question_params(%{
+          "sensitive" => "true",
+          "required" => "true",
+          "purpose" => "For the caterer",
+          "purpose_sv" => "Till cateringen"
+        })
+      )
+
+      assert_redirect(view, ~p"/admin/events/#{event}/forms")
+
+      form = Enum.find(Tiki.Forms.list_forms_for_event(event.id), &(&1.name == "Diet form"))
+
+      assert [
+               %Question{
+                 sensitive: true,
+                 required: false,
+                 purpose: "For the caterer",
+                 purpose_sv: "Till cateringen"
+               }
+             ] = Tiki.Forms.get_form!(form.id).questions
+    end
+
+    test "a sensitive question without a purpose is not saved", %{conn: conn, event: event} do
+      {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/forms/new")
+
+      render_submit(
+        view,
+        "save",
+        question_params(%{"sensitive" => "true", "purpose" => "", "purpose_sv" => ""})
+      )
+
+      assert has_element?(view, "#form_questions_0_purpose ~ p")
+      refute Enum.any?(Tiki.Forms.list_forms_for_event(event.id), &(&1.name == "Diet form"))
+    end
+  end
+
   describe "edit form" do
     setup %{conn: conn, user: user} do
       response =

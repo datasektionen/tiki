@@ -579,6 +579,9 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
           <.badge :if={@question["allow_other"]} variant="secondary">
             {FieldLabels.label(Question, :allow_other)}
           </.badge>
+          <.badge :if={@question["sensitive"]} variant="secondary">
+            {FieldLabels.label(Question, :sensitive)}
+          </.badge>
         </div>
         <p :if={translation(@question, "name", :secondary)} class="text-muted-foreground">
           {translation(@question, "name", :secondary)}

@@ -203,6 +203,9 @@ defmodule Tiki.EventSpecsTest do
                "description_sv" => nil,
                "required" => true,
                "allow_other" => true,
+               "sensitive" => false,
+               "purpose" => nil,
+               "purpose_sv" => nil,
                "options" => [%{"label" => "Vegetarian", "label_sv" => "Vegetarisk"}]
              }
     end

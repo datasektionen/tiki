@@ -202,15 +202,55 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 <.error :for={error <- f_nested[:options].errors}>{translate_error(error)}</.error>
               </div>
             </div>
+
+            <div
+              :if={checked?(f_nested[:sensitive])}
+              class="bg-muted/50 space-y-3 rounded-md border p-4"
+              id={"sensitive-#{f_nested.index}"}
+            >
+              <p class="text-muted-foreground text-sm">
+                {gettext(
+                  "Because this question asks for sensitive information, GDPR requires that attendees are told why you collect it."
+                )}
+              </p>
+              <.bilingual_input
+                field_en={f_nested[:purpose]}
+                field_sv={f_nested[:purpose_sv]}
+                type="text"
+                label={FieldLabels.label(Question, :purpose)}
+                type_context="purpose of collecting a sensitive form answer"
+                translation={@translation}
+              />
+            </div>
           </.card_content>
 
           <%!-- Card footer: settings that apply to every question type --%>
-          <.card_footer class="justify-end border-t p-4 py-3">
+          <.card_footer class="justify-end gap-6 border-t p-4 py-3">
             <.input
-              field={f_nested[:required]}
+              field={f_nested[:sensitive]}
               type="checkbox"
-              label={FieldLabels.label(Question, :required)}
+              label={FieldLabels.label(Question, :sensitive)}
             />
+            <%= if checked?(f_nested[:sensitive]) do %>
+              <.hint
+                align="end"
+                text={gettext("Under GDPR, sensitive questions can't be required.")}
+              >
+                <.input
+                  field={f_nested[:required]}
+                  type="checkbox"
+                  label={FieldLabels.label(Question, :required)}
+                  disabled
+                  class="cursor-not-allowed opacity-50"
+                />
+              </.hint>
+            <% else %>
+              <.input
+                field={f_nested[:required]}
+                type="checkbox"
+                label={FieldLabels.label(Question, :required)}
+              />
+            <% end %>
           </.card_footer>
         </.card>
       </.inputs_for>
@@ -300,11 +340,11 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
   @impl Phoenix.LiveView
   def handle_event("validate", %{"form" => params}, socket) do
-    {:noreply, validate(socket, move_question(params))}
+    {:noreply, validate(socket, params |> move_question() |> unrequire_sensitive())}
   end
 
   def handle_event("save", %{"form" => params}, socket) do
-    save_form(socket, socket.assigns.live_action, params)
+    save_form(socket, socket.assigns.live_action, unrequire_sensitive(params))
   end
 
   def handle_event("generate_translation", params, socket) do
@@ -349,7 +389,10 @@ defmodule TikiWeb.AdminLive.Forms.Form do
       :description_sv,
       :type,
       :required,
-      :allow_other
+      :allow_other,
+      :sensitive,
+      :purpose,
+      :purpose_sv
     ])
     |> to_params()
     |> Map.put("options", option_params_by_index(question.options))
@@ -411,6 +454,20 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
   defp move_question(params), do: params
 
+  # A sensitive question can't be required. The required checkbox is disabled (and
+  # posts nothing) once a question is sensitive, so untick it here.
+  defp unrequire_sensitive(%{"questions" => questions} = params) do
+    questions =
+      Map.new(questions, fn
+        {i, %{"sensitive" => "true"} = question} -> {i, Map.put(question, "required", "false")}
+        other -> other
+      end)
+
+    %{params | "questions" => questions}
+  end
+
+  defp unrequire_sensitive(params), do: params
+
   defp save_form(socket, :new, form_params) do
     case Forms.create_form(socket.assigns.current_scope, socket.assigns.event, form_params) do
       {:ok, form} ->
@@ -448,6 +505,9 @@ defmodule TikiWeb.AdminLive.Forms.Form do
     |> assign(:client_form, to_form(changeset))
     |> assign(:question_count, length(Ecto.Changeset.get_assoc(changeset, :questions)))
   end
+
+  defp checked?(form_field),
+    do: Phoenix.HTML.Form.normalize_value("checkbox", form_field.value)
 
   defp select?(form_field) do
     form_field.value == "select" || form_field.value == "multi_select" ||
