@@ -262,6 +262,80 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
                Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
     end
 
+    test "a sensitive question shows its purpose and needs consent", %{conn: conn} do
+      {order, form} =
+        paid_order_fixture(
+          [
+            q("Allergies",
+              sensitive: true,
+              purpose: "So the caterer can cook safely",
+              purpose_sv: "Så att cateringen kan laga säker mat"
+            )
+          ],
+          1
+        )
+
+      [ticket] = order.tickets
+      [allergies] = form.questions
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      assert has_element?(
+               view,
+               "#question-#{allergies.id}-purpose",
+               "So the caterer can cook safely"
+             )
+
+      fill_in(view, "Anna", "anna@example.com", answers(0, "Nuts"))
+      assert has_element?(view, "#attendee-form", "You have answered a sensitive question")
+      refute Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
+
+      submit(view, %{
+        attendee_name: "Anna",
+        attendee_email: "anna@example.com",
+        answers: answers(0, "Nuts"),
+        sensitive_consent: "true"
+      })
+
+      assert %{answers: [%{values: ["Nuts"]}], sensitive_consent_at: %DateTime{}} =
+               Tiki.Repo.get_by(Tiki.Forms.Response, ticket_id: ticket.id)
+    end
+
+    test "a form without sensitive questions has no consent checkbox", %{conn: conn} do
+      {order, _form} = paid_order_fixture([q("Nickname")], 1)
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      refute has_element?(view, ~s|input[name="form_response[sensitive_consent]"]|)
+    end
+
+    test "the privacy notice has the anonymisation date and who to contact", %{conn: conn} do
+      {order, _form} = paid_order_fixture([q("Nickname")], 1)
+      event = Tiki.Events.get_event!(order.event_id) |> Tiki.Repo.preload(:team)
+
+      event.team
+      |> Ecto.Changeset.change(contact_email: "party@datasektionen.se")
+      |> Tiki.Repo.update!()
+
+      {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
+
+      date = Tiki.Forms.anonymization_date(event)
+
+      assert has_element?(
+               view,
+               "#privacy-notice",
+               "Your answers will be anonymised on #{Date.to_iso8601(date)}."
+             )
+
+      assert has_element?(view, "#privacy-notice", "party@datasektionen.se")
+      assert has_element?(view, "#privacy-notice", "drek@datasektionen.se")
+
+      assert has_element?(
+               view,
+               ~s|#privacy-notice a[href="https://styrdokument.datasektionen.se/pm/pm_informationshantering"]|
+             )
+    end
+
     test "a multi select with \"Other\" saves the free text", %{conn: conn} do
       {order, form} =
         paid_order_fixture(
