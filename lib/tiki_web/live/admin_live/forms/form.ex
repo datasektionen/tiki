@@ -267,6 +267,22 @@ defmodule TikiWeb.AdminLive.Forms.Form do
         <.icon name="hero-plus" class="size-4" />{gettext("New question")}
       </.button>
 
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-muted-foreground text-sm">{gettext("Add common questions:")}</span>
+        <.button
+          :for={preset <- Tiki.Forms.Presets.list()}
+          type="button"
+          variant="outline"
+          size="sm"
+          id={"add-preset-#{preset.id}"}
+          class="gap-1"
+          phx-click="add_preset"
+          phx-value-id={preset.id}
+        >
+          <.icon name="hero-plus" class="size-4" />{preset.name}
+        </.button>
+      </div>
+
       <:actions>
         <.button phx-disable-with={gettext("Saving...")}>
           {gettext("Save form")}
@@ -345,6 +361,11 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
   def handle_event("save", %{"form" => params}, socket) do
     save_form(socket, socket.assigns.live_action, unrequire_sensitive(params))
+  end
+
+  def handle_event("add_preset", %{"id" => id}, socket) do
+    preset = Enum.find(Tiki.Forms.Presets.list(), &(&1.id == id))
+    {:noreply, validate(socket, add_questions(current_params(socket), preset.questions))}
   end
 
   def handle_event("generate_translation", params, socket) do
@@ -453,6 +474,18 @@ defmodule TikiWeb.AdminLive.Forms.Form do
   end
 
   defp move_question(params), do: params
+
+  # Appends questions after the existing ones (indices continue from the end).
+  defp add_questions(params, questions) do
+    existing = Map.get(params, "questions", %{})
+
+    added =
+      questions
+      |> Enum.with_index(map_size(existing))
+      |> Map.new(fn {question, i} -> {Integer.to_string(i), question} end)
+
+    Map.put(params, "questions", Map.merge(existing, added))
+  end
 
   # A sensitive question can't be required. The required checkbox is disabled (and
   # posts nothing) once a question is sensitive, so untick it here.

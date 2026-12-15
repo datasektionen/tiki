@@ -292,7 +292,7 @@ msgid "Event updated successfully"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/event/form_component.ex:91
-#: lib/tiki_web/live/admin_live/forms/form.ex:271
+#: lib/tiki_web/live/admin_live/forms/form.ex:287
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:97
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:73
 #: lib/tiki_web/live/admin_live/team/form.ex:26
@@ -811,12 +811,12 @@ msgstr ""
 msgid "Your name"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:476
+#: lib/tiki_web/live/admin_live/forms/form.ex:509
 #, elixir-autogen, elixir-format
 msgid "Form created successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:492
+#: lib/tiki_web/live/admin_live/forms/form.ex:525
 #, elixir-autogen, elixir-format
 msgid "Form updated successfully"
 msgstr ""
@@ -885,7 +885,7 @@ msgstr ""
 msgid "Required"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/forms/form.ex:272
+#: lib/tiki_web/live/admin_live/forms/form.ex:288
 #, elixir-autogen, elixir-format
 msgid "Save form"
 msgstr ""
@@ -1296,10 +1296,10 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/event/index.ex:26
 #: lib/tiki_web/live/admin_live/event/show.ex:33
 #: lib/tiki_web/live/admin_live/event/status.ex:28
-#: lib/tiki_web/live/admin_live/forms/form.ex:295
-#: lib/tiki_web/live/admin_live/forms/form.ex:318
-#: lib/tiki_web/live/admin_live/forms/form.ex:483
-#: lib/tiki_web/live/admin_live/forms/form.ex:499
+#: lib/tiki_web/live/admin_live/forms/form.ex:311
+#: lib/tiki_web/live/admin_live/forms/form.ex:334
+#: lib/tiki_web/live/admin_live/forms/form.ex:516
+#: lib/tiki_web/live/admin_live/forms/form.ex:532
 #: lib/tiki_web/live/admin_live/forms/index.ex:63
 #: lib/tiki_web/live/admin_live/forms/index.ex:79
 #: lib/tiki_web/live/admin_live/orders/show.ex:175
@@ -3581,6 +3581,21 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/attendees/form_answers.ex:39
 #, elixir-autogen, elixir-format
 msgid "Answers will be anonymised on %{date}."
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/forms/form.ex:271
+#, elixir-autogen, elixir-format
+msgid "Add common questions:"
+msgstr ""
+
+#: lib/tiki/forms/presets.ex:43
+#, elixir-autogen, elixir-format
+msgid "Chapter"
+msgstr ""
+
+#: lib/tiki/forms/presets.ex:20
+#, elixir-autogen, elixir-format
+msgid "Dietary needs"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/event/show.ex:241
