@@ -181,16 +181,13 @@ defmodule TikiWeb.AdminLive.Ticket.Index do
   end
 
   def apply_action(socket, :new_ticket_type, params) do
-    start_time = socket.assigns.event.start_time
+    %{start_time: start_time, end_time: end_time} = socket.assigns.event
 
-    ticket_type =
-      case params do
-        %{"batch_id" => batch_id} ->
-          %TicketType{ticket_batch_id: batch_id, start_time: start_time}
-
-        _ ->
-          %TicketType{start_time: start_time}
-      end
+    ticket_type = %TicketType{
+      start_time: start_time,
+      end_time: end_time,
+      ticket_batch_id: params["batch_id"]
+    }
 
     socket
     |> assign(:page_title, gettext("New Ticket type"))
