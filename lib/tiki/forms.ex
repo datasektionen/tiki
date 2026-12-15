@@ -52,6 +52,83 @@ defmodule Tiki.Forms do
   end
 
   @doc """
+  The events with responses that are due to be anonymised.
+  """
+  def events_to_anonymize do
+    # A day of slack: the query compares times, anonymized?/1 compares dates.
+    from(e in Event,
+      join: f in assoc(e, :forms),
+      join: r in assoc(f, :responses),
+      where: is_nil(r.anonymized_at),
+      where: coalesce(e.end_time, e.start_time) < ago(^(@retention_days - 1), "day"),
+      distinct: true
+    )
+    |> Repo.all()
+    |> Enum.filter(&anonymized?/1)
+  end
+
+  @doc """
+  Anonymises the responses of an event's forms that aren't anonymised yet.
+
+  Each response is replaced by a new row without a ticket, attendee name, email or
+  consent. It keeps the answers that can't identify anyone: every answer to a
+  question that isn't sensitive, and the chosen options of sensitive questions.
+  Free text of sensitive questions (including "Other") and answers to email
+  questions are deleted. The new rows are inserted in random order with fresh ids
+  and timestamps, so they can't be matched to tickets by order or time.
+
+  Orders, tickets and payments are not touched: they are kept for bookkeeping.
+  """
+  def anonymize_responses(%Event{id: event_id}) do
+    Repo.transaction(fn ->
+      responses =
+        Repo.all(
+          from r in Response,
+            join: f in assoc(r, :form),
+            where: f.event_id == ^event_id and is_nil(r.anonymized_at),
+            preload: [form: :questions]
+        )
+
+      Repo.delete_all(from r in Response, where: r.id in ^Enum.map(responses, & &1.id))
+      now = DateTime.utc_now(:second)
+
+      for response <- Enum.shuffle(responses) do
+        Repo.insert!(%Response{
+          form_id: response.form_id,
+          answers: anonymous_answers(response),
+          anonymized_at: now
+        })
+      end
+
+      length(responses)
+    end)
+  end
+
+  defp anonymous_answers(%Response{form: form, answers: answers}) do
+    questions = Map.new(form.questions, &{&1.id, &1})
+
+    for answer <- answers,
+        question = questions[answer.question_id],
+        question && question.type not in [:email, :attendee_name],
+        values = anonymous_values(question, answer.values),
+        values != [] do
+      %Answer{question_id: question.id, values: values}
+    end
+  end
+
+  defp anonymous_values(%Question{sensitive: false}, values), do: values
+  defp anonymous_values(%Question{type: :checkbox}, values), do: values
+
+  # Only the chosen options: any other value is "Other" free text.
+  defp anonymous_values(%Question{type: type} = question, values)
+       when type in [:select, :multi_select] do
+    option_ids = Enum.map(question.options, & &1.id)
+    Enum.filter(values, &(&1 in option_ids))
+  end
+
+  defp anonymous_values(%Question{}, _values), do: []
+
+  @doc """
   Returns all forms for an event.
 
   ## Examples
@@ -429,11 +506,11 @@ defmodule Tiki.Forms do
   """
   def export_event_forms(%Scope{} = scope, %Event{} = event) do
     with :ok <- Policy.authorize(:event_view, scope.user, event) do
-      do_export_event_forms(event.id)
+      do_export_event_forms(event)
     end
   end
 
-  defp do_export_event_forms(event_id) do
+  defp do_export_event_forms(%Event{id: event_id} = event) do
     # TODO: Refactor this to stream/chunk the results if this is too slow/consumes too much memory
 
     forms =
@@ -475,20 +552,17 @@ defmodule Tiki.Forms do
           Enum.map(form.responses, fn response ->
             answers = Map.new(response.answers, &{&1.question_id, &1})
 
-            [
-              response.ticket.order.id,
-              response.ticket.order.user.full_name,
-              response.ticket.order.user.email,
-              response.ticket.ticket_type.name,
-              response.attendee_name,
-              response.attendee_email
-              | Enum.map(questions, fn question ->
-                  case answers[question.id] do
-                    nil -> ""
-                    answer -> display_values(question, answer) |> Enum.join(", ")
-                  end
-                end)
-            ]
+            order_cells(response) ++
+              [
+                response.attendee_name,
+                response.attendee_email
+                | Enum.map(questions, fn question ->
+                    case answers[question.id] do
+                      nil -> ""
+                      answer -> display_values(question, answer) |> Enum.join(", ")
+                    end
+                  end)
+              ]
           end)
 
         csv =
@@ -501,8 +575,25 @@ defmodule Tiki.Forms do
         {String.to_charlist("#{form.id}-#{safe_file_name(form.name)}-responses.csv"), csv}
       end)
 
-    # Also export all tickets that have not gotten a form response
+    # Also export all tickets that have not gotten a form response. Once the answers
+    # are anonymised no response has a ticket, so the list would hold every ticket.
+    files = if anonymized?(event), do: forms, else: forms ++ [non_answered_csv(event_id)]
+    zip_export(event_id, files)
+  end
 
+  # Anonymised responses have no ticket, so no order or ticket type.
+  defp order_cells(%Response{ticket: nil}), do: ["", "", "", ""]
+
+  defp order_cells(%Response{ticket: ticket}) do
+    [
+      ticket.order.id,
+      ticket.order.user.full_name,
+      ticket.order.user.email,
+      ticket.ticket_type.name
+    ]
+  end
+
+  defp non_answered_csv(event_id) do
     non_answered_query =
       from t in Orders.Ticket,
         join: o in assoc(t, :order),
@@ -539,8 +630,10 @@ defmodule Tiki.Forms do
       |> CsvParser.dump_to_iodata()
       |> IO.iodata_to_binary()
 
-    forms = forms ++ [{~c"non-answered.csv", non_answered}]
+    {~c"non-answered.csv", non_answered}
+  end
 
+  defp zip_export(event_id, forms) do
     # No spaces or colons, the name ends up in a Content-Disposition header.
     stamp = Calendar.strftime(DateTime.utc_now(), "%Y%m%d-%H%M%S")
 

@@ -48,7 +48,12 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
           class="divide-accent divide-y"
           phx-viewport-bottom={(!@query || @query == "") && JS.push("load_more")}
         >
-          <.ticket_item :for={{id, ticket} <- @streams.tickets} ticket={ticket} id={id} />
+          <.ticket_item
+            :for={{id, ticket} <- @streams.tickets}
+            ticket={ticket}
+            id={id}
+            anonymized={@anonymized}
+          />
         </ul>
       </.card>
     </div>
@@ -69,6 +74,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
       {:ok,
        socket
        |> assign(event: event)
+       |> assign(anonymized: Tiki.Forms.anonymized?(event))
        |> assign(query: nil)
        |> assign(num_tickets: metadata.total_count)
        |> assign(metadata: metadata)
@@ -132,6 +138,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
   attr :id, :any
   attr :ticket, :map
+  attr :anonymized, :boolean, default: false
   attr :rest, :global
 
   defp ticket_item(assigns) do
@@ -152,7 +159,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
             <.icon name="hero-ticket-mini" class="size-2 mr-1 inline-block" />
             <span class="text-xs">{Localizer.localize(@ticket.ticket_type).name}</span>
           </.badge>
-          <.badge :if={!@ticket.form_response} variant="warning">
+          <.badge :if={!@ticket.form_response and not @anonymized} variant="warning">
             <.icon name="hero-exclamation-triangle" class="size-3 mr-1" />
             <span>{gettext("Has not filled in ticket information")}</span>
           </.badge>

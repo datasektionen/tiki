@@ -125,6 +125,7 @@ config :tails,
 config :tiki, Oban,
   engine: Oban.Engines.Basic,
   queues: [default: 10, mail: 10, event_schedule: 10],
+  plugins: [{Oban.Plugins.Cron, crontab: [{"0 3 * * *", Tiki.Workers.AnonymizeFormsWorker}]}],
   repo: Tiki.Repo
 
 config :fun_with_flags, :persistence,
