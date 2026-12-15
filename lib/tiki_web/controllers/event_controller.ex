@@ -3,6 +3,10 @@ defmodule TikiWeb.EventController do
 
   require Logger
 
+  def spec_schema(conn, _params) do
+    json(conn, Tiki.EventSpecs.JsonSchema.schema())
+  end
+
   # The event is put in the scope by UserAuth.assign_event_to_scope.
   def export_spec(%{assigns: %{current_scope: %{event: event} = scope}} = conn, _params) do
     case Tiki.EventSpecs.export(scope, event) do
