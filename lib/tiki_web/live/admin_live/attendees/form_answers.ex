@@ -32,6 +32,12 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
       </.link>
     </div>
 
+    <p id="anonymization-notice" class="text-muted-foreground mt-4 flex items-center gap-2 text-sm">
+      <.icon name="hero-shield-check" class="size-4 shrink-0" />
+      {if @anonymized,
+        do: gettext("Answers anonymised on %{date}.", date: @anonymization_date),
+        else: gettext("Answers will be anonymised on %{date}.", date: @anonymization_date)}
+    </p>
     <div class="mt-4 flex flex-col gap-4 lg:mt-8">
       <div
         :if={@forms != []}
@@ -118,7 +124,12 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
         |> Localizer.localize()
 
       {:ok,
-       assign(socket, forms: forms, event: event)
+       assign(socket,
+         forms: forms,
+         event: event,
+         anonymized: Tiki.Forms.anonymized?(event),
+         anonymization_date: time_to_string(Tiki.Forms.anonymization_date(event))
+       )
        |> assign_breadcrumbs([
          {"Dashboard", ~p"/admin"},
          {"Events", ~p"/admin/events"},

@@ -12,6 +12,8 @@ defmodule Tiki.Forms.Response do
     field :sensitive_consent_at, :utc_datetime
     field :sensitive_consent, :boolean, virtual: true, default: false
 
+    field :anonymized_at, :utc_datetime
+
     belongs_to :form, Tiki.Forms.Form
     belongs_to :ticket, Tiki.Orders.Ticket, type: :binary_id
 

@@ -27,6 +27,32 @@ defmodule TikiWeb.Forms.FormAnswersTest do
     assert has_element?(view, "#no-forms")
   end
 
+  test "says when the answers will be or were anonymised", %{conn: conn, user: user} do
+    event = Tiki.EventsFixtures.event_fixture()
+    conn = FormsLiveHelpers.as_team_admin(conn, user, event)
+
+    date =
+      TikiWeb.LiveHelpers.time_to_string(Tiki.Forms.anonymization_date(event), locale: "en_SE")
+
+    {:ok, view, _html} =
+      live(conn, ~p"/admin/events/#{event}/attendees/form-answers") |> follow_redirect(conn)
+
+    assert has_element?(view, "#anonymization-notice", "Answers will be anonymised on #{date}.")
+
+    event =
+      event
+      |> Ecto.Changeset.change(start_time: ~U[2024-01-01 18:00:00Z], end_time: nil)
+      |> Tiki.Repo.update!()
+
+    date =
+      TikiWeb.LiveHelpers.time_to_string(Tiki.Forms.anonymization_date(event), locale: "en_SE")
+
+    {:ok, view, _html} =
+      live(conn, ~p"/admin/events/#{event}/attendees/form-answers") |> follow_redirect(conn)
+
+    assert has_element?(view, "#anonymization-notice", "Answers anonymised on #{date}.")
+  end
+
   test "counts answers to the same option together", %{conn: conn, user: user} do
     {ticket, form} = ticket_with_form_fixture([select_q()])
     [question] = form.questions

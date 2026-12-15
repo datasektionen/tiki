@@ -25,6 +25,7 @@ defmodule TikiWeb.AdminLive.Attendees.Show do
       {:ok,
        assign(socket,
          event: event,
+         anonymized: Tiki.Forms.anonymized?(event),
          ticket: ticket,
          order: order,
          available_ticket_types: available_ticket_types
@@ -139,10 +140,19 @@ defmodule TikiWeb.AdminLive.Attendees.Show do
         </:actions>
 
         <div class="flex flex-row items-center px-4 py-5 sm:gap-4 sm:px-6">
-          <.icon name="hero-exclamation-triangle" class="text-destructive" />
-          <dt class="text-foreground text-sm">
-            {gettext("Attendee has not filled in the required ticket information")}
-          </dt>
+          <%= if @anonymized do %>
+            <.icon name="hero-shield-check" class="text-muted-foreground" />
+            <dt class="text-muted-foreground text-sm">
+              {gettext("Answers anonymised on %{date}.",
+                date: time_to_string(Tiki.Forms.anonymization_date(@event))
+              )}
+            </dt>
+          <% else %>
+            <.icon name="hero-exclamation-triangle" class="text-destructive" />
+            <dt class="text-foreground text-sm">
+              {gettext("Attendee has not filled in the required ticket information")}
+            </dt>
+          <% end %>
         </div>
       </.information_card>
       <.information_card
