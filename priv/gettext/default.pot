@@ -1257,7 +1257,7 @@ msgstr ""
 
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:46
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:100
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:142
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:155
 #: lib/tiki_web/live/admin_live/attendees/index.ex:236
 #: lib/tiki_web/live/admin_live/attendees/ticket_component.ex:72
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:44
@@ -1906,7 +1906,7 @@ msgstr ""
 msgid "Form answers"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:155
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:168
 #, elixir-autogen, elixir-format
 msgid "Invalid form for event"
 msgstr ""
@@ -1965,7 +1965,7 @@ msgid "Manage check-in for your event. You can either use the table to manually 
 msgstr ""
 
 #: lib/tiki_web/components/data_table.ex:358
-#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:106
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:117
 #, elixir-autogen, elixir-format
 msgid "No answers"
 msgstr ""
@@ -3703,6 +3703,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Anonymised on %{date}"
 msgstr ""
+
+#: lib/tiki_web/live/admin_live/attendees/form_answers.ex:109
+#, elixir-autogen, elixir-format
+msgid "+ 1 more answer"
+msgid_plural "+ %{count} more answers"
+msgstr[0] ""
+msgstr[1] ""
 
 #: lib/tiki_web/live/admin_live/event/show.ex:244
 #, elixir-autogen, elixir-format

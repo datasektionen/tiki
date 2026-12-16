@@ -96,11 +96,22 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
         <div class="mt-2 flex max-h-64 flex-col divide-y overflow-y-auto border-t pt-2">
           <%= if @response_counts[question.id] do %>
             <.answer_row
-              :for={{answer, count} <- @response_counts[question.id]}
+              :for={{answer, count} <- Enum.take(@response_counts[question.id], @shown_answers)}
               answer={answer}
               count={count}
               path={attendees_path(@event, question, answer)}
             />
+            <p
+              :if={length(@response_counts[question.id]) > @shown_answers}
+              id={"more-answers-#{question.id}"}
+              class="text-muted-foreground pt-2"
+            >
+              {ngettext(
+                "+ 1 more answer",
+                "+ %{count} more answers",
+                length(@response_counts[question.id]) - @shown_answers
+              )}
+            </p>
           <% else %>
             <div class="flex flex-row items-center gap-2 pt-2">
               <span class="min-h-6">{gettext("No answers")}</span>
@@ -124,6 +135,8 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
 
       {:ok,
        assign(socket,
+         # the most common; free text can have hundreds
+         shown_answers: 15,
          forms: forms,
          event: event,
          anonymized: Tiki.Forms.anonymized?(event),
