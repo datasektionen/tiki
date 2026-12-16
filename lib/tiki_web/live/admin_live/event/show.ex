@@ -6,6 +6,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
   alias Tiki.Presence
   alias Tiki.Localizer
 
+  import TikiWeb.Component.Badge
   import TikiWeb.Component.Card
   import TikiWeb.Component.DropdownMenu
   import TikiWeb.Component.Menu
@@ -73,6 +74,14 @@ defmodule TikiWeb.AdminLive.Event.Show do
     ~H"""
     <.header>
       {@event.name}
+      <.badge
+        :if={@event.is_hidden}
+        variant="secondary"
+        id="event-hidden-badge"
+        class="ml-2 align-middle"
+      >
+        {gettext("Hidden")}
+      </.badge>
       <:subtitle>
         <span>
           {time_to_string(@event.start_time, format: :long) |> String.capitalize()}
@@ -173,6 +182,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
           </.card_content>
         </.card>
       </div>
+      <.setup_checklist :if={Decimal.eq?(@stats.tickets_sold, 0)} event={@event} />
       <div class="grid gap-4 xl:grid-cols-7">
         <.card class="xl:col-span-7">
           <.card_header>
@@ -203,4 +213,88 @@ defmodule TikiWeb.AdminLive.Event.Show do
     </div>
     """
   end
+
+  attr :event, :map, required: true
+
+  defp setup_checklist(assigns) do
+    has_batch? = assigns.event.ticket_batches != []
+
+    assigns =
+      assign(assigns,
+        steps: [
+          {"batch", has_batch?, gettext("Create ticket batches"),
+           ~p"/admin/events/#{assigns.event}/tickets/batches/new"},
+          {"ticket-type", has_ticket_types?(assigns.event), gettext("Create ticket types"),
+           ~p"/admin/events/#{assigns.event}/tickets/types/new"}
+        ],
+        releases?: FunWithFlags.enabled?(:releases, for: assigns.event)
+      )
+
+    ~H"""
+    <.card id="setup-checklist">
+      <.card_header>
+        <.card_title>{gettext("Get started with your event")}</.card_title>
+        <.card_description>
+          <%= if Enum.all?(@steps, fn {_, done, _, _} -> done end) do %>
+            {gettext("You're ready to sell tickets. Optional extras below.")}
+          <% else %>
+            {gettext("Add at least one batch and ticket type to start selling tickets.")}
+          <% end %>
+        </.card_description>
+      </.card_header>
+      <.card_content class="flex flex-col gap-6">
+        <ol class="flex flex-col gap-2">
+          <li
+            :for={{{id, done, label, to}, index} <- Enum.with_index(@steps, 1)}
+            id={"setup-step-#{id}"}
+            data-done={to_string(done)}
+          >
+            <.link
+              navigate={to}
+              class="flex items-center gap-3 rounded-md border px-3 py-2 text-sm hover:bg-accent"
+            >
+              <span
+                :if={!done}
+                aria-hidden="true"
+                class="text-muted-foreground size-6 flex items-center justify-center rounded-full border text-xs font-medium"
+              >
+                {index}
+              </span>
+              <.icon :if={done} name="hero-check-circle-solid" class="text-success size-6" />
+              <span class={["grow font-medium", done && "text-muted-foreground"]}>{label}</span>
+              <.icon :if={!done} name="hero-arrow-right" class="text-muted-foreground size-4" />
+            </.link>
+          </li>
+        </ol>
+
+        <div class="flex flex-col gap-2">
+          <span class="text-muted-foreground text-sm font-medium">
+            {gettext("Optional")}
+          </span>
+          <div class="flex flex-wrap gap-2">
+            <.button size="sm" variant="outline" navigate={~p"/admin/events/#{@event}/forms"}>
+              {gettext("Set up signup forms")}
+            </.button>
+            <.button size="sm" variant="outline" navigate={~p"/admin/events/#{@event}/promo-codes"}>
+              {gettext("Set up promo codes for hidden ticket types")}
+            </.button>
+            <.button
+              :if={@releases?}
+              size="sm"
+              variant="outline"
+              navigate={~p"/admin/events/#{@event}/releases"}
+            >
+              {gettext("Set up releases")}
+            </.button>
+            <.button size="sm" variant="outline" navigate={~p"/admin/events/#{@event}/edit"}>
+              {gettext("Change event visibility")}
+            </.button>
+          </div>
+        </div>
+      </.card_content>
+    </.card>
+    """
+  end
+
+  defp has_ticket_types?(event), do: Enum.any?(event.ticket_batches, &(&1.ticket_types != []))
 end
