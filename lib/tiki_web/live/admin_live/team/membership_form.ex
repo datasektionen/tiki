@@ -18,7 +18,11 @@ defmodule TikiWeb.AdminLive.Team.MembershipForm do
         id="user-select-component"
         module={TikiWeb.LiveComponents.SearchCombobox}
         search_fn={&Tiki.Accounts.search_users/1}
-        all_fn={&Tiki.Accounts.list_users/1}
+        all_fn={
+          fn opts ->
+            Tiki.Accounts.list_users(@current_scope, %{}, page_size: opts[:limit]).entries
+          end
+        }
         map_fn={fn user -> {user.id, user.email} end}
         field={@form[:user_id]}
         label={gettext("User")}

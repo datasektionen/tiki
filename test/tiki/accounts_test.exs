@@ -6,6 +6,43 @@ defmodule Tiki.AccountsTest do
   import Tiki.AccountsFixtures
   alias Tiki.Accounts.{User, UserToken}
 
+  describe "list_users/3" do
+    defp named_user(first, last) do
+      user_fixture()
+      |> Ecto.Changeset.change(first_name: first, last_name: last)
+      |> Tiki.Repo.update!()
+    end
+
+    defp ids(page), do: Enum.map(page.entries, & &1.id)
+
+    setup do
+      admin = admin_user_fixture()
+      %{admin: admin, scope: Tiki.Accounts.Scope.for_user(admin)}
+    end
+
+    test "site admins see all users, newest first", %{admin: admin, scope: scope} do
+      other = user_fixture()
+
+      assert ids(Accounts.list_users(scope)) == [other.id, admin.id]
+    end
+
+    test "anyone else sees no users", %{admin: admin} do
+      scope = Tiki.Accounts.Scope.for_user(user_fixture())
+
+      assert %{entries: [], total_count: 0} = Accounts.list_users(scope)
+      assert Accounts.list_users(scope, %{"q" => admin.email}).entries == []
+    end
+
+    test "searches by name and email, best match first", %{scope: scope} do
+      anna = named_user("Anna", "Svensson")
+      bob = named_user("Bob", "Karlsson")
+
+      assert [first | _] = annas = ids(Accounts.list_users(scope, %{"q" => "Anna Svensson"}))
+      assert first == anna.id
+      refute bob.id in annas
+    end
+  end
+
   describe "get_user_by_email/1" do
     test "does not return the user if the email does not exist" do
       refute Accounts.get_user_by_email("unknown@example.com")
@@ -174,7 +211,7 @@ defmodule Tiki.AccountsTest do
       Accounts.upsert_user_with_userinfo(userinfo)
 
       # Should only have one user with this email
-      users = Accounts.list_users() |> Enum.filter(&(&1.email == "nodupe@kth.se"))
+      users = Tiki.Repo.all(Tiki.Accounts.User) |> Enum.filter(&(&1.email == "nodupe@kth.se"))
       assert length(users) == 1
     end
 

@@ -6,7 +6,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
   import TikiWeb.Component.Sheet
   import TikiWeb.Component.Badge
 
-  @list_limit 50
+  @page_size 50
 
   @impl Phoenix.LiveView
   def render(assigns) do
@@ -17,31 +17,33 @@ defmodule TikiWeb.AdminLive.Users.Index do
         {gettext("Manage user accounts.")}
       </:subtitle>
       <:actions>
-        <.link patch={~p"/admin/users/new"}>
+        <.link patch={~p"/admin/users/new?#{@params}"}>
           <.button>{gettext("New User")}</.button>
         </.link>
       </:actions>
     </.header>
 
-    <div class="mb-8">
-      <.form for={@search_form} id="search-form" phx-change="search" class="max-w-md">
-        <div class="flex flex-col gap-4 sm:flex-row">
-          <div class="flex-1">
-            <.input
-              field={@search_form[:query]}
-              type="search"
-              placeholder={gettext("Search by email, name...")}
-            />
-          </div>
-        </div>
-      </.form>
-    </div>
+    <.form for={%{}} id="search-form" phx-change="search" class="mb-6 max-w-md">
+      <.input
+        name="q"
+        value={@params["q"]}
+        type="search"
+        phx-debounce="300"
+        placeholder={gettext("Search by email, name...")}
+      />
+    </.form>
+
+    <p id="user-count" data-count={@page.total_count} class="text-muted-foreground mb-2 text-xs">
+      {ngettext("1 user", "%{formatted} users", @page.total_count,
+        formatted: format_number(@page.total_count)
+      )}
+    </p>
 
     <div class="overflow-x-auto">
       <.table
         id="users"
         rows={@streams.users}
-        row_click={fn {_id, user} -> JS.navigate(~p"/admin/users/#{user.id}/edit") end}
+        row_click={fn {_id, user} -> JS.patch(~p"/admin/users/#{user.id}/edit?#{@params}") end}
       >
         <:col :let={{_id, user}} label={gettext("Email")}>{user.email}</:col>
         <:col :let={{_id, user}} label={gettext("Name")}>
@@ -63,12 +65,20 @@ defmodule TikiWeb.AdminLive.Users.Index do
         </:col>
 
         <:action :let={{_id, user}}>
-          <.link navigate={~p"/admin/users/#{user.id}/edit"}>
+          <.link patch={~p"/admin/users/#{user.id}/edit?#{@params}"}>
             {gettext("Edit")}
           </.link>
         </:action>
       </.table>
     </div>
+
+    <.pagination
+      id="users-pagination"
+      class="mt-4"
+      page={@page}
+      path={~p"/admin/users"}
+      params={@params}
+    />
 
     <.sheet :if={@live_action in [:edit, :new]} class="">
       <.sheet_content
@@ -76,7 +86,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
         id="user-form-sheet"
         side="right"
         class="w-full"
-        on_cancel={JS.navigate(~p"/admin/users")}
+        on_cancel={JS.patch(~p"/admin/users?#{@params}")}
       >
         <.live_component
           id="user-form-component"
@@ -84,6 +94,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
           user={@user}
           action={@live_action}
           current_user={@current_user}
+          patch={~p"/admin/users?#{@params}"}
         />
       </.sheet_content>
     </.sheet>
@@ -93,13 +104,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
     with :ok <- Tiki.Policy.authorize(:tiki_admin, socket.assigns.current_user) do
-      users = Accounts.list_users(limit: @list_limit)
-      search_form = to_form(%{"query" => ""})
-
-      {:ok,
-       socket
-       |> assign(:search_form, search_form)
-       |> stream(:users, users)}
+      {:ok, socket}
     else
       {:error, :unauthorized} ->
         {:ok,
@@ -120,16 +125,22 @@ defmodule TikiWeb.AdminLive.Users.Index do
      |> apply_action(socket.assigns.live_action, params)}
   end
 
-  def apply_action(socket, :index, _params), do: assign(socket, :page_title, gettext("Users"))
-
-  def apply_action(socket, :new, _params) do
+  def apply_action(socket, :index, params) do
     socket
+    |> assign(:page_title, gettext("Users"))
+    |> load_users(params)
+  end
+
+  def apply_action(socket, :new, params) do
+    socket
+    |> load_users(params)
     |> assign(:page_title, gettext("New User"))
     |> assign(:user, %Tiki.Accounts.User{})
   end
 
-  def apply_action(socket, :edit, %{"id" => id}) do
+  def apply_action(socket, :edit, %{"id" => id} = params) do
     socket
+    |> load_users(Map.delete(params, "id"))
     |> assign(:page_title, gettext("Edit User"))
     |> assign(:user, Accounts.get_user!(id))
   end
@@ -140,20 +151,18 @@ defmodule TikiWeb.AdminLive.Users.Index do
   end
 
   @impl true
-  def handle_event("search", %{"query" => query}, socket) do
-    search_form = to_form(%{"query" => query})
+  def handle_event("search", params, socket) do
+    # a new search starts on the first page
+    params = params |> list_url_params() |> Map.delete("page")
+    {:noreply, push_patch(socket, to: ~p"/admin/users?#{params}")}
+  end
 
-    # Get initial list of users based on search query
-    users =
-      if query && query != "" do
-        Accounts.search_users(query)
-      else
-        Accounts.list_users(limit: @list_limit)
-      end
+  defp load_users(socket, params) do
+    params = list_url_params(params)
+    page = Accounts.list_users(socket.assigns.current_scope, params, page_size: @page_size)
 
-    {:noreply,
-     socket
-     |> assign(:search_form, search_form)
-     |> stream(:users, users, reset: true)}
+    socket
+    |> assign(params: params)
+    |> stream_page(:users, page)
   end
 end

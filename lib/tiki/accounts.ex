@@ -6,31 +6,63 @@ defmodule Tiki.Accounts do
   import Ecto.Query, warn: false
   alias Tiki.Repo
 
-  alias Tiki.Accounts.{User, UserToken, UserNotifier}
+  alias Tiki.Accounts.{Scope, User, UserToken, UserNotifier}
 
   use Gettext, backend: TikiWeb.Gettext
 
   @doc """
-  Lists all users.
+  Lists users, one page at a time. Only site admins see users; for anyone else
+  the list is empty.
 
-  Options:
-    * `:limit` - The maximum number of users to return.
-    * `:order_by` - Field to order by (default: :inserted_at)
-    * `:order_direction` - Direction to order (:asc or :desc, default: :desc)
-    * `:preload` - List of associations to preload
+  Params: `q` (name, email or KTH id; ordered by best match), `page`.
+  Without `q`, newest first. Options: `:page_size`.
+
+  ## Examples
+
+      iex> list_users(scope, %{"q" => "adrian", "page" => "2"})
+      %Tiki.Repo.Page{entries: [%User{}, ...], page: 2, total_count: 61}
   """
-  def list_users(opts \\ []) do
-    limit = Keyword.get(opts, :limit, nil)
-    order_by = Keyword.get(opts, :order_by, :inserted_at)
-    order_direction = Keyword.get(opts, :order_direction, :desc)
-    preload = Keyword.get(opts, :preload, [])
-
+  def list_users(%Scope{} = scope, params \\ %{}, opts \\ []) do
     User
-    |> order_by([u], [{^order_direction, field(u, ^order_by)}])
-    |> limit(^limit)
-    |> preload(^preload)
-    |> Repo.all()
+    |> scope_users(scope)
+    |> filter_users(params)
+    |> order_users(params)
+    |> Repo.paginate(page: params["page"], page_size: opts[:page_size])
   end
+
+  defp scope_users(query, scope) do
+    if Tiki.Policy.authorize?(:tiki_admin, scope), do: query, else: where(query, false)
+  end
+
+  defp filter_users(query, %{"q" => term}) when is_binary(term) and term != "" do
+    where(
+      query,
+      [u],
+      fragment("? <% ?", ^term, u.full_name) or fragment("? <% ?", ^term, u.email) or
+        fragment("? <% ?", ^term, u.kth_id)
+    )
+  end
+
+  defp filter_users(query, _params), do: query
+
+  defp order_users(query, %{"q" => term}) when is_binary(term) and term != "" do
+    order_by(query, [u],
+      desc:
+        fragment(
+          "greatest(word_similarity(?, ?), word_similarity(?, ?), word_similarity(?, ?))",
+          ^term,
+          u.full_name,
+          ^term,
+          u.email,
+          ^term,
+          u.kth_id
+        ),
+      desc: u.inserted_at,
+      desc: u.id
+    )
+  end
+
+  defp order_users(query, _params), do: order_by(query, desc: :inserted_at, desc: :id)
 
   @doc """
   Searches users by email, first name, or last name.

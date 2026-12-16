@@ -47,6 +47,11 @@ defmodule TikiWeb.LiveHelpers do
     |> to_string()
   end
 
+  @doc "A number with the locale's thousands separator: 2 704 (sv), 2,704 (en)."
+  def format_number(number) do
+    Tiki.Cldr.Number.to_string!(number, locale: Gettext.get_locale(TikiWeb.Gettext))
+  end
+
   def format_sek(amount, opts \\ []) do
     locale = Keyword.get(opts, :locale, Gettext.get_locale(TikiWeb.Gettext))
     currency_digits = Keyword.get(opts, :currency_digits, :cash)
@@ -60,4 +65,26 @@ defmodule TikiWeb.LiveHelpers do
 
   defp cldr_opts(opts),
     do: [format: Keyword.get(opts, :format, :yMMMEd)] ++ Keyword.take(opts, [:locale])
+
+  @doc """
+  Streams the rows of a `Tiki.Repo.Page` as `name`, replacing the ones shown, and
+  assigns the page without them as `@page` for the count and `<.pagination>`. The
+  rows live in the stream only, so the LiveView doesn't keep them in memory.
+
+      socket |> stream_page(:users, Accounts.list_users(scope, params))
+  """
+  def stream_page(socket, name, %Tiki.Repo.Page{} = page) do
+    socket
+    |> assign(:page, %{page | entries: []})
+    |> stream(name, page.entries, reset: true)
+  end
+
+  @doc """
+  The URL params of a list, without Phoenix's `_target`/`_unused_*` form keys and
+  empty values, ready for `push_patch` or a list function. Contexts ignore keys
+  and values they don't know, so a broken URL still shows a list.
+  """
+  def list_url_params(params) do
+    Map.reject(params, fn {key, value} -> String.starts_with?(key, "_") or value in [nil, ""] end)
+  end
 end
