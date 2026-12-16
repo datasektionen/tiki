@@ -58,7 +58,7 @@ defmodule TikiWeb.Nav do
   tab AdminLive.Event.Edit, :edit, :event_edit
 
   tab AdminLive.Attendees.Index, :index, :event_attendees
-  tab AdminLive.Attendees.Show, :show, :event_attendees
+  tab AdminLive.Attendees.Index, :show, :event_attendees
   tab AdminLive.Attendees.CheckIn, :index, :check_in
   tab AdminLive.Attendees.FormAnswers, :index, :event_form_answers
   tab AdminLive.Orders.Show, :show, :event_attendees

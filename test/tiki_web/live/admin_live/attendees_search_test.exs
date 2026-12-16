@@ -8,8 +8,14 @@ defmodule TikiWeb.AdminLive.AttendeesSearchTest do
 
   setup :register_and_log_in_user
 
+  # the ticket ids of the rows, in order
+  defp row_ids(html) do
+    Regex.scan(~r|id="tickets-([0-9a-f-]{36})"|, html, capture: :all_but_first)
+    |> List.flatten()
+  end
+
   setup %{conn: conn, user: user} do
-    {order, _form} = paid_order_fixture([], 2)
+    {order, form} = paid_order_fixture([%{name: "Food", name_sv: "Mat", type: "text"}], 2)
     [named, other] = order.tickets
 
     {:ok, _} =
@@ -34,6 +40,7 @@ defmodule TikiWeb.AdminLive.AttendeesSearchTest do
       other: other,
       vip: vip,
       vip_ticket: vip_ticket,
+      form: form,
       conn: FormsLiveHelpers.as_team_admin(conn, user, event)
     }
   end
@@ -52,12 +59,15 @@ defmodule TikiWeb.AdminLive.AttendeesSearchTest do
     # the detail page keeps the search for the way back
     assert has_element?(
              view,
-             ~s|#tickets-#{ctx.named.id} a[href="/admin/events/#{ctx.event.id}/attendees/#{ctx.named.id}?q=Garbo"]|
+             ~s|a#tickets-#{ctx.named.id}[href="/admin/events/#{ctx.event.id}/attendees/#{ctx.named.id}?q=Garbo"]|
            )
   end
 
   test "the ticket type picker filters by ticket type", ctx do
     {:ok, view, _html} = live(ctx.conn, ~p"/admin/events/#{ctx.event}/attendees")
+    refute has_element?(view, "#ticket-types")
+
+    view |> element("#add-ticket-type-filter") |> render_click()
 
     view
     |> form("#attendee-search", %{ticket_type: ["", ctx.vip.id]})
@@ -66,6 +76,87 @@ defmodule TikiWeb.AdminLive.AttendeesSearchTest do
     assert has_element?(view, "#tickets-#{ctx.vip_ticket.id}")
     refute has_element?(view, "#tickets-#{ctx.named.id}")
     assert has_element?(view, ~s|#ticket-types input[value="#{ctx.vip.id}"][checked]|)
+  end
+
+  test "removing the ticket type chip removes its filter", ctx do
+    {:ok, view, _html} =
+      live(ctx.conn, ~p"/admin/events/#{ctx.event}/attendees?ticket_type=#{ctx.vip.id}")
+
+    refute has_element?(view, "#tickets-#{ctx.named.id}")
+
+    view |> element("#ticket-type-chip > button") |> render_click()
+
+    assert has_element?(view, "#tickets-#{ctx.named.id}")
+    refute has_element?(view, "#ticket-types")
+  end
+
+  test "filters from the filter menu, and removes them with their chip", ctx do
+    {:ok, view, _html} = live(ctx.conn, ~p"/admin/events/#{ctx.event}/attendees")
+
+    view |> element("#set-details-missing") |> render_click()
+
+    assert has_element?(view, "#details-chip")
+    assert has_element?(view, "#tickets-#{ctx.other.id}")
+    refute has_element?(view, "#tickets-#{ctx.named.id}")
+
+    view |> element("#details-chip button") |> render_click()
+
+    refute has_element?(view, "#details-chip")
+    assert has_element?(view, "#tickets-#{ctx.named.id}")
+  end
+
+  test "sorts by a column header: ascending, descending, then newest first", ctx do
+    {:ok, view, _html} = live(ctx.conn, ~p"/admin/events/#{ctx.event}/attendees")
+    # the VIP ticket was bought last
+    assert hd(row_ids(render(view))) == ctx.vip_ticket.id
+
+    header = ~s|[role=columnheader][data-column="purchased"] a|
+
+    view |> element(header) |> render_click()
+    assert List.last(row_ids(render(view))) == ctx.vip_ticket.id
+
+    view |> element(header) |> render_click()
+    assert hd(row_ids(render(view))) == ctx.vip_ticket.id
+  end
+
+  test "the column picker shows the form's questions as columns", ctx do
+    # (the fixture's ticket types are in other events)
+    ctx.vip |> Ecto.Changeset.change(form_id: ctx.form.id) |> Tiki.Repo.update!()
+
+    [question] =
+      Tiki.Forms.list_event_questions(Tiki.FormsFixtures.manager_scope(ctx.event), ctx.event)
+
+    column = ~s|[role=columnheader][data-column="q#{question.id}"]|
+
+    {:ok, view, _html} = live(ctx.conn, ~p"/admin/events/#{ctx.event}/attendees")
+    refute has_element?(view, column)
+
+    view |> element(~s|#columns-panel a[href*="q#{question.id}"]|) |> render_click()
+    assert has_element?(view, column)
+  end
+
+  test "a row opens the ticket in a sheet over the list", ctx do
+    {:ok, view, _html} = live(ctx.conn, ~p"/admin/events/#{ctx.event}/attendees?q=Garbo")
+    refute has_element?(view, "#ticket-sheet")
+
+    view |> element("#tickets-#{ctx.named.id}") |> render_click()
+
+    assert has_element?(view, "#ticket-sheet #change-ticket-type-form")
+    # the list stays as it was behind it
+    assert has_element?(view, "#tickets-#{ctx.named.id}")
+    refute has_element?(view, "#tickets-#{ctx.other.id}")
+  end
+
+  test "changing the ticket type in the sheet updates the row", ctx do
+    {:ok, view, _html} =
+      live(ctx.conn, ~p"/admin/events/#{ctx.event}/attendees/#{ctx.named.id}")
+
+    view
+    |> form("#change-ticket-type-form", %{ticket_type_id: ctx.vip.id})
+    |> render_submit()
+
+    assert Tiki.Orders.get_ticket!(ctx.named.id).ticket_type_id == ctx.vip.id
+    assert has_element?(view, "#tickets-#{ctx.named.id}", Tiki.Localizer.localize(ctx.vip).name)
   end
 
   test "new purchases wait behind a button instead of moving the list", ctx do

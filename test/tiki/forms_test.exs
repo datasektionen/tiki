@@ -566,6 +566,34 @@ defmodule Tiki.FormsTest do
     end
   end
 
+  describe "list_event_questions/2" do
+    test "lists the questions of the forms the event's ticket types use, not archived ones" do
+      event = Tiki.EventsFixtures.event_fixture()
+      batch = Tiki.TicketsFixtures.ticket_batch_fixture(%{event: event})
+      ticket_type = Tiki.TicketsFixtures.ticket_type_fixture(%{ticket_batch_id: batch.id})
+
+      form =
+        form_fixture(%{
+          questions: [
+            %{name: "Food", name_sv: "Mat", type: "text"},
+            %{name: "Old", name_sv: "Gammal", type: "text"}
+          ]
+        })
+
+      _unused = form_fixture(%{questions: [%{name: "Unused", name_sv: "Oanvänd", type: "text"}]})
+      ticket_type |> Ecto.Changeset.change(form_id: form.id) |> Repo.update!()
+
+      [food, old] = Tiki.Forms.get_form!(form.id).questions
+      archive_question!(old)
+
+      assert [%{id: id}] = Tiki.Forms.list_event_questions(manager_scope(event), event)
+      assert id == food.id
+
+      outsider = Tiki.Accounts.Scope.for_user(Tiki.AccountsFixtures.user_fixture())
+      assert Tiki.Forms.list_event_questions(outsider, event) == []
+    end
+  end
+
   describe "authorization" do
     setup do
       form = form_fixture()

@@ -198,7 +198,7 @@ defmodule TikiWeb.Router do
           live "/attendees/form-answers", Attendees.FormAnswers, :index
 
           # live "/contact", Contact.Index, :index
-          live "/attendees/:ticket_id", Attendees.Show, :show
+          live "/attendees/:ticket_id", Attendees.Index, :show
           live "/orders/:order_id", Orders.Show, :show
 
           # Check-in
