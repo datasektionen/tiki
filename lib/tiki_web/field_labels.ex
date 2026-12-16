@@ -19,6 +19,7 @@ defmodule TikiWeb.FieldLabels do
   alias Tiki.Tickets.TicketType
 
   @stockholm "In 'Europe/Stockholm' timezone"
+  @time_slot "For events with multiple time slots or days. In 'Europe/Stockholm' timezone"
 
   @fields %{
     Event => [
@@ -26,8 +27,8 @@ defmodule TikiWeb.FieldLabels do
       end_time: {"Event end time", @stockholm},
       location: "Location",
       image_url: "Event cover image",
-      is_hidden: {"Hidden event", "The event will only be accessable using a direct link"},
-      max_order_size: "Max tickets per order",
+      is_hidden: {"Hidden event", "The event will only be accessible using a direct link"},
+      max_order_size: {"Max tickets per order", "Leave blank for unlimited"},
       default_form: "Default signup form"
     ],
     TicketBatch => [
@@ -35,16 +36,18 @@ defmodule TikiWeb.FieldLabels do
       parent_batch: "Parent batch"
     ],
     TicketType => [
-      start_time: {"Start time", @stockholm},
-      end_time: {"End time", @stockholm},
+      start_time: {"Start time", @time_slot},
+      end_time: {"End time", @time_slot},
       form: "Signup form",
-      purchasable: "Purchasable",
+      purchasable: {"Purchasable", "Uncheck to hide the ticket type from the checkout"},
       purchase_limit: {"Max number of tickets per order", "Leave blank for unlimited"},
-      price: "Price",
+      price: {"Price (kr)", "Set to 0 for free tickets"},
       release_time:
         {"Release time",
-         "In 'Europe/Stockholm' timezone. Leave blank to make immediately available"},
-      expire_time: {"Purchase deadline", "In 'Europe/Stockholm' timezone. Leave blank for none"},
+         "When the ticket type goes on sale. In 'Europe/Stockholm' timezone. Leave blank to sell immediately"},
+      expire_time:
+        {"Purchase deadline",
+         "When sales of the ticket type close. In 'Europe/Stockholm' timezone. Leave blank for none"},
       ticket_batch: "Ticket batch",
       restricted:
         {"Requires promo code",

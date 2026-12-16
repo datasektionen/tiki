@@ -61,7 +61,7 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
         />
 
         <.input
-          :if={@event.default_form_id != nil}
+          :if={@forms != [] and @event.default_form_id != nil}
           field={@form[:form_id]}
           type="select"
           label={FieldLabels.label(TicketType, :form)}
@@ -70,7 +70,7 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
         />
 
         <.input
-          :if={@event.default_form_id == nil}
+          :if={@forms != [] and @event.default_form_id == nil}
           field={@form[:form_id]}
           type="select"
           label={FieldLabels.label(TicketType, :form)}
@@ -78,31 +78,52 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
           prompt={gettext("Select a form")}
         />
 
+        <.alert :if={@forms == []} variant="destructive" id="no-forms">
+          <.alert_title>{gettext("This event has no forms")}</.alert_title>
+          <.alert_description>
+            <p>{gettext("Ticket types must have a signup form. Create a form first.")}</p>
+            <.link
+              id="no-forms-create"
+              navigate={~p"/admin/events/#{@event}/forms/new"}
+              class="mt-2 inline-block font-medium underline"
+            >
+              {gettext("Create form")}
+            </.link>
+          </.alert_description>
+        </.alert>
+
         <.input
           field={@form[:purchasable]}
           type="checkbox"
           label={FieldLabels.label(TicketType, :purchasable)}
+          description={FieldLabels.description(TicketType, :purchasable)}
         />
-        <.input
-          field={@form[:purchase_limit]}
-          type="text"
-          label={FieldLabels.label(TicketType, :purchase_limit)}
-          description={FieldLabels.description(TicketType, :purchase_limit)}
-        />
-
-        <.input field={@form[:price]} type="number" label={FieldLabels.label(TicketType, :price)} />
         <.input
           field={@form[:release_time]}
           type="datetime-local"
           label={FieldLabels.label(TicketType, :release_time)}
           description={FieldLabels.description(TicketType, :release_time)}
         />
-
         <.input
           field={@form[:expire_time]}
           type="datetime-local"
           label={FieldLabels.label(TicketType, :expire_time)}
           description={FieldLabels.description(TicketType, :expire_time)}
+        />
+
+        <.input
+          field={@form[:price]}
+          type="number"
+          min="0"
+          label={FieldLabels.label(TicketType, :price)}
+          description={FieldLabels.description(TicketType, :price)}
+        />
+        <.input
+          field={@form[:purchase_limit]}
+          type="number"
+          min="1"
+          label={FieldLabels.label(TicketType, :purchase_limit)}
+          description={FieldLabels.description(TicketType, :purchase_limit)}
         />
 
         <.input
