@@ -3,6 +3,12 @@ defmodule TikiWeb.ComponentHelpers do
   import Phoenix.Component
 
   @doc """
+  Joins a list of classes, dropping `nil` and `false`. When two Tailwind
+  classes conflict, the later one wins.
+  """
+  def classes(input), do: TwMerge.merge(input)
+
+  @doc """
   Prepare input assigns for use in a form. Extract required attribute from the Form.Field struct and update current assigns.
   """
   def prepare_assign(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do

@@ -72,7 +72,7 @@ defmodule Tiki.MixProject do
       {:eqrcode, "~> 0.2.0"},
       {:tailwind_formatter, "~> 0.4.0", only: [:dev, :test, :docs], runtime: false},
       {:ex_doc, "~> 0.27", only: :dev, runtime: false},
-      {:tails, "~> 0.1"},
+      {:tw_merge, "~> 0.1"},
       {:mjml, "~> 5.0"},
       {:oban, "~> 2.18"},
       {:fun_with_flags, "~> 1.0"},

@@ -29,6 +29,8 @@ defmodule Tiki.Application do
         Tiki.Presence,
         # Start Finch
         {Finch, name: Tiki.Finch},
+        # Caches merged Tailwind classes for components
+        TwMerge.Cache,
         # Start the Endpoint (http/https)
         TikiWeb.Endpoint,
         {Cluster.Supervisor, [[app: topology]]},
