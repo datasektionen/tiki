@@ -73,7 +73,7 @@ msgstr ""
 msgid "Event"
 msgstr ""
 
-#: lib/tiki_web/components/sidebar.ex:103
+#: lib/tiki_web/components/sidebar.ex:115
 #, elixir-autogen, elixir-format
 msgid "Live status"
 msgstr ""
@@ -136,12 +136,12 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:145
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:173
 #: lib/tiki_web/live/admin_live/event/index.ex:121
-#: lib/tiki_web/live/admin_live/event/show.ex:196
+#: lib/tiki_web/live/admin_live/event/show.ex:206
 #, elixir-autogen, elixir-format
 msgid "Date"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:144
 #: lib/tiki_web/live/admin_live/event/index.ex:120
 #: lib/tiki_web/live/event_live/index.ex:111
@@ -150,14 +150,14 @@ msgid "Location"
 msgstr ""
 
 #: lib/tiki_web/components/attendee_form.ex:25
-#: lib/tiki_web/field_labels.ex:82
-#: lib/tiki_web/field_labels.ex:86
+#: lib/tiki_web/field_labels.ex:85
+#: lib/tiki_web/field_labels.ex:89
 #: lib/tiki_web/live/admin_live/attendees/show.ex:201
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:143
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:167
 #: lib/tiki_web/live/admin_live/event/form_component.ex:29
 #: lib/tiki_web/live/admin_live/event/index.ex:119
-#: lib/tiki_web/live/admin_live/event/show.ex:193
+#: lib/tiki_web/live/admin_live/event/show.ex:203
 #: lib/tiki_web/live/admin_live/forms/form.ex:17
 #: lib/tiki_web/live/admin_live/forms/index.ex:23
 #: lib/tiki_web/live/admin_live/orders/show.ex:15
@@ -169,7 +169,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/team/members.ex:59
 #: lib/tiki_web/live/admin_live/team/show.ex:20
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:28
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:33
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:35
 #: lib/tiki_web/live/admin_live/users/index.ex:47
 #: lib/tiki_web/live/order_live/attendees.ex:267
 #: lib/tiki_web/live/order_live/show.ex:93
@@ -225,25 +225,25 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:86
+#: lib/tiki_web/field_labels.ex:89
 #: lib/tiki_web/live/admin_live/event/form_component.ex:38
 #: lib/tiki_web/live/admin_live/forms/form.ex:22
 #: lib/tiki_web/live/admin_live/forms/form.ex:116
 #: lib/tiki_web/live/admin_live/team/form.ex:18
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:43
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:45
 #, elixir-autogen, elixir-format
 msgid "Description"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/event/edit.ex:21
 #: lib/tiki_web/live/admin_live/event/index.ex:38
-#: lib/tiki_web/live/admin_live/event/show.ex:93
-#: lib/tiki_web/live/admin_live/event/show.ex:110
+#: lib/tiki_web/live/admin_live/event/show.ex:102
+#: lib/tiki_web/live/admin_live/event/show.ex:119
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Edit event"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:89
+#: lib/tiki_web/live/admin_live/event/form_component.ex:91
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Save event"
 msgstr ""
@@ -266,7 +266,7 @@ msgstr ""
 
 #: lib/tiki_web/live/admin_live/event/edit.ex:39
 #: lib/tiki_web/live/admin_live/event/edit.ex:130
-#: lib/tiki_web/live/admin_live/event/form_component.ex:95
+#: lib/tiki_web/live/admin_live/event/form_component.ex:97
 #, elixir-autogen, elixir-format
 msgid "Delete event"
 msgstr ""
@@ -281,24 +281,24 @@ msgstr ""
 msgid "Deleted event"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:190
+#: lib/tiki_web/live/admin_live/event/form_component.ex:192
 #, elixir-autogen, elixir-format
 msgid "Event created successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:175
+#: lib/tiki_web/live/admin_live/event/form_component.ex:177
 #, elixir-autogen, elixir-format
 msgid "Event updated successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/form_component.ex:89
+#: lib/tiki_web/live/admin_live/event/form_component.ex:91
 #: lib/tiki_web/live/admin_live/forms/form.ex:231
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:97
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:73
 #: lib/tiki_web/live/admin_live/team/form.ex:26
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:33
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:44
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:122
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:161
 #: lib/tiki_web/live/admin_live/users/form_component.ex:87
 #: lib/tiki_web/live/order_live/attendees.ex:146
 #, elixir-autogen, elixir-format
@@ -380,7 +380,7 @@ msgstr ""
 msgid "All teams"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/show.ex:165
+#: lib/tiki_web/live/admin_live/event/show.ex:174
 #, elixir-autogen, elixir-format
 msgid "Current visitors"
 msgstr ""
@@ -409,7 +409,7 @@ msgid "Please select a team to get started."
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:154
-#: lib/tiki_web/live/admin_live/event/show.ex:180
+#: lib/tiki_web/live/admin_live/event/show.ex:190
 #, elixir-autogen, elixir-format
 msgid "Recent orders"
 msgstr ""
@@ -420,7 +420,7 @@ msgid "Select a team"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:70
-#: lib/tiki_web/live/admin_live/event/show.ex:139
+#: lib/tiki_web/live/admin_live/event/show.ex:148
 #, elixir-autogen, elixir-format
 msgid "Tickets sold"
 msgstr ""
@@ -436,12 +436,12 @@ msgid "Total events"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:104
-#: lib/tiki_web/live/admin_live/event/show.ex:152
+#: lib/tiki_web/live/admin_live/event/show.ex:161
 #, elixir-autogen, elixir-format
 msgid "Total sales"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/show.ex:86
+#: lib/tiki_web/live/admin_live/event/show.ex:95
 #, elixir-autogen, elixir-format
 msgid "View event page"
 msgstr ""
@@ -455,7 +455,7 @@ msgid "from last month"
 msgstr ""
 
 #: lib/tiki_web/components/attendee_form.ex:29
-#: lib/tiki_web/field_labels.ex:108
+#: lib/tiki_web/field_labels.ex:111
 #: lib/tiki_web/live/account_live/settings.ex:22
 #: lib/tiki_web/live/admin_live/attendees/show.ex:202
 #: lib/tiki_web/live/admin_live/orders/show.ex:16
@@ -550,7 +550,7 @@ msgid "New batch"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/ticket/index.ex:33
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:235
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:274
 #, elixir-autogen, elixir-format
 msgid "New ticket type"
 msgstr ""
@@ -575,7 +575,7 @@ msgstr ""
 msgid "New Ticket Batch"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/index.ex:196
+#: lib/tiki_web/live/admin_live/ticket/index.ex:193
 #, elixir-autogen, elixir-format
 msgid "New Ticket type"
 msgstr ""
@@ -587,7 +587,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/team/members.ex:71
 #: lib/tiki_web/live/admin_live/team/show.ex:32
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:54
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:132
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:171
 #, elixir-autogen, elixir-format
 msgid "Are you sure?"
 msgstr ""
@@ -612,13 +612,13 @@ msgstr ""
 msgid "Delete batch"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:134
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:173
 #, elixir-autogen, elixir-format
 msgid "Delete ticket type"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:53
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:131
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:170
 #, elixir-autogen, elixir-format
 msgid "Deleting..."
 msgstr ""
@@ -628,7 +628,7 @@ msgstr ""
 msgid "Edit batch"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:234
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:273
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Edit ticket type"
 msgstr ""
@@ -638,12 +638,11 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Number of tickets"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
 #: lib/tiki_web/live/admin_live/attendees/show.ex:203
 #: lib/tiki_web/live/admin_live/orders/show.ex:17
 #, elixir-autogen, elixir-format
@@ -655,17 +654,17 @@ msgstr ""
 msgid "Promo code"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Purchasable"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Purchase deadline"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #: lib/tiki_web/live/admin_live/releases/index.ex:35
 #, elixir-autogen, elixir-format
 msgid "Release time"
@@ -676,28 +675,28 @@ msgstr ""
 msgid "Save batch"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:123
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:162
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Save ticket type"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Ticket batch"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:213
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:252
 #, elixir-autogen, elixir-format
 msgid "Ticket type created successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:173
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:212
 #, elixir-autogen, elixir-format
 msgid "Ticket type deleted successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:200
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:239
 #, elixir-autogen, elixir-format
 msgid "Ticket type updated successfully"
 msgstr ""
@@ -829,7 +828,7 @@ msgstr ""
 msgid "Forms"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:104
+#: lib/tiki_web/field_labels.ex:107
 #, elixir-autogen, elixir-format
 msgid "Long text"
 msgstr ""
@@ -839,7 +838,7 @@ msgstr ""
 msgid "Manage forms for your event."
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:106
+#: lib/tiki_web/field_labels.ex:109
 #, elixir-autogen, elixir-format
 msgid "Multiple select"
 msgstr ""
@@ -864,12 +863,12 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Question"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Question Type"
 msgstr ""
@@ -880,7 +879,7 @@ msgstr ""
 msgid "Questions"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #: lib/tiki_web/live/order_live/attendees.ex:232
 #, elixir-autogen, elixir-format
 msgid "Required"
@@ -896,12 +895,12 @@ msgstr ""
 msgid "Save team"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:105
+#: lib/tiki_web/field_labels.ex:108
 #, elixir-autogen, elixir-format
 msgid "Select"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:103
+#: lib/tiki_web/field_labels.ex:106
 #, elixir-autogen, elixir-format
 msgid "Text"
 msgstr ""
@@ -1093,7 +1092,7 @@ msgstr ""
 msgid "Open main menu"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/index.ex:274
+#: lib/tiki_web/live/admin_live/ticket/index.ex:271
 #, elixir-autogen, elixir-format
 msgid "Add ticket"
 msgstr ""
@@ -1114,11 +1113,12 @@ msgid "Create a new batch to get started."
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/ticket/index.ex:54
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:147
 #, elixir-autogen, elixir-format
 msgid "Create batch"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Default signup form"
 msgstr ""
@@ -1128,7 +1128,7 @@ msgstr ""
 msgid "Don't have an account?"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "End time"
 msgstr ""
@@ -1154,7 +1154,7 @@ msgid "Register for an account"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/event/form_component.ex:57
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:76
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:78
 #, elixir-autogen, elixir-format
 msgid "Select a form"
 msgstr ""
@@ -1174,12 +1174,12 @@ msgstr ""
 msgid "Sign up"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Signup form"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Start time"
 msgstr ""
@@ -1200,7 +1200,7 @@ msgstr ""
 msgid "for an account now."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/index.ex:217
+#: lib/tiki_web/live/admin_live/ticket/index.ex:214
 #, elixir-autogen, elixir-format
 msgid "tickets"
 msgstr ""
@@ -1220,7 +1220,7 @@ msgstr ""
 msgid "Developed by Adrian Salamon."
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:393
+#: lib/tiki_web/components/core_components.ex:395
 #, elixir-autogen, elixir-format
 msgid "Accepts"
 msgstr ""
@@ -1232,7 +1232,7 @@ msgstr ""
 msgid "Edit team"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Event cover image"
 msgstr ""
@@ -1278,7 +1278,7 @@ msgstr ""
 msgid "Team updated successfully"
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:386
+#: lib/tiki_web/components/core_components.ex:388
 #, elixir-autogen, elixir-format
 msgid "Upload a file"
 msgstr ""
@@ -1294,7 +1294,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/event/edit.ex:59
 #: lib/tiki_web/live/admin_live/event/import.ex:39
 #: lib/tiki_web/live/admin_live/event/index.ex:26
-#: lib/tiki_web/live/admin_live/event/show.ex:32
+#: lib/tiki_web/live/admin_live/event/show.ex:33
 #: lib/tiki_web/live/admin_live/event/status.ex:28
 #: lib/tiki_web/live/admin_live/forms/form.ex:255
 #: lib/tiki_web/live/admin_live/forms/form.ex:278
@@ -1336,17 +1336,17 @@ msgstr ""
 msgid "You are not authorized to do that."
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:389
+#: lib/tiki_web/components/core_components.ex:391
 #, elixir-autogen, elixir-format
 msgid "or drag and drop"
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:393
+#: lib/tiki_web/components/core_components.ex:395
 #, elixir-autogen, elixir-format
 msgid "up to"
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:405
+#: lib/tiki_web/components/core_components.ex:407
 #, elixir-autogen, elixir-format
 msgid "uploaded"
 msgstr ""
@@ -1361,12 +1361,12 @@ msgstr ""
 msgid "Manage a ticket batch for this event. Ticket batches are not visible to the public, but can be used to group ticket types together, and set group limits. Ticket batches can be arbitrarily nested."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:16
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:18
 #, elixir-autogen, elixir-format
 msgid "Manage ticket types for your event. Each ticket type needs to be assigned to a batch before they can be created."
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Parent batch"
 msgstr ""
@@ -1397,18 +1397,19 @@ msgstr ""
 msgid "Your tickets"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:95
+#: lib/tiki_web/field_labels.ex:98
+#: lib/tiki_web/field_labels.ex:98
 #, elixir-autogen, elixir-format
 msgid "Leave blank for unlimited"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Max number of tickets per order"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Max tickets per order"
 msgstr ""
@@ -1439,14 +1440,9 @@ msgstr ""
 msgid "Ticket releases at"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Hidden event"
-msgstr ""
-
-#: lib/tiki_web/field_labels.ex:95
-#, elixir-autogen, elixir-format
-msgid "The event will only be accessable using a direct link"
 msgstr ""
 
 #: lib/tiki_web/controllers/page_html/about.html.heex:88
@@ -1884,22 +1880,10 @@ msgstr ""
 msgid "Events and logs"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:95
-#: lib/tiki_web/field_labels.ex:95
-#: lib/tiki_web/field_labels.ex:95
-#: lib/tiki_web/field_labels.ex:95
+#: lib/tiki_web/field_labels.ex:98
+#: lib/tiki_web/field_labels.ex:98
 #, elixir-autogen, elixir-format
 msgid "In 'Europe/Stockholm' timezone"
-msgstr ""
-
-#: lib/tiki_web/field_labels.ex:95
-#, elixir-autogen, elixir-format
-msgid "In 'Europe/Stockholm' timezone. Leave blank for none"
-msgstr ""
-
-#: lib/tiki_web/field_labels.ex:95
-#, elixir-autogen, elixir-format
-msgid "In 'Europe/Stockholm' timezone. Leave blank to make immediately available"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/orders/show.ex:33
@@ -1942,7 +1926,7 @@ msgstr ""
 msgid "Form"
 msgstr ""
 
-#: lib/tiki_web/components/sidebar.ex:115
+#: lib/tiki_web/components/sidebar.ex:103
 #: lib/tiki_web/live/admin_live/attendees/form_answers.ex:14
 #, elixir-autogen, elixir-format
 msgid "Form answers"
@@ -2109,12 +2093,12 @@ msgstr ""
 msgid "Event dates"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Event end time"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Event start time"
 msgstr ""
@@ -2216,7 +2200,7 @@ msgstr ""
 msgid "New release"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Open time"
 msgstr ""
@@ -2596,22 +2580,22 @@ msgstr ""
 msgid "ticket type is already set to this value"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Purchase window (minutes)"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Signup window (minutes)"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:95
+#: lib/tiki_web/field_labels.ex:98
 #, elixir-autogen, elixir-format
 msgid "Time users have to purchase allocated tickets."
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:95
+#: lib/tiki_web/field_labels.ex:98
 #, elixir-autogen, elixir-format
 msgid "Time users have to signup before tickets are allocated."
 msgstr ""
@@ -3015,12 +2999,12 @@ msgid_plural "The organizer needs some details for each of your tickets. You can
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Allow \"Other\""
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:107
+#: lib/tiki_web/field_labels.ex:110
 #, elixir-autogen, elixir-format
 msgid "Checkbox"
 msgstr ""
@@ -3122,7 +3106,7 @@ msgstr ""
 msgid "Translations are currently disabled."
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Code"
 msgstr ""
@@ -3153,7 +3137,7 @@ msgstr ""
 msgid "One or more of the selected tickets are not available"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:95
+#: lib/tiki_web/field_labels.ex:98
 #, elixir-autogen, elixir-format
 msgid "Optional, only shown to admins."
 msgstr ""
@@ -3164,7 +3148,7 @@ msgid "Promo code saved"
 msgstr ""
 
 #: lib/tiki_web/components/sidebar.ex:133
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #: lib/tiki_web/live/admin_live/event/import_preview.ex:242
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:16
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:136
@@ -3177,7 +3161,7 @@ msgstr ""
 msgid "Promo codes unlock ticket types that require a code. One code can unlock several ticket types."
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:82
+#: lib/tiki_web/field_labels.ex:85
 #, elixir-autogen, elixir-format
 msgid "Requires promo code"
 msgstr ""
@@ -3232,7 +3216,7 @@ msgstr ""
 msgid "Visible to everyone"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:95
+#: lib/tiki_web/field_labels.ex:98
 #, elixir-autogen, elixir-format
 msgid "Hidden for buyers without a valid promo code for the ticket type."
 msgstr ""
@@ -3242,7 +3226,7 @@ msgstr ""
 msgid "Documentation"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/show.ex:126
+#: lib/tiki_web/live/admin_live/event/show.ex:135
 #, elixir-autogen, elixir-format
 msgid "Export spec"
 msgstr ""
@@ -3462,7 +3446,7 @@ msgstr ""
 msgid "Event default form (the standard form created with the event)"
 msgstr ""
 
-#: lib/tiki_web/field_labels.ex:95
+#: lib/tiki_web/field_labels.ex:98
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Time when release signup opens. In 'Europe/Stockholm' timezone."
 msgstr ""
@@ -3477,7 +3461,7 @@ msgstr ""
 msgid "Creates a new, hidden event with the same setup: details, forms, tickets, releases and promo codes. Attendees and orders are not copied."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/show.ex:116
+#: lib/tiki_web/live/admin_live/event/show.ex:125
 #, elixir-autogen, elixir-format
 msgid "Duplicate"
 msgstr ""
@@ -3492,7 +3476,7 @@ msgstr ""
 msgid "Duplicate event"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/event/show.ex:101
+#: lib/tiki_web/live/admin_live/event/show.ex:110
 #, elixir-autogen, elixir-format
 msgid "More actions"
 msgstr ""
@@ -3512,12 +3496,133 @@ msgstr ""
 msgid "This event has orders, so it can't be deleted. Orders and payments must be kept for bookkeeping."
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:365
+#: lib/tiki_web/components/core_components.ex:367
 #, elixir-autogen, elixir-format
 msgid "Current image"
 msgstr ""
 
-#: lib/tiki_web/components/core_components.ex:378
+#: lib/tiki_web/components/core_components.ex:380
 #, elixir-autogen, elixir-format
 msgid "Remove image"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:241
+#, elixir-autogen, elixir-format
+msgid "Add at least one batch and ticket type to start selling tickets."
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:290
+#, elixir-autogen, elixir-format
+msgid "Change event visibility"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:90
+#, elixir-autogen, elixir-format
+msgid "Create form"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:225
+#, elixir-autogen, elixir-format
+msgid "Create ticket batches"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:227
+#, elixir-autogen, elixir-format
+msgid "Create ticket types"
+msgstr ""
+
+#: lib/tiki_web/field_labels.ex:98
+#: lib/tiki_web/field_labels.ex:98
+#, elixir-autogen, elixir-format
+msgid "For events with multiple time slots or days. In 'Europe/Stockholm' timezone"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:236
+#, elixir-autogen, elixir-format
+msgid "Get started with your event"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:83
+#, elixir-autogen, elixir-format
+msgid "Hidden"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:272
+#, elixir-autogen, elixir-format
+msgid "Optional"
+msgstr ""
+
+#: lib/tiki_web/field_labels.ex:85
+#, elixir-autogen, elixir-format
+msgid "Price (kr)"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:135
+#, elixir-autogen, elixir-format
+msgid "Select a batch"
+msgstr ""
+
+#: lib/tiki_web/field_labels.ex:98
+#, elixir-autogen, elixir-format
+msgid "Set to 0 for free tickets"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:279
+#, elixir-autogen, elixir-format
+msgid "Set up promo codes for hidden ticket types"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:287
+#, elixir-autogen, elixir-format
+msgid "Set up releases"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:276
+#, elixir-autogen, elixir-format
+msgid "Set up signup forms"
+msgstr ""
+
+#: lib/tiki_web/field_labels.ex:98
+#, elixir-autogen, elixir-format
+msgid "The event will only be accessible using a direct link"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:139
+#, elixir-autogen, elixir-format
+msgid "This event has no batches"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:82
+#, elixir-autogen, elixir-format
+msgid "This event has no forms"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:141
+#, elixir-autogen, elixir-format
+msgid "Ticket types must belong to a batch. Create a batch first."
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:84
+#, elixir-autogen, elixir-format
+msgid "Ticket types must have a signup form. Create a form first."
+msgstr ""
+
+#: lib/tiki_web/field_labels.ex:98
+#, elixir-autogen, elixir-format
+msgid "Uncheck to hide the ticket type from the checkout"
+msgstr ""
+
+#: lib/tiki_web/field_labels.ex:98
+#, elixir-autogen, elixir-format
+msgid "When sales of the ticket type close. In 'Europe/Stockholm' timezone. Leave blank for none"
+msgstr ""
+
+#: lib/tiki_web/field_labels.ex:98
+#, elixir-autogen, elixir-format
+msgid "When the ticket type goes on sale. In 'Europe/Stockholm' timezone. Leave blank to sell immediately"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/event/show.ex:239
+#, elixir-autogen, elixir-format
+msgid "You're ready to sell tickets. Optional extras below."
 msgstr ""
