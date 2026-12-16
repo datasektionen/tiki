@@ -68,6 +68,14 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
                 {option_label}
               </.dropdown_item>
             <% end %>
+            <%= if @anonymized do %>
+              <.dropdown_label label={gettext("Form answers")} />
+              <p id="answers-anonymized-note" class="text-muted-foreground px-2 py-1.5">
+                {gettext("Anonymised on %{date}",
+                  date: time_to_string(Forms.anonymization_date(@event))
+                )}
+              </p>
+            <% end %>
             <%= if @answer_questions != [] do %>
               <.dropdown_label label={gettext("Form answers")} />
               <.dropdown_item
@@ -213,7 +221,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
        |> assign(event: event, params: nil, adding: MapSet.new())
        |> assign(anonymized: Tiki.Forms.anonymized?(event))
        |> assign(batch_tree: Tickets.list_batch_tree(event.id))
-       |> assign_questions(Forms.list_event_questions(socket.assigns.current_scope, event))
+       |> assign_questions(event_questions(socket.assigns.current_scope, event))
        |> assign(:page_title, gettext("Attendees"))
        |> assign_breadcrumbs([
          {"Dashboard", ~p"/admin"},
@@ -233,7 +241,9 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
   # The URL is the state, so other pages can link to e.g. ?ticket_type=<id>.
   # Opening a ticket only changes the sheet, the list stays as it is.
   def handle_params(params, _url, socket) do
-    list_params = params |> Map.drop(["event_id", "ticket_id"]) |> list_url_params()
+    # anonymised answers aren't linked to tickets any more
+    drop = if socket.assigns.anonymized, do: ["answer"], else: []
+    list_params = params |> Map.drop(["event_id", "ticket_id" | drop]) |> list_url_params()
 
     socket =
       if list_params == socket.assigns.params,
@@ -328,6 +338,11 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
   end
 
   ## Answers
+
+  # None once the answers are anonymised: they aren't linked to tickets any more.
+  defp event_questions(scope, event) do
+    if Forms.anonymized?(event), do: [], else: Forms.list_event_questions(scope, event)
+  end
 
   # The questions of the event's forms, as columns, and the ones to filter by.
   defp assign_questions(socket, questions) do
