@@ -90,4 +90,32 @@ defmodule TikiWeb.Forms.FormAnswersTest do
       assert has_element?(view, ~s|#question-#{question.id} a[href="#{path}"]|)
     end
   end
+
+  test "shows the 15 most common answers, and how many more there are", %{
+    conn: conn,
+    user: user
+  } do
+    {_ticket, form} = ticket_with_form_fixture([%{name: "Food", name_sv: "Mat", type: "text"}])
+    [food] = form.questions
+
+    for i <- 1..17 do
+      Tiki.Repo.insert!(%Tiki.Forms.Response{
+        form_id: form.id,
+        answers: [%Tiki.Forms.Answer{question_id: food.id, values: ["answer #{i}"]}]
+      })
+    end
+
+    event = Tiki.Events.get_event!(form.event_id)
+    conn = FormsLiveHelpers.as_team_admin(conn, user, event)
+
+    {:ok, view, _html} =
+      live(conn, ~p"/admin/events/#{event}/attendees/form-answers?form=#{form.id}")
+
+    links =
+      view |> render() |> LazyHTML.from_document() |> LazyHTML.query("#question-#{food.id} a")
+
+    assert Enum.count(links) == 15
+
+    assert has_element?(view, "#more-answers-#{food.id}", "2")
+  end
 end
