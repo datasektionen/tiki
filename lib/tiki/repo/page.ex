@@ -18,12 +18,4 @@ defmodule Tiki.Repo.Page do
         }
 
   @type t :: t(term)
-
-  @doc "The 1-based index of the first and last entry on the page, for \"51–100 of 140\"."
-  def range(%__MODULE__{entries: []}), do: {0, 0}
-
-  def range(%__MODULE__{} = page) do
-    first = (page.page - 1) * page.page_size + 1
-    {first, first + length(page.entries) - 1}
-  end
 end
