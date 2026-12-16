@@ -1,0 +1,322 @@
+defmodule TikiWeb.Component.DataTable do
+  @moduledoc """
+  The pieces of a list page with a table: the table itself, sortable headers, a
+  column picker, dropdowns, and the chips of the active filters. They render
+  what they're given; the page keeps the state in its URL params.
+  """
+  use TikiWeb.Component
+  import TikiWeb.Component.Button
+  import TikiWeb.Component.Icon
+
+  @doc ~S"""
+  A table of streamed rows. From `md` up the columns line up (one CSS grid, the
+  rows are subgrids), and the table scrolls sideways when the columns' minimum
+  widths don't fit, with the first column fixed. Below `md` every row is a card:
+  the first column on top, the others as `label value` lines.
+
+  Columns are maps with `:key`, `:label`, `:width` (a grid track, like
+  `"minmax(10rem, 1fr)"`) and `:sortable`. Sortable headers link to `path` with
+  the `params` and the next `sort`: ascending, descending, then the default.
+
+  ## Examples
+
+      <.data_table
+        id="tickets"
+        rows={@streams.tickets}
+        columns={@visible}
+        path={~p"/admin/events/#{@event}/attendees"}
+        params={@params}
+        row_patch={fn ticket -> ~p"/admin/events/#{@event}/attendees/#{ticket}" end}
+      >
+        <:cell :let={{column, ticket}}>{Map.get(ticket, column.key)}</:cell>
+        <:empty>No tickets</:empty>
+      </.data_table>
+  """
+  attr :id, :string, required: true, doc: "the id of the rows' stream container"
+  attr :rows, :any, required: true, doc: "a stream"
+  attr :columns, :list, required: true
+  attr :label, :string, default: nil, doc: "for screen readers"
+  attr :path, :string, required: true, doc: "the list's path, for the sort links"
+  attr :params, :map, default: %{}, doc: "the list's params; `sort` is `key` or `-key`"
+  attr :row_patch, :any, required: true, doc: "the path a row opens"
+  slot :cell, required: true, doc: "a cell, given `{column, row}`"
+  slot :empty
+
+  def data_table(assigns) do
+    assigns = assign(assigns, sort: assigns.params["sort"])
+
+    ~H"""
+    <div class="bg-card border-border overflow-x-auto rounded-xl border">
+      <div
+        role="table"
+        aria-label={@label}
+        class="md:grid md:w-full md:min-w-min md:grid-cols-[var(--table-cols)]"
+        style={"--table-cols: #{Enum.map_join(@columns, " ", & &1.width)}"}
+      >
+        <div
+          role="row"
+          class="border-border text-muted-foreground hidden border-b text-sm font-medium md:col-span-full md:grid md:grid-cols-subgrid"
+        >
+          <div
+            :for={{column, index} <- Enum.with_index(@columns)}
+            role="columnheader"
+            data-column={column.key}
+            aria-sort={aria_sort(sort_direction(@sort, column.key))}
+            class={["flex h-12 items-center px-4", index == 0 && "bg-card sticky left-0 z-10"]}
+          >
+            <.link
+              :if={column.sortable}
+              patch={url(@path, sort_params(@params, column.key))}
+              class="inline-flex items-center gap-1 hover:text-foreground"
+            >
+              {column.label}
+              <.icon
+                :if={sort_direction(@sort, column.key) == :asc}
+                name="hero-chevron-up-mini"
+                class="size-3.5"
+              />
+              <.icon
+                :if={sort_direction(@sort, column.key) == :desc}
+                name="hero-chevron-down-mini"
+                class="size-3.5"
+              />
+            </.link>
+            <span :if={!column.sortable} class="truncate">{column.label}</span>
+          </div>
+        </div>
+
+        <div
+          id={@id}
+          phx-update="stream"
+          role="rowgroup"
+          class="divide-border divide-y md:col-span-full md:grid md:grid-cols-subgrid"
+        >
+          <div
+            id={"#{@id}-empty"}
+            class="text-muted-foreground hidden p-6 text-center text-sm only:block md:col-span-full"
+          >
+            {render_slot(@empty)}
+          </div>
+          <.link
+            :for={{id, row} <- @rows}
+            id={id}
+            role="row"
+            patch={@row_patch.(row)}
+            class="group block p-4 hover:bg-muted/50 md:col-span-full md:grid md:grid-cols-subgrid md:p-0"
+          >
+            <%= for {column, index} <- Enum.with_index(@columns) do %>
+              <%!-- The fixed first column needs a background of its own to scroll
+                   over the others; the hover shade goes on top of it. --%>
+              <div
+                :if={index == 0}
+                role="cell"
+                class="bg-card relative flex min-w-0 items-center gap-2 [&>*]:relative before:absolute before:inset-0 before:content-[''] group-hover:before:bg-muted/50 md:sticky md:left-0 md:p-4"
+              >
+                {render_slot(@cell, {column, row})}
+              </div>
+              <div
+                :if={index > 0}
+                role="cell"
+                class="mt-1 flex min-w-0 items-baseline gap-2 text-sm md:mt-0 md:items-center md:p-4"
+              >
+                <span class="text-muted-foreground shrink-0 text-xs md:hidden">{column.label}</span>
+                {render_slot(@cell, {column, row})}
+              </div>
+            <% end %>
+          </.link>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp sort_direction("-" <> key, key), do: :desc
+  defp sort_direction(key, key), do: :asc
+  defp sort_direction(_sort, _key), do: nil
+
+  # the params after clicking the header of `key`: ascending, descending, then
+  # the default order; back on the first page
+  defp sort_params(params, key) do
+    params = Map.delete(params, "page")
+
+    case sort_direction(params["sort"], key) do
+      nil -> Map.put(params, "sort", key)
+      :asc -> Map.put(params, "sort", "-" <> key)
+      :desc -> Map.delete(params, "sort")
+    end
+  end
+
+  defp aria_sort(:asc), do: "ascending"
+  defp aria_sort(:desc), do: "descending"
+  defp aria_sort(nil), do: nil
+
+  @doc """
+  A button that opens a panel below it; clicking elsewhere closes it.
+  """
+  attr :id, :string, required: true
+  attr :align, :string, default: "left", values: ~w(left right)
+  attr :panel_class, :string, default: "w-56"
+  slot :trigger, required: true
+  slot :inner_block, required: true
+
+  def dropdown(assigns) do
+    ~H"""
+    <div id={@id} class="relative" phx-click-away={JS.hide(to: "##{@id}-panel")}>
+      <.button
+        type="button"
+        variant="outline"
+        class="h-10"
+        phx-click={JS.toggle(to: "##{@id}-panel")}
+      >
+        {render_slot(@trigger)}
+      </.button>
+      <div
+        id={"#{@id}-panel"}
+        class={[
+          "bg-background border-border absolute z-20 mt-1 hidden max-h-[28rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border p-1 text-sm shadow-md",
+          if(@align == "right", do: "right-0", else: "left-0"),
+          @panel_class
+        ]}
+      >
+        {render_slot(@inner_block)}
+      </div>
+    </div>
+    """
+  end
+
+  @doc """
+  An item in a dropdown, with a check when it's `active`. It's a button: give it
+  a `phx-click`.
+  """
+  attr :active, :boolean, default: false
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def dropdown_item(assigns) do
+    ~H"""
+    <button
+      type="button"
+      class="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left hover:bg-accent"
+      {@rest}
+    >
+      <span class="flex min-w-0 items-center gap-2">{render_slot(@inner_block)}</span>
+      <.icon :if={@active} name="hero-check-mini" class="size-4 shrink-0" />
+    </button>
+    """
+  end
+
+  @doc """
+  A heading for a group of dropdown items, with a line above it.
+  """
+  attr :label, :string, required: true
+
+  def dropdown_label(assigns) do
+    ~H"""
+    <div class="border-border my-1 border-t first:hidden"></div>
+    <p class="text-muted-foreground px-2 py-1 text-xs">{@label}</p>
+    """
+  end
+
+  @doc """
+  An active filter, `label: value`, with a button that removes it.
+  """
+  attr :id, :string, required: true
+  attr :label, :string, required: true
+  attr :value, :string, required: true
+  attr :on_remove, JS, required: true
+
+  def filter_chip(assigns) do
+    ~H"""
+    <span
+      id={@id}
+      class="border-input bg-background inline-flex h-8 items-center gap-1 rounded-md border pl-3 text-sm"
+    >
+      <span class="text-muted-foreground">{@label}:</span>
+      <span class="font-medium">{@value}</span>
+      <.remove_filter_button on_remove={@on_remove} />
+    </span>
+    """
+  end
+
+  @doc """
+  The × of a filter chip, also for chips with a picker of their own.
+  """
+  attr :on_remove, JS, required: true
+  attr :class, :string, default: "h-full px-2"
+
+  def remove_filter_button(assigns) do
+    ~H"""
+    <button
+      type="button"
+      phx-click={@on_remove}
+      aria-label={gettext("Remove filter")}
+      class={["text-muted-foreground flex items-center hover:text-foreground", @class]}
+    >
+      <.icon name="hero-x-mark-mini" class="size-4" />
+    </button>
+    """
+  end
+
+  @doc """
+  The columns a `cols` param (`email,q12`) shows: the first column always, then
+  the ones named, or the `default` keys without a `cols`.
+  """
+  def visible_columns([first | _] = columns, cols, default) do
+    keys =
+      case cols do
+        cols when is_binary(cols) and cols != "" -> String.split(cols, ",")
+        _ -> default
+      end
+
+    Enum.filter(columns, &(&1 == first or &1.key in keys))
+  end
+
+  @doc """
+  A dropdown with a checkbox for each column but the first, which is always
+  shown. Each links to `path` with the `params` and the `cols` param changed;
+  `default` are the keys shown without one (see `visible_columns/3`).
+  """
+  attr :id, :string, required: true
+  attr :columns, :list, required: true
+  attr :visible, :list, required: true
+  attr :default, :list, required: true
+  attr :path, :string, required: true
+  attr :params, :map, default: %{}
+
+  def column_picker(assigns) do
+    ~H"""
+    <.dropdown id={@id} align="right" panel_class="w-72">
+      <:trigger>
+        <.icon name="hero-view-columns-mini" class="size-4 sm:mr-1.5" />
+        <span class="sr-only sm:not-sr-only">{gettext("Columns")}</span>
+      </:trigger>
+      <.link
+        :for={column <- tl(@columns)}
+        patch={url(@path, cols_params(@params, @visible, @default, column.key))}
+        class="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
+      >
+        <span class={[
+          "border-primary flex size-4 shrink-0 items-center justify-center rounded-sm border",
+          column in @visible && "bg-primary text-primary-foreground"
+        ]}>
+          <.icon :if={column in @visible} name="hero-check-mini" class="size-3.5" />
+        </span>
+        <span class="truncate">{column.label}</span>
+      </.link>
+    </.dropdown>
+    """
+  end
+
+  # the params with the column `key` shown or hidden; no `cols` for the default
+  defp cols_params(params, [_first | visible], default, key) do
+    keys = Enum.map(visible, & &1.key)
+    keys = if key in keys, do: keys -- [key], else: keys ++ [key]
+
+    if Enum.sort(keys) == Enum.sort(default),
+      do: Map.delete(params, "cols"),
+      else: Map.put(params, "cols", Enum.join(keys, ","))
+  end
+
+  defp url(path, params) when params == %{}, do: path
+  defp url(path, params), do: path <> "?" <> URI.encode_query(params)
+end
