@@ -18,6 +18,7 @@ defmodule Tiki.Orders do
   alias Tiki.Orders.AuditLog
   alias Tiki.Tickets
   alias Tiki.Repo
+  alias Tiki.Forms.AnswerQuery
 
   alias Tiki.OrderHandler
   alias Tiki.Orders.CancelWorker
@@ -405,6 +406,13 @@ defmodule Tiki.Orders do
 
     * `q` - attendee name (trigram) or part of the email; best match first
     * `ticket_type` - ticket type ids, comma separated (`id1,id2`)
+    * `checked_in` - `yes` or `no`
+    * `details` - `filled` or `missing`
+    * `answer` - `%{question_id => [value]}` (`answer[96][]=a&answer[96][]=b`):
+      answered any of the values, for every question given. A value is an option
+      id, or the text of a free text (or "Other") answer, ignoring case.
+    * `sort` - a column, `-` first for descending: one of `attendee_sorts/0`, or
+      `q<question id>` for the answers (see `Tiki.Forms.AnswerQuery.order/2`)
     * `page` - page number, of `opts[:page_size]` rows
 
   ## Examples
@@ -449,6 +457,9 @@ defmodule Tiki.Orders do
       {"details", "missing"}, query ->
         where(query, [response: r], is_nil(r.id))
 
+      {"answer", by_question}, query ->
+        AnswerQuery.filter(query, by_question)
+
       _, query ->
         query
     end)
@@ -471,6 +482,48 @@ defmodule Tiki.Orders do
 
   def ticket_type_ids(_param), do: []
 
+  @doc """
+  Counts the answers to `questions` among the attendees matching `params` (see
+  `list_attendees/4`), as `%{question_id => [{value, label, count}]}`, most
+  common first. Every filter applies, also a question's own: choosing "No pork"
+  shows how many of those chose each option.
+
+    * select / multi select: each option that isn't archived, also with 0, its
+      id as `value`; then the "Other" answers, like free text.
+    * free text: each answer in lower case as `value`, its most common spelling
+      as `label`.
+
+  Labels are the questions' own, so pass localized questions for localized
+  labels. Empty unless the scope may view the event.
+  """
+  def count_answers(%Scope{} = scope, %Event{} = event, questions, params \\ %{}) do
+    rows =
+      tickets_query()
+      |> scope_attendees(scope, event)
+      |> filter_attendees(params)
+      |> AnswerQuery.count(Enum.map(questions, & &1.id))
+      |> Repo.all()
+      |> Enum.group_by(&elem(&1, 0), fn {_, value, label, count} -> {value, label, count} end)
+
+    Map.new(questions, &{&1.id, answer_counts(&1, Map.get(rows, &1.id, []))})
+  end
+
+  defp answer_counts(%{type: type} = question, rows) when type in [:select, :multi_select] do
+    by_value = Map.new(rows, fn {value, _label, count} -> {value, count} end)
+    option_ids = MapSet.new(question.options, &String.downcase(&1.id))
+
+    options =
+      for option <- question.options, Tiki.Forms.Option.active?(option) do
+        {option.id, option.label, Map.get(by_value, String.downcase(option.id), 0)}
+      end
+
+    others = Enum.reject(rows, &(elem(&1, 0) in option_ids))
+
+    Enum.sort_by(options, &elem(&1, 2), :desc) ++ Enum.sort_by(others, &elem(&1, 2), :desc)
+  end
+
+  defp answer_counts(_question, rows), do: Enum.sort_by(rows, &elem(&1, 2), :desc)
+
   @attendee_sorts ~w(name purchased ticket_type checked_in)
 
   @doc "The columns the attendee list can be sorted by, `-` first for descending."
@@ -478,11 +531,18 @@ defmodule Tiki.Orders do
 
   # A column header's sort wins; otherwise the best match when searching, else
   # the newest first.
-  defp order_attendees(query, %{"sort" => "-" <> field}) when field in @attendee_sorts,
-    do: order_by(query, ^by_column(:desc_nulls_last, field))
+  defp order_attendees(query, %{"sort" => sort} = params) when is_binary(sort) do
+    {direction, column} =
+      case sort do
+        "-" <> column -> {:desc_nulls_last, column}
+        column -> {:asc, column}
+      end
 
-  defp order_attendees(query, %{"sort" => field}) when field in @attendee_sorts,
-    do: order_by(query, ^by_column(:asc, field))
+    case by_column(direction, column) do
+      nil -> order_attendees(query, Map.delete(params, "sort"))
+      by_column -> order_by(query, ^(by_column ++ newest_first()))
+    end
+  end
 
   defp order_attendees(query, %{"q" => term}) when is_binary(term) and term != "" do
     order_by(query, [t, order: o, buyer: u, response: r],
@@ -492,17 +552,24 @@ defmodule Tiki.Orders do
     )
   end
 
-  defp order_attendees(query, _params),
-    do: order_by(query, [t, order: o], desc: o.inserted_at, desc: t.id)
+  defp order_attendees(query, _params), do: order_by(query, ^newest_first())
 
-  # By a column, then the newest first among equal values.
-  defp by_column(direction, field) do
-    [
-      {direction, column_value(field)},
-      desc: dynamic([order: o], o.inserted_at),
-      desc: dynamic([t], t.id)
-    ]
+  defp newest_first, do: [desc: dynamic([order: o], o.inserted_at), desc: dynamic([t], t.id)]
+
+  # The order_by of a column, nil if there's no such column.
+  defp by_column(direction, column) when column in @attendee_sorts,
+    do: [{direction, column_value(column)}]
+
+  defp by_column(direction, "q" <> question_id) do
+    with {id, ""} <- Integer.parse(question_id),
+         %Tiki.Forms.Question{} = question <- Repo.get(Tiki.Forms.Question, id) do
+      AnswerQuery.order(direction, question)
+    else
+      _ -> nil
+    end
   end
+
+  defp by_column(_direction, _column), do: nil
 
   # the attendee's name, the buyer's if the ticket has no details yet
   defp column_value("name"),
