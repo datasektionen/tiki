@@ -4,9 +4,11 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
   alias Tiki.Events
   alias Tiki.Orders
   alias Tiki.Localizer
+  alias Tiki.Tickets
 
   import TikiWeb.Component.Card
   import TikiWeb.Component.Badge
+  import TikiWeb.Component.TicketTypePicker
 
   @page_size 50
 
@@ -21,41 +23,58 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
         for={%{}}
         id="attendee-search"
         phx-change="filter"
-        class="flex flex-row items-center gap-2 sm:col-span-6"
+        class="flex flex-row flex-wrap items-center gap-2 sm:col-span-6"
       >
+        <.ticket_type_picker id="ticket-types" batch_tree={@batch_tree} selected={@ticket_types} />
         <.leading_logo_input
-          name="query"
-          value={@query}
+          name="q"
+          value={@params["q"]}
           type="text"
+          phx-debounce="300"
           placeholder={gettext("Search")}
           class="max-w-xl flex-1"
         />
-
-        <div>
-          <.simple_select id="sort" name="sort" options={[gettext("Sort by date")]} value="" />
-        </div>
-
-        <%!-- <.button navigate={~p"/admin/events/#{@event}/attendees/new"} class="ml-auto">
-          {gettext("New attendee")}
-        </.button> --%>
       </.form>
 
-      <.card class="min-w-0 sm:col-span-6">
-        <ul
-          id="tickets"
-          phx-update="stream"
-          role="list"
-          class="divide-accent divide-y"
-          phx-viewport-bottom={(!@query || @query == "") && JS.push("load_more")}
-        >
-          <.ticket_item
-            :for={{id, ticket} <- @streams.tickets}
-            ticket={ticket}
-            id={id}
-            anonymized={@anonymized}
-          />
-        </ul>
-      </.card>
+      <div class="min-w-0 sm:col-span-6">
+        <div class="mb-2 flex items-center justify-between gap-2 text-xs">
+          <p id="attendee-count" data-count={@page.total_count} class="text-muted-foreground">
+            {ngettext("1 ticket", "%{formatted} tickets", @page.total_count,
+              formatted: format_number(@page.total_count)
+            )}
+          </p>
+          <button
+            :if={@new_tickets > 0}
+            type="button"
+            id="show-new-tickets"
+            phx-click="show_new"
+            class="text-foreground inline-flex items-center gap-1 font-medium hover:underline"
+          >
+            <.icon name="hero-arrow-path-mini" class="size-3.5" />
+            {ngettext("Show 1 new ticket", "Show %{count} new tickets", @new_tickets)}
+          </button>
+        </div>
+
+        <.card>
+          <ul id="tickets" phx-update="stream" role="list" class="divide-accent divide-y">
+            <.ticket_item
+              :for={{id, ticket} <- @streams.tickets}
+              ticket={ticket}
+              id={id}
+              params={@params}
+              anonymized={@anonymized}
+            />
+          </ul>
+        </.card>
+      </div>
+
+      <.pagination
+        id="attendees-pagination"
+        class="sm:col-span-6"
+        page={@page}
+        path={~p"/admin/events/#{@event}/attendees"}
+        params={@params}
+      />
     </div>
     """
   end
@@ -66,20 +85,20 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
       |> Localizer.localize()
 
     with :ok <- Tiki.Policy.authorize(:event_view, socket.assigns.current_user, event) do
-      %{entries: tickets, metadata: metadata} =
-        Orders.list_tickets_for_event(event_id, limit: @page_size, paginate: %{after: nil})
-
       if connected?(socket), do: Orders.subscribe(event_id, :purchases)
 
       {:ok,
        socket
        |> assign(event: event)
        |> assign(anonymized: Tiki.Forms.anonymized?(event))
-       |> assign(query: nil)
-       |> assign(num_tickets: metadata.total_count)
-       |> assign(metadata: metadata)
-       |> stream(:tickets, tickets)
-       |> assign(:empty?, Enum.empty?(tickets))}
+       |> assign(batch_tree: Tickets.list_batch_tree(event.id))
+       |> assign(:page_title, gettext("Attendees"))
+       |> assign_breadcrumbs([
+         {"Dashboard", ~p"/admin"},
+         {"Events", ~p"/admin/events"},
+         {event.name, ~p"/admin/events/#{event.id}"},
+         {"Attendees", ~p"/admin/events/#{event.id}/attendees"}
+       ])}
     else
       {:error, :unauthorized} ->
         {:ok,
@@ -89,55 +108,43 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
     end
   end
 
-  def handle_params(_params, _url, socket) do
-    {:noreply,
-     assign(socket, :page_title, gettext("Attendees"))
-     |> assign_breadcrumbs([
-       {"Dashboard", ~p"/admin"},
-       {"Events", ~p"/admin/events"},
-       {socket.assigns.event.name, ~p"/admin/events/#{socket.assigns.event.id}"},
-       {"Attendees", ~p"/admin/events/#{socket.assigns.event.id}/attendees"}
-     ])}
-  end
-
-  def handle_event("filter", %{"query" => query}, socket) do
-    %{entries: tickets, metadata: metadata} =
-      Orders.list_tickets_for_event(socket.assigns.event.id,
-        query: query,
-        limit: @page_size,
-        paginate: %{after: nil}
-      )
+  # The URL is the state, so other pages can link to e.g. ?ticket_type=<id>.
+  def handle_params(params, _url, socket) do
+    params = params |> Map.delete("event_id") |> list_url_params()
 
     {:noreply,
-     assign(socket, query: query)
-     |> stream(:tickets, tickets, reset: true)
-     |> assign(:metadata, metadata)
-     |> assign(:empty?, Enum.empty?(tickets))}
+     socket
+     |> assign(params: params, ticket_types: Orders.ticket_type_ids(params["ticket_type"]))
+     |> load_attendees()}
   end
 
-  def handle_event("load_more", _, socket) do
-    %{entries: tickets, metadata: metadata} =
-      Orders.list_tickets_for_event(socket.assigns.event.id,
-        query: socket.assigns.query,
-        limit: @page_size,
-        paginate: %{after: socket.assigns.metadata.after}
-      )
+  defp load_attendees(socket) do
+    %{current_scope: scope, event: event, params: params} = socket.assigns
+    page = Orders.list_attendees(scope, event, params, page_size: @page_size)
 
-    {:noreply, assign(socket, metadata: metadata) |> stream(:tickets, tickets)}
+    socket
+    |> assign(new_tickets: 0)
+    |> stream_page(:tickets, page)
   end
 
-  def handle_info({:order_confirmed, order}, socket) do
-    socket =
-      Enum.reduce(order.tickets, socket, fn ticket, acc ->
-        ticket = %{ticket | order: order, name: order.name, email: order.email}
-        stream_insert(acc, :tickets, ticket, at: 0)
-      end)
+  # a new search or filter starts on the first page
+  def handle_event("filter", params, socket) do
+    params = params |> list_url_params() |> Map.delete("page")
 
-    {:noreply, socket}
+    {:noreply,
+     push_patch(socket, to: ~p"/admin/events/#{socket.assigns.event}/attendees?#{params}")}
   end
+
+  def handle_event("show_new", _params, socket), do: {:noreply, load_attendees(socket)}
+
+  # New purchases don't move the list while someone reads it: they add up on a
+  # button that reloads the page in place, like GitHub and Twitter.
+  def handle_info({:order_confirmed, order}, socket),
+    do: {:noreply, update(socket, :new_tickets, &(&1 + length(order.tickets)))}
 
   attr :id, :any
   attr :ticket, :map
+  attr :params, :map, default: %{}
   attr :anonymized, :boolean, default: false
   attr :rest, :global
 
@@ -149,7 +156,9 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
     >
       <div class="min-w-0">
         <div class="flex items-start gap-x-3">
-          <.link navigate={~p"/admin/events/#{@ticket.order.event_id}/attendees/#{@ticket}"}>
+          <.link navigate={
+            ~p"/admin/events/#{@ticket.order.event_id}/attendees/#{@ticket}?#{@params}"
+          }>
             <span class="absolute inset-x-0 -top-px bottom-0"></span>
             <p :if={@ticket.name} class="text-foreground text-sm font-semibold leading-6">
               {@ticket.name}

@@ -40,17 +40,22 @@ defmodule TikiWeb.AdminLive.Attendees.Show do
     end
   end
 
-  def handle_params(_params, _uri, socket) do
+  # The attendee list's params (search, filters, page) come along, so going back
+  # shows the same list.
+  def handle_params(params, _uri, socket) do
     %{event: event, ticket: ticket} = socket.assigns
+    list_params = params |> Map.drop(["event_id", "ticket_id"]) |> list_url_params()
 
     {:noreply,
-     assign_breadcrumbs(socket, [
+     socket
+     |> assign(list_params: list_params)
+     |> assign_breadcrumbs([
        {"Dashboard", ~p"/admin/"},
        {"Events", ~p"/admin/events"},
        {event.name, ~p"/admin/events/#{event.id}"},
-       {"Attendees", ~p"/admin/events/#{event.id}/attendees"},
+       {"Attendees", ~p"/admin/events/#{event.id}/attendees?#{list_params}"},
        {ticket.order.user.full_name || "No Name",
-        ~p"/admin/events/#{event.id}/attendees/#{ticket.id}"}
+        ~p"/admin/events/#{event.id}/attendees/#{ticket.id}?#{list_params}"}
      ])}
   end
 
@@ -213,7 +218,7 @@ defmodule TikiWeb.AdminLive.Attendees.Show do
         <:item name={gettext("Price")}>{"#{@order.price} SEK"}</:item>
         <:item name={gettext("Tickets")}>
           <span :for={tt <- @order.tickets} class="text-foreground">
-            <.link navigate={~p"/admin/events/#{@event.id}/attendees/#{tt.id}"}>
+            <.link navigate={~p"/admin/events/#{@event.id}/attendees/#{tt.id}?#{@list_params}"}>
               <.badge variant="outline">
                 <.icon name="hero-ticket-mini" class="mr-1 inline-block h-2 w-2" />
                 {Localizer.localize(tt.ticket_type).name}

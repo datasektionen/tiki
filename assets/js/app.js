@@ -95,6 +95,23 @@ window.addEventListener("phx:js-exec", ({ detail }) => {
   });
 });
 
+// Ticks the form's checkboxes named `detail.name` with one of `detail.values`,
+// or unticks them if they are all ticked, then lets the form's phx-change know.
+// Used by the ticket type picker to (de)select a whole batch.
+window.addEventListener("tiki:toggle-checkboxes", ({ target, detail }) => {
+  const boxes = [...target.form.elements].filter(
+    (el) =>
+      el.type === "checkbox" &&
+      el.name === detail.name &&
+      detail.values.includes(el.value),
+  );
+  if (boxes.length === 0) return;
+
+  const checked = !boxes.every((box) => box.checked);
+  boxes.forEach((box) => (box.checked = checked));
+  boxes[0].dispatchEvent(new Event("input", { bubbles: true }));
+});
+
 // Set dark/light mode
 function applyColorMode(mode) {
   document.documentElement.classList.toggle("dark", mode === "dark");

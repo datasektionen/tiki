@@ -51,8 +51,11 @@ defmodule TikiWeb.AdminLive.Event.Show do
   end
 
   @impl Phoenix.LiveView
-  def handle_params(%{"event_id" => event_id} = params, _, socket) do
-    recent_tickets = Orders.list_tickets_for_event(event_id, limit: 10)
+  def handle_params(params, _, socket) do
+    %{entries: recent_tickets} =
+      Orders.list_attendees(socket.assigns.current_scope, socket.assigns.event, %{},
+        page_size: 10
+      )
 
     {:noreply,
      socket

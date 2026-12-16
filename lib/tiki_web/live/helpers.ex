@@ -81,10 +81,19 @@ defmodule TikiWeb.LiveHelpers do
 
   @doc """
   The URL params of a list, without Phoenix's `_target`/`_unused_*` form keys and
-  empty values, ready for `push_patch` or a list function. Contexts ignore keys
-  and values they don't know, so a broken URL still shows a list.
+  empty values, ready for `push_patch` or a list function. A list (checkboxes,
+  `ticket_type[]`) becomes `id1,id2`. Contexts ignore keys and values they don't
+  know, so a broken URL still shows a list.
   """
   def list_url_params(params) do
-    Map.reject(params, fn {key, value} -> String.starts_with?(key, "_") or value in [nil, ""] end)
+    params
+    |> Map.new(fn
+      {key, values} when is_list(values) ->
+        {key, values |> Enum.reject(&(&1 == "")) |> Enum.join(",")}
+
+      pair ->
+        pair
+    end)
+    |> Map.reject(fn {key, value} -> String.starts_with?(key, "_") or value in [nil, ""] end)
   end
 end
