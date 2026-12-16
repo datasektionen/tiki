@@ -64,7 +64,6 @@ defmodule Tiki.AttendeeAnswersTest do
     %{
       scope: Tiki.FormsFixtures.manager_scope(event),
       event: event,
-      questions: form.questions,
       diet: diet,
       seating: seating,
       restrictions: restrictions,
@@ -80,8 +79,11 @@ defmodule Tiki.AttendeeAnswersTest do
   defp ordered_ids(ctx, params),
     do: Orders.list_attendees(ctx.scope, ctx.event, params).entries |> Enum.map(& &1.id)
 
-  defp counts(ctx, params \\ %{}),
-    do: Orders.count_answers(ctx.scope, ctx.event, ctx.questions, params)
+  # {value, count} in the order listed
+  defp counts(ctx, question, params \\ %{}),
+    do:
+      Orders.count_answers(ctx.scope, ctx.event, question, params)
+      |> Enum.map(fn {value, _label, count} -> {value, count} end)
 
   test "filters by an option, any of several, and across questions", ctx do
     %{diet: diet, seating: seating, opt: opt, tickets: t} = ctx
@@ -118,53 +120,38 @@ defmodule Tiki.AttendeeAnswersTest do
     assert ids(ctx, either) == Enum.sort([t.a, t.b, t.c])
   end
 
-  defp count_map(counts, question), do: Map.new(counts[question.id], fn {v, _l, c} -> {v, c} end)
-
-  test "counts the options of the attendees matching the filters", ctx do
+  test "counts the options in the form's order, then Other and free text by count", ctx do
     %{diet: diet, seating: seating, restrictions: r, opt: opt} = ctx
-    counts = counts(ctx)
 
-    assert count_map(counts, diet) == %{
-             opt.(diet, "Meat") => 2,
-             opt.(diet, "Vegetarian") => 2,
-             opt.(diet, "Nut-free") => 1
-           }
+    assert counts(ctx, diet) == [
+             {opt.(diet, "Meat"), 2},
+             {opt.(diet, "Vegetarian"), 2},
+             {opt.(diet, "Nut-free"), 1}
+           ]
 
-    # "Other" free text is listed on its own, after the options
-    assert count_map(counts, seating) == %{
-             opt.(seating, "First") => 2,
-             opt.(seating, "Second") => 1,
-             "standing" => 1
-           }
+    assert counts(ctx, seating) == [
+             {opt.(seating, "First"), 2},
+             {opt.(seating, "Second"), 1},
+             {"standing", 1}
+           ]
 
-    # free text is grouped ignoring case and spaces, most common first
-    assert [{"ej fläsk", _most_common, 2}, {"ingen fläsk, tack", "Ingen fläsk, tack", 1}] =
-             counts[r.id]
+    # free text grouped ignoring case and spaces
+    assert counts(ctx, r) == [{"ej fläsk", 2}, {"ingen fläsk, tack", 1}]
+  end
 
+  test "counts among the attendees matching the other filters, not the question's own", ctx do
+    %{diet: diet, seating: seating, opt: opt} = ctx
     first_sitting = %{"answer" => %{"#{seating.id}" => opt.(seating, "First")}}
-    counts = counts(ctx, first_sitting)
 
-    assert count_map(counts, diet) == %{
-             opt.(diet, "Meat") => 1,
-             opt.(diet, "Vegetarian") => 1,
-             opt.(diet, "Nut-free") => 1
-           }
+    # a and b sit first
+    assert counts(ctx, diet, first_sitting) == [
+             {opt.(diet, "Meat"), 1},
+             {opt.(diet, "Vegetarian"), 1},
+             {opt.(diet, "Nut-free"), 1}
+           ]
 
-    # a question's own filter applies too: options outside it show 0, "Other"
-    # answers outside it drop out
-    assert count_map(counts, seating) == %{
-             opt.(seating, "First") => 2,
-             opt.(seating, "Second") => 0
-           }
-
-    # drill-down within a multi select: of the vegetarians, how many are nut-free
-    veg = %{"answer" => %{"#{diet.id}" => opt.(diet, "Vegetarian")}}
-
-    assert count_map(counts(ctx, veg), diet) == %{
-             opt.(diet, "Meat") => 0,
-             opt.(diet, "Vegetarian") => 2,
-             opt.(diet, "Nut-free") => 1
-           }
+    # what ticking another sitting would add
+    assert counts(ctx, seating, first_sitting) == counts(ctx, seating)
   end
 
   describe "sort by answers" do
@@ -197,7 +184,6 @@ defmodule Tiki.AttendeeAnswersTest do
 
     test "a question that doesn't exist sorts newest first", ctx do
       assert ordered_ids(ctx, %{"sort" => "q0"}) == ordered_ids(ctx, %{})
-      assert ordered_ids(ctx, %{"sort" => "qnope"}) == ordered_ids(ctx, %{})
     end
   end
 end

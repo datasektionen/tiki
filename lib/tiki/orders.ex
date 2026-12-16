@@ -483,29 +483,37 @@ defmodule Tiki.Orders do
   def ticket_type_ids(_param), do: []
 
   @doc """
-  Counts the answers to `questions` among the attendees matching `params` (see
-  `list_attendees/4`), as `%{question_id => [{value, label, count}]}`, most
-  common first. Every filter applies, also a question's own: choosing "No pork"
-  shows how many of those chose each option.
+  Counts the answers to `question` among the attendees matching `params` (see
+  `list_attendees/4`), but for the question's own answer filter: how many each
+  answer would add, as `[{value, label, count}]`.
 
     * select / multi select: each option that isn't archived, also with 0, its
-      id as `value`; then the "Other" answers, like free text.
+      id as `value`, in the form's order; then the "Other" answers, like free
+      text.
     * free text: each answer in lower case as `value`, its most common spelling
-      as `label`.
+      as `label`, most common first.
 
-  Labels are the questions' own, so pass localized questions for localized
-  labels. Empty unless the scope may view the event.
+  Pass a localized question for localized labels. Empty unless the scope may
+  view the event.
   """
-  def count_answers(%Scope{} = scope, %Event{} = event, questions, params \\ %{}) do
+  def count_answers(%Scope{} = scope, %Event{} = event, question, params \\ %{}) do
+    others =
+      case params do
+        %{"answer" => %{} = answers} ->
+          %{params | "answer" => Map.delete(answers, "#{question.id}")}
+
+        params ->
+          params
+      end
+
     rows =
       tickets_query()
       |> scope_attendees(scope, event)
-      |> filter_attendees(params)
-      |> AnswerQuery.count(Enum.map(questions, & &1.id))
+      |> filter_attendees(others)
+      |> AnswerQuery.count(question.id)
       |> Repo.all()
-      |> Enum.group_by(&elem(&1, 0), fn {_, value, label, count} -> {value, label, count} end)
 
-    Map.new(questions, &{&1.id, answer_counts(&1, Map.get(rows, &1.id, []))})
+    answer_counts(question, rows)
   end
 
   defp answer_counts(%{type: type} = question, rows) when type in [:select, :multi_select] do
@@ -518,8 +526,7 @@ defmodule Tiki.Orders do
       end
 
     others = Enum.reject(rows, &(elem(&1, 0) in option_ids))
-
-    Enum.sort_by(options, &elem(&1, 2), :desc) ++ Enum.sort_by(others, &elem(&1, 2), :desc)
+    options ++ Enum.sort_by(others, &elem(&1, 2), :desc)
   end
 
   defp answer_counts(_question, rows), do: Enum.sort_by(rows, &elem(&1, 2), :desc)
