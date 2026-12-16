@@ -86,6 +86,40 @@ defmodule Tiki.AttendeeListTest do
     assert ids(ctx, %{"ticket_type" => "nope,#{ctx.other_type.id}"}) == [ctx.no_details]
   end
 
+  test "filters by checked in or not", ctx do
+    {:ok, _} = Orders.toggle_check_in(ctx.event.id, ctx.adrian)
+
+    assert ids(ctx, %{"checked_in" => "yes"}) == [ctx.adrian]
+    assert ids(ctx, %{"checked_in" => "no"}) == [ctx.no_details]
+  end
+
+  test "filters by details filled in or missing", ctx do
+    assert ids(ctx, %{"details" => "filled"}) == [ctx.adrian]
+    assert ids(ctx, %{"details" => "missing"}) == [ctx.no_details]
+  end
+
+  describe "sort" do
+    test "by attendee name, the buyer's without details", ctx do
+      # Adrian Salamon, Kim Lindqvist
+      assert ids(ctx, %{"sort" => "name"}) == [ctx.adrian, ctx.no_details]
+      assert ids(ctx, %{"sort" => "-name"}) == [ctx.no_details, ctx.adrian]
+    end
+
+    test "by check-in time, the ones not checked in last both ways", ctx do
+      {:ok, _} = Orders.toggle_check_in(ctx.event.id, ctx.no_details)
+
+      assert ids(ctx, %{"sort" => "checked_in"}) == [ctx.no_details, ctx.adrian]
+      assert ids(ctx, %{"sort" => "-checked_in"}) == [ctx.no_details, ctx.adrian]
+    end
+
+    test "wins over the best match when searching, and unknown sorts are ignored", ctx do
+      # "." is in both emails; the best match would be the newest
+      assert ids(ctx, %{"q" => "."}) == [ctx.no_details, ctx.adrian]
+      assert ids(ctx, %{"q" => ".", "sort" => "name"}) == [ctx.adrian, ctx.no_details]
+      assert ids(ctx, %{"sort" => "email"}) == [ctx.no_details, ctx.adrian]
+    end
+  end
+
   describe "search" do
     test "matches the attendee name from the ticket's details", ctx do
       assert search(ctx, "Adrian Salamon") == [ctx.adrian]

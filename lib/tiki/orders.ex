@@ -437,6 +437,18 @@ defmodule Tiki.Orders do
           ids -> where(query, [t], t.ticket_type_id in ^ids)
         end
 
+      {"checked_in", "yes"}, query ->
+        where(query, [t], not is_nil(t.checked_in_at))
+
+      {"checked_in", "no"}, query ->
+        where(query, [t], is_nil(t.checked_in_at))
+
+      {"details", "filled"}, query ->
+        where(query, [response: r], not is_nil(r.id))
+
+      {"details", "missing"}, query ->
+        where(query, [response: r], is_nil(r.id))
+
       _, query ->
         query
     end)
@@ -459,6 +471,19 @@ defmodule Tiki.Orders do
 
   def ticket_type_ids(_param), do: []
 
+  @attendee_sorts ~w(name purchased ticket_type checked_in)
+
+  @doc "The columns the attendee list can be sorted by, `-` first for descending."
+  def attendee_sorts, do: @attendee_sorts
+
+  # A column header's sort wins; otherwise the best match when searching, else
+  # the newest first.
+  defp order_attendees(query, %{"sort" => "-" <> field}) when field in @attendee_sorts,
+    do: order_by(query, ^by_column(:desc_nulls_last, field))
+
+  defp order_attendees(query, %{"sort" => field}) when field in @attendee_sorts,
+    do: order_by(query, ^by_column(:asc, field))
+
   defp order_attendees(query, %{"q" => term}) when is_binary(term) and term != "" do
     order_by(query, [t, order: o, buyer: u, response: r],
       desc: fragment("word_similarity(?, COALESCE(?, ?))", ^term, r.attendee_name, u.full_name),
@@ -469,6 +494,27 @@ defmodule Tiki.Orders do
 
   defp order_attendees(query, _params),
     do: order_by(query, [t, order: o], desc: o.inserted_at, desc: t.id)
+
+  # By a column, then the newest first among equal values.
+  defp by_column(direction, field) do
+    [
+      {direction, column_value(field)},
+      desc: dynamic([order: o], o.inserted_at),
+      desc: dynamic([t], t.id)
+    ]
+  end
+
+  # the attendee's name, the buyer's if the ticket has no details yet
+  defp column_value("name"),
+    do:
+      dynamic(
+        [buyer: u, response: r],
+        fragment("lower(COALESCE(?, ?))", r.attendee_name, u.full_name)
+      )
+
+  defp column_value("purchased"), do: dynamic([order: o], o.inserted_at)
+  defp column_value("ticket_type"), do: dynamic([ticket_type: tt], tt.name)
+  defp column_value("checked_in"), do: dynamic([t], t.checked_in_at)
 
   # Attendee name (the buyer's if the ticket has no details yet) by trigram word
   # similarity, or a part of the attendee (or buyer) email.
@@ -494,6 +540,7 @@ defmodule Tiki.Orders do
       join: o in assoc(t, :order),
       as: :order,
       join: tt in assoc(t, :ticket_type),
+      as: :ticket_type,
       join: u in assoc(o, :user),
       as: :buyer,
       left_join: fr in assoc(t, :form_response),
