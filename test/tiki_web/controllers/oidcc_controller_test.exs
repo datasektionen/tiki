@@ -113,7 +113,9 @@ defmodule TikiWeb.OidccControllerTest do
         |> Tiki.Accounts.get_user_by_session_token()
 
       # Should not create duplicate user
-      assert [user] = Accounts.list_users() |> Enum.filter(&(&1.kth_id == "existing123"))
+      assert [user] =
+               Tiki.Repo.all(Tiki.Accounts.User) |> Enum.filter(&(&1.kth_id == "existing123"))
+
       assert user.id == existing_user.id
 
       # should be the same user as logged in
@@ -170,7 +172,7 @@ defmodule TikiWeb.OidccControllerTest do
       call_oidc_callback(conn, userinfo)
 
       # Should only have one user with this email
-      users = Accounts.list_users() |> Enum.filter(&(&1.email == "nodupe@kth.se"))
+      users = Tiki.Repo.all(Tiki.Accounts.User) |> Enum.filter(&(&1.email == "nodupe@kth.se"))
       assert length(users) == 1
       assert hd(users).kth_id == nil
     end

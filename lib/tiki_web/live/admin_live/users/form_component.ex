@@ -152,7 +152,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
         {:noreply,
          socket
          |> put_flash(:info, gettext("User deleted successfully"))
-         |> push_navigate(to: ~p"/admin/users")}
+         |> push_patch(to: socket.assigns.patch)}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply,
@@ -191,7 +191,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
         {:noreply,
          socket
          |> put_flash(:info, gettext("User created successfully"))
-         |> push_navigate(to: ~p"/admin/users")}
+         |> push_patch(to: socket.assigns.patch)}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, form: to_form(changeset))}
@@ -208,7 +208,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
         {:noreply,
          socket
          |> put_flash(:info, gettext("User updated successfully"))
-         |> push_navigate(to: ~p"/admin/users")}
+         |> push_patch(to: socket.assigns.patch)}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, :form, to_form(changeset))}
