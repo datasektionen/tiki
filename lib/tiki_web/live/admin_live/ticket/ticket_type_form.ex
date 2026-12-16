@@ -6,6 +6,8 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
   alias TikiWeb.FieldLabels
   alias TikiWeb.BilingualTranslation
 
+  import TikiWeb.Component.Alert
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -104,11 +106,27 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
         />
 
         <.input
+          :if={@event.ticket_batches != []}
           field={@form[:ticket_batch_id]}
           type="select"
           label={FieldLabels.label(TicketType, :ticket_batch)}
           options={options_for_batch(@event.ticket_batches)}
+          prompt={gettext("Select a batch")}
         />
+
+        <.alert :if={@event.ticket_batches == []} variant="destructive" id="no-batches">
+          <.alert_title>{gettext("This event has no batches")}</.alert_title>
+          <.alert_description>
+            <p>{gettext("Ticket types must belong to a batch. Create a batch first.")}</p>
+            <.link
+              id="no-batches-create"
+              patch={~p"/admin/events/#{@event}/tickets/batches/new"}
+              class="mt-2 inline-block font-medium underline"
+            >
+              {gettext("Create batch")}
+            </.link>
+          </.alert_description>
+        </.alert>
 
         <.input
           field={@form[:restricted]}
