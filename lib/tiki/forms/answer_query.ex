@@ -4,12 +4,9 @@ defmodule Tiki.Forms.AnswerQuery do
   as the named binding `:response` (left joined: tickets without details have
   none).
 
-  A response stores its answers as `[{"question_id": 96, "values": [...]}]`: a
+  A response stores its answers as `[{"question_id": <id>, "values": [...]}]`: a
   select or multi select holds option ids, and maybe one free text written under
   "Other"; a text question holds the text; a checkbox `["true"]` or nothing.
-  Free text is compared ignoring case and surrounding spaces. Lower case is ICU's
-  (`COLLATE "und-x-icu"`), so å, ä and ö fold whatever the database's locale,
-  like `String.downcase/1` here.
   """
   import Ecto.Query
 
