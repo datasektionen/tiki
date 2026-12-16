@@ -25,6 +25,7 @@ defmodule TikiWeb.Component.TicketTypePicker do
   attr :name, :string, default: "ticket_type"
   attr :batch_tree, :list, required: true, doc: "from `Tiki.Tickets.list_batch_tree/1`"
   attr :selected, :list, default: [], doc: "the selected ticket type ids"
+  attr :class, :string, default: "h-10", doc: "for the toggle button"
 
   def ticket_type_picker(assigns) do
     assigns = assign(assigns, input_name: assigns.name <> "[]")
@@ -35,7 +36,7 @@ defmodule TikiWeb.Component.TicketTypePicker do
         type="button"
         variant="outline"
         id={"#{@id}-toggle"}
-        class="h-10"
+        class={@class}
         phx-click={JS.toggle(to: "##{@id}-panel")}
       >
         {gettext("Ticket types")}
