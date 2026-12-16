@@ -50,12 +50,12 @@ defmodule TikiWeb.Component.DataTable do
       <div
         role="table"
         aria-label={@label}
-        class="md:grid md:w-full md:min-w-min md:grid-cols-[var(--table-cols)]"
+        class="md:grid-cols-[var(--table-cols)] md:grid md:w-full md:min-w-min"
         style={"--table-cols: #{Enum.map_join(@columns, " ", & &1.width)}"}
       >
         <div
           role="row"
-          class="border-border text-muted-foreground hidden border-b text-sm font-medium md:col-span-full md:grid md:grid-cols-subgrid"
+          class="border-border text-muted-foreground hidden border-b text-sm font-medium md:grid-cols-subgrid md:col-span-full md:grid"
         >
           <div
             :for={{column, index} <- Enum.with_index(@columns)}
@@ -90,7 +90,7 @@ defmodule TikiWeb.Component.DataTable do
           id={@id}
           phx-update="stream"
           role="rowgroup"
-          class="divide-border divide-y md:col-span-full md:grid md:grid-cols-subgrid"
+          class="divide-border divide-y md:grid-cols-subgrid md:col-span-full md:grid"
         >
           <div
             id={"#{@id}-empty"}
@@ -103,7 +103,7 @@ defmodule TikiWeb.Component.DataTable do
             id={id}
             role="row"
             patch={@row_patch.(row)}
-            class="group block p-4 hover:bg-muted/50 md:col-span-full md:grid md:grid-cols-subgrid md:p-0"
+            class="group block p-4 hover:bg-muted/50 md:grid-cols-subgrid md:col-span-full md:grid md:p-0"
           >
             <%= for {column, index} <- Enum.with_index(@columns) do %>
               <%!-- The fixed first column needs a background of its own to scroll
@@ -111,7 +111,7 @@ defmodule TikiWeb.Component.DataTable do
               <div
                 :if={index == 0}
                 role="cell"
-                class="bg-card relative flex min-w-0 items-center gap-2 *:relative *:min-w-0 before:absolute before:inset-0 before:content-[''] group-hover:before:bg-muted/50 md:sticky md:left-0 md:p-4"
+                class="bg-card relative flex min-w-0 items-center gap-2 *:relative *:min-w-0 before:content-[''] before:absolute before:inset-0 group-hover:before:bg-muted/50 md:sticky md:left-0 md:p-4"
               >
                 {render_slot(@cell, {column, row})}
               </div>
@@ -176,7 +176,7 @@ defmodule TikiWeb.Component.DataTable do
       <div
         id={"#{@id}-panel"}
         class={[
-          "bg-background border-border absolute z-20 mt-1 hidden max-h-[28rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border p-1 text-sm shadow-md",
+          "bg-background border-border max-h-[28rem] max-w-[calc(100vw-2rem)] absolute z-20 mt-1 hidden overflow-y-auto rounded-md border p-1 text-sm shadow-md",
           if(@align == "right", do: "right-0", else: "left-0"),
           @panel_class
         ]}
@@ -314,7 +314,7 @@ defmodule TikiWeb.Component.DataTable do
       <div
         id={"#{@id}-panel"}
         phx-hook=".OptionSearch"
-        class="bg-background border-border absolute top-full left-0 z-20 mt-1 hidden w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border text-sm shadow-md"
+        class="bg-background border-border max-w-[calc(100vw-2rem)] absolute top-full left-0 z-20 mt-1 hidden w-80 overflow-hidden rounded-md border text-sm shadow-md"
       >
         <input type="hidden" name={@name} value="" />
         <%!-- ignored by updates, so the search stays as typed --%>
@@ -437,7 +437,7 @@ defmodule TikiWeb.Component.DataTable do
         class="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
       >
         <span class={[
-          "border-primary flex size-4 shrink-0 items-center justify-center rounded-sm border",
+          "border-primary size-4 flex shrink-0 items-center justify-center rounded-sm border",
           column in @visible && "bg-primary text-primary-foreground"
         ]}>
           <.icon :if={column in @visible} name="hero-check-mini" class="size-3.5" />
