@@ -54,7 +54,8 @@ defmodule Tiki.AttendeeAnswersTest do
       b,
       [opt.(diet, "Vegetarian"), opt.(diet, "Nut-free")],
       opt.(seating, "First"),
-      "ej fläsk "
+      # Ä too: lower case can't depend on the database's locale
+      "EJ FLÄSK "
     )
 
     answer.(c, [opt.(diet, "Vegetarian")], opt.(seating, "Second"), "Ingen fläsk, tack")
@@ -137,7 +138,7 @@ defmodule Tiki.AttendeeAnswersTest do
            }
 
     # free text is grouped ignoring case and spaces, most common first
-    assert [{"ej fläsk", "Ej fläsk", 2}, {"ingen fläsk, tack", "Ingen fläsk, tack", 1}] =
+    assert [{"ej fläsk", _most_common, 2}, {"ingen fläsk, tack", "Ingen fläsk, tack", 1}] =
              counts[r.id]
 
     first_sitting = %{"answer" => %{"#{seating.id}" => opt.(seating, "First")}}

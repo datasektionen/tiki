@@ -7,7 +7,9 @@ defmodule Tiki.Forms.AnswerQuery do
   A response stores its answers as `[{"question_id": 96, "values": [...]}]`: a
   select or multi select holds option ids, and maybe one free text written under
   "Other"; a text question holds the text; a checkbox `["true"]` or nothing.
-  Free text is compared ignoring case and surrounding spaces.
+  Free text is compared ignoring case and surrounding spaces. Lower case is ICU's
+  (`COLLATE "und-x-icu"`), so å, ä and ö fold whatever the database's locale,
+  like `String.downcase/1` here.
   """
   import Ecto.Query
 
@@ -30,7 +32,7 @@ defmodule Tiki.Forms.AnswerQuery do
             """
             EXISTS (SELECT 1 FROM jsonb_array_elements(?) a,
                                   jsonb_array_elements_text(a -> 'values') v
-                    WHERE (a ->> 'question_id')::bigint = ? AND lower(btrim(v)) = ANY(?))
+                    WHERE (a ->> 'question_id')::bigint = ? AND lower(btrim(v) COLLATE "und-x-icu") = ANY(?))
             """,
             r.answers,
             ^question_id,
@@ -95,7 +97,7 @@ defmodule Tiki.Forms.AnswerQuery do
     dynamic(
       [response: r],
       fragment(
-        "(SELECT NULLIF(lower(btrim(a -> 'values' ->> 0)), '') FROM jsonb_array_elements(?) a WHERE (a ->> 'question_id')::bigint = ?)",
+        "(SELECT NULLIF(lower(btrim(a -> 'values' ->> 0) COLLATE \"und-x-icu\"), '') FROM jsonb_array_elements(?) a WHERE (a ->> 'question_id')::bigint = ?)",
         r.answers,
         ^question.id
       )
@@ -122,11 +124,11 @@ defmodule Tiki.Forms.AnswerQuery do
     |> where([value: v], fragment("btrim(?)", v.value) != "")
     |> group_by([answer: a, value: v], [
       fragment("(? ->> 'question_id')::bigint", a),
-      fragment("lower(btrim(?))", v.value)
+      fragment(~s|lower(btrim(?) COLLATE "und-x-icu")|, v.value)
     ])
     |> select([answer: a, value: v], {
       fragment("(? ->> 'question_id')::bigint", a),
-      fragment("lower(btrim(?))", v.value),
+      fragment(~s|lower(btrim(?) COLLATE "und-x-icu")|, v.value),
       fragment("mode() WITHIN GROUP (ORDER BY btrim(?))", v.value),
       count()
     })
