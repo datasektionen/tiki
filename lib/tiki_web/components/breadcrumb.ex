@@ -162,7 +162,7 @@ defmodule TikiWeb.Component.Breadcrumb do
         viewBox="0 0 24 24"
         stroke-width="2"
         stroke="currentColor"
-        class="size-6 w--4 h-4"
+        class="size-4"
       >
         <path
           stroke-linecap="round"
