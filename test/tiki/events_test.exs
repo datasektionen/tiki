@@ -3,6 +3,81 @@ defmodule Tiki.EventsTest do
 
   alias Tiki.Events
 
+  describe "event lists" do
+    import Tiki.EventsFixtures
+
+    alias Tiki.Accounts.Scope
+
+    defp ids(%Tiki.Repo.Page{entries: entries}), do: ids(entries)
+    defp ids(events), do: Enum.map(events, & &1.id)
+
+    defp in_days(days), do: DateTime.add(DateTime.utc_now(), days, :day)
+
+    setup do
+      membership = Tiki.TeamsFixtures.membership_fixture()
+      user = Tiki.Repo.get!(Tiki.Accounts.User, membership.user_id)
+      team = Tiki.Repo.get!(Tiki.Teams.Team, membership.team_id)
+
+      %{team: team, scope: Scope.for_user(user) |> Scope.put_team(team)}
+    end
+
+    test "list_team_events/3 lists the team's events, newest first", ctx do
+      old = event_fixture(%{team_id: ctx.team.id, start_time: in_days(-30)})
+      new = event_fixture(%{team_id: ctx.team.id, start_time: in_days(30)})
+      _other_team = event_fixture()
+
+      assert ids(Events.list_team_events(ctx.scope)) == [new.id, old.id]
+    end
+
+    test "list_team_events/3 is empty without a team or a membership", ctx do
+      event_fixture(%{team_id: ctx.team.id})
+      outsider = Scope.for_user(Tiki.AccountsFixtures.user_fixture())
+
+      assert ids(Events.list_team_events(%{ctx.scope | team: nil})) == []
+      assert ids(Events.list_team_events(Scope.put_team(outsider, ctx.team))) == []
+    end
+
+    test "list_events/3 lists every event for site admins only", ctx do
+      event = event_fixture()
+      admin = Scope.for_user(Tiki.AccountsFixtures.admin_user_fixture())
+
+      assert event.id in ids(Events.list_events(admin))
+      assert ids(Events.list_events(ctx.scope)) == []
+    end
+
+    test "searches by English or Swedish name", ctx do
+      gasque = event_fixture(%{team_id: ctx.team.id, name: "Spring Gasque", name_sv: "Vårgasque"})
+      _other = event_fixture(%{team_id: ctx.team.id, name: "Pub", name_sv: "Pub"})
+
+      assert ids(Events.list_team_events(ctx.scope, %{"q" => "gasq"})) == [gasque.id]
+      assert ids(Events.list_team_events(ctx.scope, %{"q" => "vårg"})) == [gasque.id]
+      assert ids(Events.list_team_events(ctx.scope, %{"q" => "%"})) == []
+    end
+
+    test "list_public_events/1 filters by date and leaves out hidden events" do
+      soon = event_fixture(%{start_time: in_days(7)})
+      later = event_fixture(%{start_time: in_days(14)})
+      past = event_fixture(%{start_time: in_days(-7)})
+      _hidden = event_fixture(%{start_time: in_days(7), is_hidden: true})
+
+      assert ids(Events.list_public_events(%{"date" => "upcoming", "sort" => "date"})) ==
+               [soon.id, later.id]
+
+      assert ids(Events.list_public_events(%{"date" => "past"})) == [past.id]
+    end
+
+    test "list_public_events/1 sorts by paid orders" do
+      quiet = event_fixture(%{start_time: in_days(7)})
+      popular = event_fixture(%{start_time: in_days(14)})
+
+      for _ <- 1..2,
+          do: Tiki.OrdersFixtures.order_fixture(%{status: :paid}, event: popular)
+
+      assert ids(Events.list_public_events(%{"date" => "upcoming", "sort" => "-popularity"})) ==
+               [popular.id, quiet.id]
+    end
+  end
+
   describe "events" do
     alias Tiki.Events.Event
 
@@ -15,36 +90,6 @@ defmodule Tiki.EventsTest do
       name: nil,
       name_sv: nil
     }
-
-    test "list_events/0 returns all events" do
-      event = event_fixture()
-      assert Events.list_events() == [event]
-    end
-
-    test "list_public_events/0 returns all public events" do
-      public_event = event_fixture(%{is_hidden: false})
-      _private_event = event_fixture(%{is_hidden: true})
-
-      assert Events.list_public_events() == [public_event]
-    end
-
-    test "list_team_events/1 returns all events for a team" do
-      team = Tiki.TeamsFixtures.team_fixture()
-      event = event_fixture(%{team_id: team.id})
-      assert Events.list_team_events(team.id) == [event]
-    end
-
-    test "list_team_events/1 lists the most recent events first" do
-      team = Tiki.TeamsFixtures.team_fixture()
-
-      old =
-        event_fixture(%{team_id: team.id, name: "A old", start_time: ~U[2024-01-01 18:00:00Z]})
-
-      new =
-        event_fixture(%{team_id: team.id, name: "B new", start_time: ~U[2026-01-01 18:00:00Z]})
-
-      assert Enum.map(Events.list_team_events(team.id), & &1.id) == [new.id, old.id]
-    end
 
     test "get_event!/1 returns the event with given id" do
       event = event_fixture() |> Tiki.Repo.preload([:team])

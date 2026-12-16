@@ -7,111 +7,108 @@ defmodule Tiki.Events do
   alias Ecto.Multi
   alias Tiki.Repo
 
+  alias Tiki.Accounts.Scope
   alias Tiki.Events.Event
+  alias Tiki.Teams.Team
 
   @doc """
-  Returns the list of events.
+  Lists all events, hidden ones too, one page at a time. Only site admins see
+  them; for anyone else the list is empty.
+
+  Params: `q` (name), `date` (`upcoming`/`past`), `sort` (`date`, oldest first;
+  newest first by default), `page`. Options: `:page_size`.
 
   ## Examples
 
-      iex> list_events(limit: 10)
-      [%Event{}, ...]
-
+      iex> list_events(scope, %{"q" => "gasque"}, page_size: 5)
+      %Tiki.Repo.Page{entries: [%Event{}], page: 1, total_count: 1}
   """
-  def list_events(opts \\ []) do
-    limit = Keyword.get(opts, :limit, nil)
-
-    q = from e in Event, order_by: [desc: e.start_time]
-    q = if limit, do: limit(q, ^limit), else: q
-
-    Repo.all(q)
+  def list_events(%Scope{} = scope, params \\ %{}, opts \\ []) do
+    Event
+    |> scope_events(scope)
+    |> filter_events(params)
+    |> order_events(params)
+    |> Repo.paginate(page: params["page"], page_size: opts[:page_size])
   end
 
   @doc """
-  Returns all publically visible events.
+  Lists the events of the scope's team, one page at a time. Empty without a
+  team, or for someone who can't view its events. Same params and options as
+  `list_events/3`.
   """
-  def list_public_events(opts \\ []) do
-    filters = Keyword.get(opts, :filters, {})
-    sort_by = Keyword.get(opts, :sort_by, :id)
+  def list_team_events(%Scope{} = scope, params \\ %{}, opts \\ []) do
+    Event
+    |> scope_team_events(scope)
+    |> filter_events(params)
+    |> order_events(params)
+    |> Repo.paginate(page: params["page"], page_size: opts[:page_size])
+  end
 
-    query =
-      from(e in Event,
-        left_join: o in assoc(e, :orders),
-        where: e.is_hidden != true,
-        group_by: e.id
-      )
-      |> where(^filter_where(filters))
-
-    query =
-      if sort_by == :popularity do
-        order_by(query, [e, o], desc: count(o.id) |> filter(o.status == :paid))
-      else
-        order_by(query, ^sort_by)
-      end
-
-    query
+  @doc """
+  Lists the events that aren't hidden, unpaginated. Same params as
+  `list_events/3`, and `sort=-popularity` (most paid orders first).
+  """
+  def list_public_events(params \\ %{}) do
+    from(e in Event, where: e.is_hidden != true)
+    |> filter_events(params)
+    |> order_events(params)
     |> Repo.all()
   end
 
-  defp filter_where(filter) do
-    case filter do
-      {:and, filters1, filters2} ->
-        dynamic([t], ^filter_where(filters1) and ^filter_where(filters2))
-
-      {:or, filters1, filters2} ->
-        dynamic([t], ^filter_where(filters1) or ^filter_where(filters2))
-
-      {key, value, operator} ->
-        case operator do
-          :eq -> dynamic([t], field(t, ^key) == ^value)
-          :lt -> dynamic([t], field(t, ^key) < ^value)
-          :gt -> dynamic([t], field(t, ^key) > ^value)
-        end
-
-      {key, operator} ->
-        case operator do
-          :is_nil -> dynamic([t], is_nil(field(t, ^key)))
-        end
-
-      {} ->
-        dynamic(true)
-    end
+  defp scope_events(query, scope) do
+    if Tiki.Policy.authorize?(:tiki_admin, scope), do: query, else: where(query, false)
   end
 
-  @doc """
-  Returns the list of events, filtered by team.
-
-  ## Examples
-
-      iex> list_events()
-      [%Event{}, ...]
-
-  """
-  def list_team_events(team_id) do
-    Repo.all(from e in Event, where: e.team_id == ^team_id, order_by: [desc: e.start_time])
+  defp scope_team_events(query, %Scope{team: %Team{} = team} = scope) do
+    if Tiki.Policy.authorize?(:event_view, scope, team),
+      do: where(query, [e], e.team_id == ^team.id),
+      else: where(query, false)
   end
 
-  @doc """
-  Searches for events by name.
+  defp scope_team_events(query, _scope), do: where(query, false)
 
-  ## Examples
-
-      iex> search_events("test")
-      [%Event{}, ...]
-
-  """
-  def search_events(query) do
-    search_term = "%#{query}%"
-
-    Repo.all(
-      from e in Event,
-        where:
-          ilike(e.name, ^search_term) or
-            ilike(e.name_sv, ^search_term),
-        limit: 25,
-        order_by: [desc: e.start_time]
-    )
+  defp filter_events(query, params) do
+    query
+    |> filter_events_by_name(params["q"])
+    |> filter_events_by_date(params["date"])
   end
+
+  defp filter_events_by_name(query, term) when is_binary(term) and term != "" do
+    pattern = "%" <> Repo.like_escape(term) <> "%"
+    where(query, [e], ilike(e.name, ^pattern) or ilike(e.name_sv, ^pattern))
+  end
+
+  defp filter_events_by_name(query, _term), do: query
+
+  # Upcoming: starts or ends in the future. Past: ended, or started with no end time.
+  defp filter_events_by_date(query, "upcoming") do
+    now = DateTime.utc_now()
+    where(query, [e], e.start_time > ^now or e.end_time > ^now)
+  end
+
+  defp filter_events_by_date(query, "past") do
+    now = DateTime.utc_now()
+    where(query, [e], e.end_time < ^now or (e.start_time < ^now and is_nil(e.end_time)))
+  end
+
+  defp filter_events_by_date(query, _date), do: query
+
+  defp order_events(query, %{"sort" => "date"}),
+    do: order_by(query, asc: :start_time, asc: :id)
+
+  defp order_events(query, %{"sort" => "-popularity"}) do
+    paid =
+      from o in Tiki.Orders.Order,
+        where: o.status == :paid,
+        group_by: o.event_id,
+        select: %{event_id: o.event_id, count: count()}
+
+    query
+    |> join(:left, [e], p in subquery(paid), as: :paid, on: p.event_id == e.id)
+    |> order_by([e, paid: p], desc: coalesce(p.count, 0), asc: e.id)
+  end
+
+  defp order_events(query, _params), do: order_by(query, desc: :start_time, desc: :id)
 
   @doc """
   Gets a single event.

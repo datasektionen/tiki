@@ -17,12 +17,7 @@ defmodule TikiWeb.AdminLive.Team.MembershipForm do
       <.live_component
         id="user-select-component"
         module={TikiWeb.LiveComponents.SearchCombobox}
-        search_fn={&Tiki.Accounts.search_users/1}
-        all_fn={
-          fn opts ->
-            Tiki.Accounts.list_users(@current_scope, %{}, page_size: opts[:limit]).entries
-          end
-        }
+        list_fn={&search_users/2}
         map_fn={fn user -> {user.id, user.email} end}
         field={@form[:user_id]}
         label={gettext("User")}
@@ -177,6 +172,13 @@ defmodule TikiWeb.AdminLive.Team.MembershipForm do
         {:noreply, assign(socket, form: to_form(changeset))}
     end
   end
+
+  # Team admins add members from all users, which list_users/3 only shows site
+  # admins. Until #87 replaces this with an exact email or KTH id lookup.
+  defp search_users(%{"q" => term}, opts) when term != "",
+    do: %{entries: term |> Tiki.Accounts.search_users() |> Enum.take(opts[:page_size])}
+
+  defp search_users(_params, _opts), do: %{entries: []}
 
   defp return_path("index", _team_id), do: ~p"/admin/team/members"
   defp return_path("show", team_id), do: ~p"/admin/teams/#{team_id}"

@@ -10,8 +10,7 @@ defmodule TikiWeb.LiveComponents.SearchCombobox do
   <.live_component
     id="user-select-component"
     module={TikiWeb.LiveComponents.SearchCombobox}
-    search_fn={&Tiki.Accounts.search_users/1}
-    all_fn={&Tiki.Accounts.list_users/1}
+    list_fn={&Tiki.Accounts.list_users(@current_scope, &1, &2)}
     map_fn={fn user -> {user.id, user.email} end}
     field={@form[:user_id]}
     label={gettext("User")}
@@ -25,10 +24,10 @@ defmodule TikiWeb.LiveComponents.SearchCombobox do
 
   ## Assigns
 
-  * `search_fn` - A function that takes a query and returns a list of results.
-  * `all_fn` - A function that returns all results, the second argument is a keyword list with options. This
-      should accept a keyword with the option `:limit` which specifies the maximum number of results to return.
-  * `map_fn` - A function that maps the results from both `search_fn` and `all_fn` to a tuple of id and value. The
+  * `list_fn` - A list function taking params and options, like
+      `&Tiki.Accounts.list_users(scope, &1, &2)`. It is called with `%{"q" => query}`
+      (or `%{}` to show the first results) and `page_size: 5`, and returns a `Tiki.Repo.Page`.
+  * `map_fn` - A function that maps the results from `list_fn` to a tuple of id and value. The
       value is what is displayed in the combobox, and the id is used to identify the chosen item.
   * `field` - The form field that the chosen item is stored in.
   * `label` - The label for the combobox.
@@ -46,7 +45,6 @@ defmodule TikiWeb.LiveComponents.SearchCombobox do
   def update(assigns, socket) do
     chosen = Map.get(assigns, :chosen, nil)
     placeholder = Map.get(assigns, :placeholder, "")
-    all_fn = Map.get(assigns, :all_fn, fn -> [] end)
     map_fn = Map.get(assigns, :map_fn, fn x -> x end)
     empty_option = Map.get(assigns, :empty_option, nil)
     notify_fn = Map.get(assigns, :notify_fn, fn _ -> nil end)
@@ -57,7 +55,6 @@ defmodule TikiWeb.LiveComponents.SearchCombobox do
      |> assign(
        results: [],
        chosen: chosen,
-       all_fn: all_fn,
        map_fn: map_fn,
        empty_option: empty_option,
        notify_fn: notify_fn,
@@ -68,16 +65,14 @@ defmodule TikiWeb.LiveComponents.SearchCombobox do
 
   @impl true
   def handle_event("search", %{"q" => query}, socket) do
-    results =
-      socket.assigns.search_fn.(query)
-      |> Enum.take(@display_limit)
+    results = fetch(socket, %{"q" => query})
 
     {:noreply, assign(socket, results: results, query: query, opened: true)}
   end
 
   @impl true
   def handle_event("show_all", _query, socket) do
-    results = socket.assigns.all_fn.(limit: @display_limit)
+    results = fetch(socket, %{})
 
     {:noreply, assign(socket, results: results, opened: !socket.assigns.opened)}
   end
@@ -93,6 +88,9 @@ defmodule TikiWeb.LiveComponents.SearchCombobox do
   def handle_event("close", _params, socket) do
     {:noreply, assign(socket, opened: false, results: [])}
   end
+
+  defp fetch(socket, params),
+    do: socket.assigns.list_fn.(params, page_size: @display_limit).entries
 
   @impl true
   def render(assigns) do

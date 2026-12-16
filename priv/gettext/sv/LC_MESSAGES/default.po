@@ -52,7 +52,7 @@ msgid "close"
 msgstr "stäng"
 
 #: lib/tiki_web/components/sidebar.ex:175
-#: lib/tiki_web/live/admin_live/event/index.ex:68
+#: lib/tiki_web/live/admin_live/event/index.ex:59
 #, elixir-autogen, elixir-format
 msgid "All events"
 msgstr "Alla evenemang"
@@ -65,9 +65,9 @@ msgstr "Besökare"
 
 #: lib/tiki_web/components/sidebar.ex:84
 #: lib/tiki_web/components/sidebar.ex:173
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:170
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:171
 #: lib/tiki_web/live/admin_live/event/import_preview.ex:759
-#: lib/tiki_web/live/admin_live/reports/index.ex:43
+#: lib/tiki_web/live/admin_live/reports/index.ex:42
 #: lib/tiki_web/live/order_live/show.ex:216
 #, elixir-autogen, elixir-format
 msgid "Event"
@@ -79,10 +79,9 @@ msgid "Live status"
 msgstr "Livestatus"
 
 #: lib/tiki_web/components/sidebar.ex:177
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:132
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:133
 #: lib/tiki_web/live/admin_live/event/edit.ex:49
-#: lib/tiki_web/live/admin_live/event/index.ex:44
-#: lib/tiki_web/live/admin_live/event/index.ex:100
+#: lib/tiki_web/live/admin_live/event/index.ex:89
 #, elixir-autogen, elixir-format
 msgid "New event"
 msgstr "Nytt evenemang"
@@ -133,17 +132,17 @@ msgstr "Logga ut"
 msgid "User settings"
 msgstr "Användarinställningar"
 
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:145
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:173
-#: lib/tiki_web/live/admin_live/event/index.ex:121
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:146
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:174
+#: lib/tiki_web/live/admin_live/event/index.ex:120
 #: lib/tiki_web/live/admin_live/event/show.ex:209
 #, elixir-autogen, elixir-format
 msgid "Date"
 msgstr "Datum"
 
 #: lib/tiki_web/field_labels.ex:87
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:144
-#: lib/tiki_web/live/admin_live/event/index.ex:120
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:145
+#: lib/tiki_web/live/admin_live/event/index.ex:119
 #: lib/tiki_web/live/event_live/index.ex:111
 #, elixir-autogen, elixir-format
 msgid "Location"
@@ -153,10 +152,10 @@ msgstr "Plats"
 #: lib/tiki_web/field_labels.ex:87
 #: lib/tiki_web/field_labels.ex:91
 #: lib/tiki_web/live/admin_live/attendees/show.ex:216
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:143
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:167
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:144
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:168
 #: lib/tiki_web/live/admin_live/event/form_component.ex:29
-#: lib/tiki_web/live/admin_live/event/index.ex:119
+#: lib/tiki_web/live/admin_live/event/index.ex:118
 #: lib/tiki_web/live/admin_live/event/show.ex:206
 #: lib/tiki_web/live/admin_live/forms/form.ex:17
 #: lib/tiki_web/live/admin_live/forms/index.ex:23
@@ -179,7 +178,7 @@ msgstr "Plats"
 msgid "Name"
 msgstr "Namn"
 
-#: lib/tiki_web/live/admin_live/event/index.ex:76
+#: lib/tiki_web/live/admin_live/event/index.ex:69
 #, elixir-autogen, elixir-format
 msgid "Search events"
 msgstr "Sök efter evenemang"
@@ -202,7 +201,7 @@ msgid "Prefered language"
 msgstr "Föredraget språk"
 
 #: lib/tiki_web/live/account_live/settings.ex:71
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:37
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:32
 #: lib/tiki_web/live/admin_live/user/settings.ex:64
 #: lib/tiki_web/live/order_live/attendees.ex:154
 #, elixir-autogen, elixir-format
@@ -220,7 +219,7 @@ msgid "Use this form to manage events"
 msgstr "Använd formuläret för att hantera evenemang"
 
 #: lib/tiki_web/components/sidebar.ex:166
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:35
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:36
 #, elixir-autogen
 msgid "Dashboard"
 msgstr "Hem"
@@ -236,7 +235,6 @@ msgid "Description"
 msgstr "Beskrivning"
 
 #: lib/tiki_web/live/admin_live/event/edit.ex:21
-#: lib/tiki_web/live/admin_live/event/index.ex:38
 #: lib/tiki_web/live/admin_live/event/show.ex:105
 #: lib/tiki_web/live/admin_live/event/show.ex:122
 #, elixir-autogen, elixir-format, fuzzy
@@ -297,7 +295,7 @@ msgstr "Evenemang uppdaterades"
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:98
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:73
 #: lib/tiki_web/live/admin_live/team/form.ex:26
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:37
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:32
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:44
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:161
 #: lib/tiki_web/live/admin_live/users/form_component.ex:87
@@ -321,11 +319,6 @@ msgstr "Detta kommer radera evenemanget permanent"
 #, elixir-autogen, elixir-format
 msgid "Type the full name of the event"
 msgstr "Skriv hela namnet på evenemanget"
-
-#: lib/tiki_web/live/admin_live/event/index.ex:81
-#, elixir-autogen, elixir-format
-msgid "Sort by date"
-msgstr "Sortera efter datum"
 
 #: lib/tiki_web/components/sidebar.ex:193
 #, elixir-autogen, elixir-format
@@ -387,7 +380,8 @@ msgstr "Nuvarande besökare"
 
 #: lib/tiki_web/components/layouts/nav.html.heex:53
 #: lib/tiki_web/components/layouts/nav.html.heex:75
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:124
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:125
+#: lib/tiki_web/live/admin_live/event/index.ex:20
 #, elixir-autogen, elixir-format
 msgid "Events"
 msgstr "Evenemang"
@@ -408,7 +402,7 @@ msgstr "Inget team valt"
 msgid "Please select a team to get started."
 msgstr "Välj ett team för att komma igång."
 
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:154
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:155
 #: lib/tiki_web/live/admin_live/event/show.ex:193
 #, elixir-autogen, elixir-format
 msgid "Recent orders"
@@ -419,23 +413,23 @@ msgstr "Senaste beställningarna"
 msgid "Select a team"
 msgstr "Välj ett team"
 
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:70
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:71
 #: lib/tiki_web/live/admin_live/event/show.ex:151
 #, elixir-autogen, elixir-format
 msgid "Tickets sold"
 msgstr "Sålda biljetter"
 
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:86
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:87
 #, elixir-autogen, elixir-format
 msgid "Tickets sold per event"
 msgstr "Sålda biljetter per evenemang"
 
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:56
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:57
 #, elixir-autogen, elixir-format
 msgid "Total events"
 msgstr "Antal evenemang"
 
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:104
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:105
 #: lib/tiki_web/live/admin_live/event/show.ex:164
 #, elixir-autogen, elixir-format
 msgid "Total sales"
@@ -446,10 +440,10 @@ msgstr "Total försäljning"
 msgid "View event page"
 msgstr "Visa evenemangssida"
 
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:63
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:77
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:97
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:111
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:64
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:78
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:98
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:112
 #, elixir-autogen, elixir-format
 msgid "from last month"
 msgstr "från förra månaden"
@@ -472,7 +466,7 @@ msgid "Email"
 msgstr "Epostadress"
 
 #: lib/tiki_web/live/admin_live/team/members.ex:61
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:35
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:30
 #: lib/tiki_web/live/admin_live/team/show.ex:22
 #, elixir-autogen, elixir-format
 msgid "Role"
@@ -484,7 +478,7 @@ msgstr "Roll"
 msgid "Add member"
 msgstr "Lägg till medlem"
 
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:42
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:37
 #: lib/tiki_web/live/order_live/attendees.ex:26
 #, elixir-autogen, elixir-format
 msgid "Back"
@@ -510,22 +504,22 @@ msgstr "Ta bort"
 msgid "Edit"
 msgstr "Redigera"
 
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:167
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:162
 #, elixir-autogen, elixir-format
 msgid "Membership created successfully"
 msgstr "Medlemskap skapades"
 
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:144
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:139
 #, elixir-autogen, elixir-format
 msgid "Membership updated successfully"
 msgstr "Medlemskap uppdaterades"
 
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:112
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:107
 #, elixir-autogen, elixir-format
 msgid "New Membership"
 msgstr "Ny medlem"
 
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:28
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:23
 #, elixir-autogen, elixir-format
 msgid "User"
 msgstr "Användare"
@@ -555,7 +549,7 @@ msgstr "Ny batch"
 msgid "New ticket type"
 msgstr "Ny biljettyp"
 
-#: lib/tiki_web/live/components/search_combobox.ex:118
+#: lib/tiki_web/live/components/search_combobox.ex:116
 #, elixir-autogen, elixir-format
 msgid "Search..."
 msgstr "Sök..."
@@ -735,11 +729,6 @@ msgstr "Totalt"
 #, elixir-autogen, elixir-format
 msgid "About"
 msgstr "Om"
-
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:127
-#, elixir-autogen, elixir-format
-msgid "All events for %{team}"
-msgstr "Alla evenemang för %{team}"
 
 #: lib/tiki_web/controllers/page_html/home.html.heex:59
 #, elixir-autogen, elixir-format
@@ -1288,11 +1277,11 @@ msgstr "Ladda upp en fil"
 #: lib/tiki_web/live/admin_live/attendees/index.ex:106
 #: lib/tiki_web/live/admin_live/attendees/show.ex:38
 #: lib/tiki_web/live/admin_live/attendees/show.ex:92
-#: lib/tiki_web/live/admin_live/dashboard/index.ex:43
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:44
 #: lib/tiki_web/live/admin_live/event/edit.ex:32
 #: lib/tiki_web/live/admin_live/event/edit.ex:59
 #: lib/tiki_web/live/admin_live/event/import.ex:39
-#: lib/tiki_web/live/admin_live/event/index.ex:26
+#: lib/tiki_web/live/admin_live/event/index.ex:29
 #: lib/tiki_web/live/admin_live/event/show.ex:33
 #: lib/tiki_web/live/admin_live/event/status.ex:28
 #: lib/tiki_web/live/admin_live/forms/form.ex:311
@@ -1319,11 +1308,11 @@ msgstr "Ladda upp en fil"
 #: lib/tiki_web/live/admin_live/team/index.ex:67
 #: lib/tiki_web/live/admin_live/team/members.ex:17
 #: lib/tiki_web/live/admin_live/team/members.ex:43
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:62
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:80
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:93
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:150
-#: lib/tiki_web/live/admin_live/team/membership_form.ex:173
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:57
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:75
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:88
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:145
+#: lib/tiki_web/live/admin_live/team/membership_form.ex:168
 #: lib/tiki_web/live/admin_live/team/show.ex:68
 #: lib/tiki_web/live/admin_live/ticket/index.ex:114
 #: lib/tiki_web/live/admin_live/ticket/index.ex:140
@@ -2431,52 +2420,52 @@ msgstr "Något gick fel när du försökte logga in med KTH. Försök igen eller
 msgid "Email %{error}. Sign in with your email address and link to your KTH account instead."
 msgstr "Mail %{error}. Logga in med din e-postadress och länka till ditt KTH-konto istället."
 
+#: lib/tiki_web/live/admin_live/reports/index.ex:44
 #: lib/tiki_web/live/admin_live/reports/index.ex:45
-#: lib/tiki_web/live/admin_live/reports/index.ex:46
 #, elixir-autogen, elixir-format
 msgid "All Events"
 msgstr "Alla Evenemang"
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:102
+#: lib/tiki_web/live/admin_live/reports/index.ex:101
 #, elixir-autogen, elixir-format
 msgid "Include detailed transactions"
 msgstr "Inkludera transaktionsdetaljer"
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:77
-#: lib/tiki_web/live/admin_live/reports/index.ex:84
+#: lib/tiki_web/live/admin_live/reports/index.ex:76
+#: lib/tiki_web/live/admin_live/reports/index.ex:83
 #, elixir-autogen, elixir-format
 msgid "Inclusive. Leave blank for unbounded dates"
 msgstr "Inklusivt. Lämna tomt för obegränsade datum"
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:54
+#: lib/tiki_web/live/admin_live/reports/index.ex:53
 #, elixir-autogen, elixir-format
 msgid "Leave blank to include all ticket types"
 msgstr "Lämna tomt för att inkludera alla biljettyper"
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:92
+#: lib/tiki_web/live/admin_live/reports/index.ex:91
 #, elixir-autogen, elixir-format
 msgid "Payment Methods"
 msgstr "Betalmetoder"
 
 #: lib/tiki_web/components/sidebar.ex:226
 #: lib/tiki_web/live/admin_live/reports/index.ex:17
-#: lib/tiki_web/live/admin_live/reports/index.ex:293
+#: lib/tiki_web/live/admin_live/reports/index.ex:292
 #, elixir-autogen, elixir-format
 msgid "Reports"
 msgstr "Rapporter"
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:103
+#: lib/tiki_web/live/admin_live/reports/index.ex:102
 #, elixir-autogen, elixir-format
 msgid "Shows individual ticket purchases (increases report size)"
 msgstr "Visar individuella biljettköp (ökar rapportstorleken)"
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:83
+#: lib/tiki_web/live/admin_live/reports/index.ex:82
 #, elixir-autogen, elixir-format
 msgid "End Date"
 msgstr "Slutdatum"
 
 #: lib/tiki_web/live/admin_live/reports/index.ex:26
-#: lib/tiki_web/live/admin_live/reports/index.ex:115
+#: lib/tiki_web/live/admin_live/reports/index.ex:114
 #, elixir-autogen, elixir-format
 msgid "Generate Report"
 msgstr "Generera Rapport"
@@ -2486,22 +2475,22 @@ msgstr "Generera Rapport"
 msgid "Generate ticket sales reports for your events. Reports are displayed in English only"
 msgstr "Generera biljettförsäljningsrapporter för dina evenemang. Rapporter visas endast på engelska"
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:113
+#: lib/tiki_web/live/admin_live/reports/index.ex:112
 #, elixir-autogen, elixir-format
 msgid "Generating..."
 msgstr "Genererar..."
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:130
+#: lib/tiki_web/live/admin_live/reports/index.ex:129
 #, elixir-autogen, elixir-format
 msgid "Print / Save as PDF"
 msgstr "Utskrift / Spara som PDF"
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:76
+#: lib/tiki_web/live/admin_live/reports/index.ex:75
 #, elixir-autogen, elixir-format
 msgid "Start Date"
 msgstr "Startdatum"
 
-#: lib/tiki_web/live/admin_live/reports/index.ex:52
+#: lib/tiki_web/live/admin_live/reports/index.ex:51
 #, elixir-autogen, elixir-format
 msgid "Ticket Types"
 msgstr "Biljettryper"
@@ -3268,7 +3257,7 @@ msgstr "Evenemangsspec"
 #: lib/tiki_web/components/sidebar.ex:182
 #: lib/tiki_web/live/admin_live/event/import.ex:54
 #: lib/tiki_web/live/admin_live/event/import.ex:162
-#: lib/tiki_web/live/admin_live/event/index.ex:105
+#: lib/tiki_web/live/admin_live/event/index.ex:94
 #, elixir-autogen, elixir-format
 msgid "Import event"
 msgstr "Importera evenemang"
@@ -3480,7 +3469,7 @@ msgstr "Duplicera evenemang"
 msgid "More actions"
 msgstr "Fler åtgärder"
 
-#: lib/tiki_web/live/admin_live/event/index.ex:90
+#: lib/tiki_web/live/admin_live/event/index.ex:79
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Åtgärder"
@@ -3638,6 +3627,18 @@ msgid "Show 1 new ticket"
 msgid_plural "Show %{count} new tickets"
 msgstr[0] "Visa 1 ny biljett"
 msgstr[1] "Visa %{count} nya biljetter"
+
+#: lib/tiki_web/live/admin_live/event/index.ex:107
+#, elixir-autogen, elixir-format
+msgid "1 event"
+msgid_plural "%{formatted} events"
+msgstr[0] "1 evenemang"
+msgstr[1] "%{formatted} evenemang"
+
+#: lib/tiki_web/live/admin_live/dashboard/index.ex:128
+#, elixir-autogen, elixir-format
+msgid "Latest events for %{team}"
+msgstr "Senaste evenemangen för %{team}"
 
 #: lib/tiki_web/live/admin_live/event/show.ex:244
 #, elixir-autogen, elixir-format
