@@ -69,6 +69,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
             {gettext("Edit")}
           </.link>
         </:action>
+        <:empty>{gettext("No users")}</:empty>
       </.table>
     </div>
 

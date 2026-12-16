@@ -12,6 +12,7 @@ defmodule TikiWeb.Component.Table do
       <.table id="users" rows={@users}>
         <:col :let={user} label="id">{user.id}</:col>
         <:col :let={user} label="username">{user.username}</:col>
+        <:empty>No users</:empty>
       </.table>
   """
   attr :id, :string, required: true
@@ -28,6 +29,11 @@ defmodule TikiWeb.Component.Table do
   end
 
   slot :action, doc: "the slot for showing user actions in the last table column"
+
+  slot :empty,
+    doc:
+      "shown when there are no rows; with a stream too, so it's always rendered and hidden by CSS"
+
   attr :class, :string, default: nil
   attr :rest, :global
 
@@ -48,6 +54,14 @@ defmodule TikiWeb.Component.Table do
         </.table_row>
       </.table_header>
       <.table_body id={@id} phx-update={match?(%Phoenix.LiveView.LiveStream{}, @rows) && "stream"}>
+        <tr :if={@empty != []} id={"#{@id}-empty"} class="hidden only:table-row">
+          <td
+            colspan={length(@col) + if(@action != [], do: 1, else: 0)}
+            class="text-muted-foreground p-6 text-center"
+          >
+            {render_slot(@empty)}
+          </td>
+        </tr>
         <.table_row :for={row <- @rows} id={@row_id && @row_id.(row)}>
           <.table_cell
             :for={{col, _i} <- Enum.with_index(@col)}
