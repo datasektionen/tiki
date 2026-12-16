@@ -145,6 +145,43 @@ defmodule Tiki.Forms do
   end
 
   @doc """
+  The questions that aren't archived of the forms the event's ticket types use,
+  localized, form by form in their order. The attendee list shows them as
+  columns. Empty for a scope that may not view the event.
+  """
+  def list_event_questions(%Scope{} = scope, %Event{} = event) do
+    form_ids =
+      from tt in Tiki.Tickets.TicketType,
+        join: b in assoc(tt, :ticket_batch),
+        where: b.event_id == ^event.id,
+        select: tt.form_id
+
+    from(q in Question,
+      where: q.form_id in subquery(form_ids) and is_nil(q.archived_at),
+      order_by: [q.form_id, q.position, q.id]
+    )
+    |> scope_event_questions(scope, event)
+    |> Repo.all()
+    |> Tiki.Localizer.localize()
+  end
+
+  defp scope_event_questions(query, scope, event) do
+    if Policy.authorize?(:event_view, scope, event), do: query, else: where(query, false)
+  end
+
+  @doc """
+  An answer of a response as text, or nil when there's none.
+  """
+  def answer_text(nil, _question), do: nil
+
+  def answer_text(%Response{answers: answers}, %Question{} = question) do
+    case Enum.find(answers, &(&1.question_id == question.id)) do
+      %Answer{values: [_ | _]} = answer -> question |> display_values(answer) |> Enum.join(", ")
+      _ -> nil
+    end
+  end
+
+  @doc """
   Gets a single form, including all its questions.
 
   Raises `Ecto.NoResultsError` if the Form does not exist.
