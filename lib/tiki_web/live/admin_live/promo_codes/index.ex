@@ -5,6 +5,7 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
   alias Tiki.Localizer
   alias Tiki.PromoCodes
   alias Tiki.PromoCodes.PromoCode
+  alias Tiki.Tickets
   alias TikiWeb.FieldLabels
 
   import TikiWeb.Component.Sheet
@@ -104,13 +105,13 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
 
   @impl Phoenix.LiveView
   def mount(%{"event_id" => event_id}, _session, socket) do
-    event = Events.get_event!(event_id, preload_ticket_types: true)
+    event = Events.get_event!(event_id)
 
     case Tiki.Policy.authorize(:event_view, socket.assigns.current_user, event) do
       :ok ->
         {:ok,
          socket
-         |> assign(event: event, batch_tree: batch_tree(event.ticket_batches, nil))
+         |> assign(event: event, batch_tree: Tickets.list_batch_tree(event.id))
          |> stream(:promo_codes, PromoCodes.list_promo_codes(event.id))
          |> assign_breadcrumbs([
            {"Dashboard", ~p"/admin"},
@@ -224,7 +225,7 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
       </div>
       <div class="border-border ml-2 flex flex-col border-l pl-4">
         <div
-          :for={tt <- Enum.sort_by(@node.batch.ticket_types, &{&1.price, &1.name})}
+          :for={tt <- @node.batch.ticket_types}
           class="flex items-center gap-3 py-1.5 text-sm"
         >
           <label class="flex items-center gap-3">
@@ -262,12 +263,6 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
       </div>
     </div>
     """
-  end
-
-  defp batch_tree(batches, parent_id) do
-    for batch <- Enum.sort_by(batches, & &1.name), batch.parent_batch_id == parent_id do
-      %{batch: batch, children: batch_tree(batches, batch.id)}
-    end
   end
 
   defp assign_form(socket, params, action \\ nil) do

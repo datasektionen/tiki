@@ -12,6 +12,7 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
   import TikiWeb.Component.Tabs
   import TikiWeb.Component.Sheet
   import TikiWeb.Component.Skeleton
+  import TikiWeb.Component.TicketTypePicker
 
   @page_size 50
 
@@ -21,14 +22,6 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
       |> Localizer.localize()
 
     with :ok <- Tiki.Policy.authorize(:event_view, socket.assigns.current_user, event) do
-      %{entries: tickets, metadata: metadata} =
-        Orders.list_tickets_for_event(event_id, limit: @page_size, paginate: %{after: nil})
-
-      ticket_types =
-        Tickets.get_cached_available_ticket_types(event_id)
-        |> Localizer.localize()
-        |> Enum.map(&{&1.name, &1.id})
-
       if connected?(socket) do
         Orders.subscribe(event_id, :tickets)
       end
@@ -38,12 +31,8 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
        |> assign(event: event)
        |> assign(anonymized: Tiki.Forms.anonymized?(event))
        |> assign(page_title: gettext("Check-in"))
-       |> assign(query: nil, filtered_ticket_type: nil)
-       |> assign(:ticket_types, ticket_types)
-       |> assign(:empty?, Enum.empty?(tickets))
+       |> assign(batch_tree: Tickets.list_batch_tree(event.id))
        |> assign(:ticket, nil)
-       |> assign(:metadata, metadata)
-       |> stream(:tickets, tickets)
        |> assign_breadcrumbs([
          {"Dashboard", ~p"/admin/"},
          {"Events", ~p"/admin/events"},
@@ -59,20 +48,24 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
     end
   end
 
-  def handle_event("filter", %{"query" => query, "filter" => filter}, socket) do
-    %{entries: tickets, metadata: metadata} =
-      Orders.list_tickets_for_event(socket.assigns.event.id,
-        query: query,
-        ticket_type: filter,
-        limit: @page_size,
-        paginate: %{after: nil}
-      )
+  def handle_params(params, _url, socket) do
+    %{current_scope: scope, event: event} = socket.assigns
+    params = params |> Map.delete("event_id") |> list_url_params()
+    page = Orders.list_attendees(scope, event, params, page_size: @page_size)
 
     {:noreply,
-     assign(socket, query: query, filtered_ticket_type: filter)
-     |> stream(:tickets, tickets, reset: true)
-     |> assign(:metadata, metadata)
-     |> assign(:empty?, Enum.empty?(tickets))}
+     socket
+     |> assign(params: params, ticket_types: Orders.ticket_type_ids(params["ticket_type"]))
+     |> assign(shown: MapSet.new(page.entries, & &1.id))
+     |> stream_page(:tickets, page)}
+  end
+
+  # a new search or filter starts on the first page
+  def handle_event("filter", params, socket) do
+    params = params |> list_url_params() |> Map.delete("page")
+
+    {:noreply,
+     push_patch(socket, to: ~p"/admin/events/#{socket.assigns.event}/check-in?#{params}")}
   end
 
   def handle_event("check_in", %{"ticket_id" => ticket_id, "check_out" => false}, socket),
@@ -91,23 +84,12 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
     {:noreply, assign(socket, ticket: nil)}
   end
 
-  def handle_event("load_more", _, socket) do
-    %{entries: tickets, metadata: metadata} =
-      Orders.list_tickets_for_event(socket.assigns.event.id,
-        query: socket.assigns.query,
-        limit: @page_size,
-        paginate: %{after: socket.assigns.metadata.after}
-      )
-
-    {:noreply, assign(socket, metadata: metadata) |> stream(:tickets, tickets)}
-  end
-
   defp toggle_check_in(socket, ticket_id, opts \\ []) do
     with :ok <-
            Tiki.Policy.authorize(:event_manage, socket.assigns.current_user, socket.assigns.event),
          {:ok, ticket} <- Orders.toggle_check_in(socket.assigns.event.id, ticket_id, opts) do
       {:noreply,
-       stream_insert(socket, :tickets, ticket)
+       update_row(socket, ticket)
        |> then(fn socket ->
          if Keyword.get(opts, :check_out, true),
            do: socket,
@@ -144,32 +126,38 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
           <div class="grid gap-4 sm:grid-cols-6">
             <.form
               for={%{}}
+              id="check-in-search"
               phx-change="filter"
-              class="flex flex-row items-center gap-2 sm:col-span-6"
+              class="flex flex-row flex-wrap items-center gap-2 sm:col-span-6"
             >
+              <.ticket_type_picker
+                id="ticket-types"
+                batch_tree={@batch_tree}
+                selected={@ticket_types}
+              />
               <.leading_logo_input
-                name="query"
-                value={@query}
+                name="q"
+                value={@params["q"]}
                 type="text"
                 phx-debounce="300"
                 placeholder={gettext("Search")}
                 class="max-w-xl flex-1"
               />
-
-              <div class="ml-auto">
-                <.simple_select
-                  id="filter"
-                  name="filter"
-                  options={@ticket_types}
-                  prompt={gettext("Ticket type")}
-                  value={@filtered_ticket_type}
-                />
-              </div>
             </.form>
 
-            <.card class=" sm:col-span-6">
+            <p
+              id="attendee-count"
+              data-count={@page.total_count}
+              class="text-muted-foreground -mb-2 text-xs sm:col-span-6"
+            >
+              {ngettext("1 ticket", "%{formatted} tickets", @page.total_count,
+                formatted: format_number(@page.total_count)
+              )}
+            </p>
+
+            <.card class="sm:col-span-6">
               <li
-                :if={@empty?}
+                :if={@page.total_count == 0}
                 class="inline-flex cursor-pointer items-center justify-between gap-x-2 p-4 first:rounded-t-xl last:rounded-b-xl sm:px-4 lg:px-6"
               >
                 <.icon name="hero-ticket-mini" class="size-4" />
@@ -182,11 +170,18 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
                 role="list"
                 phx-update="stream"
                 class="divide-accent divide-y"
-                phx-viewport-bottom={(!@query || @query == "") && JS.push("load_more")}
               >
                 <.ticket_item :for={{id, ticket} <- @streams.tickets} ticket={ticket} id={id} />
               </ul>
             </.card>
+
+            <.pagination
+              id="check-in-pagination"
+              class="sm:col-span-6"
+              page={@page}
+              path={~p"/admin/events/#{@event}/check-in"}
+              params={@params}
+            />
           </div>
         </.tabs_content>
         <.tabs_content value="scanner" class="mt-4">
@@ -296,8 +291,14 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
     """
   end
 
-  def handle_info({:ticket_updated, ticket}, socket) do
-    {:noreply, stream_insert(socket, :tickets, ticket)}
+  # Check-ins from other devices or the scanner update the row if it's on this
+  # page; others would otherwise be added to it, whatever the page or filter.
+  def handle_info({:ticket_updated, ticket}, socket), do: {:noreply, update_row(socket, ticket)}
+
+  defp update_row(socket, ticket) do
+    if ticket.id in socket.assigns.shown,
+      do: stream_insert(socket, :tickets, ticket),
+      else: socket
   end
 
   attr :ticket, :map

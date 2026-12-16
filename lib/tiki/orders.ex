@@ -7,6 +7,8 @@ defmodule Tiki.Orders do
 
   import Ecto.Query, warn: false
   alias Tiki.Accounts
+  alias Tiki.Accounts.Scope
+  alias Tiki.Events.Event
   alias Tiki.Checkouts
   alias Tiki.Orders.OrderNotifier
   alias Ecto.Multi
@@ -394,67 +396,82 @@ defmodule Tiki.Orders do
   end
 
   @doc """
-  Returns the tikets for an event, ordered by most recent first.
+  Lists the attendees (tickets) of an event, newest purchase first, with the
+  ticket type, order, buyer and form response preloaded, and `name`/`email` taken
+  from the ticket's details (or the buyer's).
 
-  Options:
-    * `:limit` - The maximum number of tickets to return.
-    * `:query` - Search query to filter the tickets by, by searching the ticket name or order name.
-    * `:ticket_type` - Filter the tickets by ticket type.
-    * `:paginate` - A map of pagination options, needs to contain an `after` key,
-       which is the cursor to use for pagination and may be `nil` to get the first page. Does not paginate if
-       using a search query.
+  Empty unless the scope may view the event. `params` are the URL params; unknown
+  keys and values are ignored:
+
+    * `q` - attendee name (trigram) or part of the email; best match first
+    * `ticket_type` - ticket type ids, comma separated (`id1,id2`)
+    * `page` - page number, of `opts[:page_size]` rows
 
   ## Examples
 
-      iex> list_tickets_for_event(event_id)
-      [%Ticket{ticket_type: %TicketType{}}, %Order{user: %User{}}], ...]
-
-      iex> list_tickets_for_event(event_id, query: "John Doe", ticket_type: "asdfsadf-sadfsadf", limit: 10)
-      [%Ticket{ticket_type: %TicketType{}}, %Order{user: %User{}}], ...]
+      iex> list_attendees(scope, event, %{"q" => "Adr"})
+      %Tiki.Repo.Page{entries: [%Ticket{name: "Adrian Salamon"}], total_count: 1}
   """
-  def list_tickets_for_event(event_id, opts \\ []) do
-    list_tickets_for_event(event_id, Keyword.get(opts, :paginate, false), opts)
-  end
-
-  defp list_tickets_for_event(event_id, false, opts) do
+  def list_attendees(%Scope{} = scope, %Event{} = event, params \\ %{}, opts \\ []) do
     tickets_query()
-    |> where([_t, o], o.event_id == ^event_id)
-    |> if_not_empty(Keyword.get(opts, :query), &search_attendees/2)
-    |> if_not_empty(Keyword.get(opts, :ticket_type), fn query, type ->
-      where(query, [t], t.ticket_type_id == ^type)
-    end)
-    |> if_not_empty(Keyword.get(opts, :limit), fn query, limit -> limit(query, ^limit) end)
-    |> Repo.all()
+    |> scope_attendees(scope, event)
+    |> filter_attendees(params)
+    |> order_attendees(params)
+    |> Repo.paginate(page: params["page"], page_size: opts[:page_size])
   end
 
-  defp list_tickets_for_event(event_id, %{after: cursor}, opts) do
-    limit = Keyword.get(opts, :limit) || raise "limit is required for paginated query"
+  defp scope_attendees(query, scope, event) do
+    if Tiki.Policy.authorize?(:event_view, scope, event),
+      do: where(query, [order: o], o.event_id == ^event.id),
+      else: where(query, false)
+  end
 
-    pagination_options =
-      [
-        cursor_fields: [{{:order, :inserted_at}, :desc}],
-        limit: limit
-      ]
-      |> then(fn options ->
-        if Keyword.get(opts, :query) in [nil, ""] do
-          Keyword.put(options, :after, cursor)
-        else
-          options
+  defp filter_attendees(query, params) do
+    Enum.reduce(params, query, fn
+      {"q", term}, query when is_binary(term) and term != "" ->
+        search_attendees(query, term)
+
+      {"ticket_type", ids}, query when is_binary(ids) ->
+        case ticket_type_ids(ids) do
+          [] -> query
+          ids -> where(query, [t], t.ticket_type_id in ^ids)
         end
-      end)
 
-    tickets_query()
-    |> where([_t, o], o.event_id == ^event_id)
-    |> if_not_empty(Keyword.get(opts, :query), &search_attendees/2)
-    |> if_not_empty(Keyword.get(opts, :ticket_type), fn query, type ->
-      where(query, [t], t.ticket_type_id == ^type)
+      _, query ->
+        query
     end)
-    |> Paginator.paginate(pagination_options, Repo, [])
   end
+
+  @doc """
+  The ticket type ids in a `ticket_type` param (`id1,id2`), leaving out anything
+  that isn't an id.
+  """
+  def ticket_type_ids(param) when is_binary(param) do
+    param
+    |> String.split(",", trim: true)
+    |> Enum.flat_map(fn id ->
+      case Ecto.UUID.cast(id) do
+        {:ok, id} -> [id]
+        :error -> []
+      end
+    end)
+  end
+
+  def ticket_type_ids(_param), do: []
+
+  defp order_attendees(query, %{"q" => term}) when is_binary(term) and term != "" do
+    order_by(query, [t, order: o, buyer: u, response: r],
+      desc: fragment("word_similarity(?, COALESCE(?, ?))", ^term, r.attendee_name, u.full_name),
+      desc: o.inserted_at,
+      desc: t.id
+    )
+  end
+
+  defp order_attendees(query, _params),
+    do: order_by(query, [t, order: o], desc: o.inserted_at, desc: t.id)
 
   # Attendee name (the buyer's if the ticket has no details yet) by trigram word
-  # similarity, or a part of the attendee (or buyer) email. Results keep the
-  # newest-first order of tickets_query/0, which pagination relies on.
+  # similarity, or a part of the attendee (or buyer) email.
   # word_similarity(needle, haystack): with the arguments the other way round, short
   # search terms like "Adr" scored too low to match "Adrian Salamon" (GitHub #121).
   defp search_attendees(query, search_term) do
@@ -472,14 +489,6 @@ defmodule Tiki.Orders do
     )
   end
 
-  defp if_not_empty(query, arg, fun) when is_function(fun, 2) do
-    case arg do
-      nil -> query
-      "" -> query
-      arg -> fun.(query, arg)
-    end
-  end
-
   defp tickets_query() do
     from(t in Ticket,
       join: o in assoc(t, :order),
@@ -489,7 +498,6 @@ defmodule Tiki.Orders do
       as: :buyer,
       left_join: fr in assoc(t, :form_response),
       as: :response,
-      order_by: [desc: o.inserted_at],
       preload: [
         ticket_type: tt,
         order: {o, user: u},
@@ -591,7 +599,7 @@ defmodule Tiki.Orders do
       iex> change_ticket_type(scope, ticket_id, invalid_ticket_type_id)
       {:error, "ticket type does not belong to the same event"}
   """
-  def change_ticket_type(%Tiki.Accounts.Scope{} = scope, ticket_id, new_ticket_type_id) do
+  def change_ticket_type(%Scope{} = scope, ticket_id, new_ticket_type_id) do
     multi =
       Multi.new()
       |> Multi.run(:ticket, fn repo, _ ->

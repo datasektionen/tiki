@@ -109,42 +109,6 @@ defmodule Tiki.OrdersTest do
       assert Enum.all?(list, &(&1.status == :paid))
     end
 
-    test "list_tickets_for_event/1 returns all tickets for a given event" do
-      event = Tiki.EventsFixtures.event_fixture()
-
-      tickets =
-        Enum.map(1..5, fn _ ->
-          batch = Tiki.TicketsFixtures.ticket_batch_fixture(%{event_id: event.id})
-          ticket_type = Tiki.TicketsFixtures.ticket_type_fixture(%{batch_id: batch.id})
-          order = Tiki.OrdersFixtures.order_fixture(%{event_id: event.id})
-
-          ticket_fixture(%{order_id: order.id, ticket_type_id: ticket_type.id})
-        end)
-        |> Enum.sort_by(& &1.inserted_at, {:desc, NaiveDateTime})
-        |> Repo.preload(order: [:user], ticket_type: [], form_response: [])
-        |> Enum.map(fn ticket -> %{ticket | email: ticket.order.user.email} end)
-
-      assert Orders.list_tickets_for_event(event.id) == tickets
-    end
-
-    test "list_tickets_for_event/1 limits the number of tickets returned" do
-      event = Tiki.EventsFixtures.event_fixture()
-
-      tickets =
-        Enum.map(1..5, fn _ ->
-          batch = Tiki.TicketsFixtures.ticket_batch_fixture(%{event_id: event.id})
-          ticket_type = Tiki.TicketsFixtures.ticket_type_fixture(%{batch_id: batch.id})
-          order = Tiki.OrdersFixtures.order_fixture(%{event_id: event.id})
-
-          ticket_fixture(%{order_id: order.id, ticket_type_id: ticket_type.id})
-        end)
-        |> Enum.sort_by(& &1.inserted_at, {:desc, NaiveDateTime})
-        |> Repo.preload(order: [:user], ticket_type: [], form_response: [])
-        |> Enum.map(fn ticket -> %{ticket | email: ticket.order.user.email} end)
-
-      assert Orders.list_tickets_for_event(event.id, limit: 3) == Enum.take(tickets, 3)
-    end
-
     test "list_orders_for_user/1 returns all orders for a user" do
       user = Tiki.AccountsFixtures.user_fixture()
 

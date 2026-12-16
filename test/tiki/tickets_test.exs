@@ -111,6 +111,24 @@ defmodule Tiki.TicketsTest do
     end
   end
 
+  test "list_batch_tree/1 nests sub-batches under their batch, by name" do
+    event = Tiki.EventsFixtures.event_fixture()
+    scope = Scope.for(event: event.id, user: Tiki.AccountsFixtures.admin_user_fixture().id)
+
+    {:ok, b} = Tickets.create_ticket_batch(scope, %{name: "B", max_size: 10})
+    {:ok, a} = Tickets.create_ticket_batch(scope, %{name: "A", max_size: 10})
+
+    {:ok, child} =
+      Tickets.create_ticket_batch(scope, %{name: "C", max_size: 10, parent_batch_id: a.id})
+
+    assert [
+             %{batch: %{id: a_id}, children: [%{batch: %{id: child_id}, children: []}]},
+             %{batch: %{id: b_id}, children: []}
+           ] = Tickets.list_batch_tree(event.id)
+
+    assert {a_id, child_id, b_id} == {a.id, child.id, b.id}
+  end
+
   describe "ticket_types" do
     alias Tiki.Tickets.TicketType
 

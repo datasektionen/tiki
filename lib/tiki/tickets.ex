@@ -166,6 +166,31 @@ defmodule Tiki.Tickets do
   end
 
   @doc """
+  The batches of an event as a tree, by name, each with its ticket types:
+  `[%{batch: %TicketBatch{ticket_types: [...]}, children: [...]}]`.
+  """
+  def list_batch_tree(event_id) do
+    batches =
+      Repo.all(
+        from tb in TicketBatch,
+          where: tb.event_id == ^event_id,
+          order_by: [asc: tb.name, asc: tb.id],
+          preload: [
+            ticket_types: ^from(tt in TicketType, order_by: [asc: tt.price, asc: tt.name])
+          ]
+      )
+
+    children = Enum.group_by(batches, & &1.parent_batch_id)
+
+    build = fn build, parent_id ->
+      for batch <- Map.get(children, parent_id, []),
+          do: %{batch: batch, children: build.(build, batch.id)}
+    end
+
+    build.(build, nil)
+  end
+
+  @doc """
   Gets a single ticket_types.
 
   Raises `Ecto.NoResultsError` if the Ticket type does not exist.
