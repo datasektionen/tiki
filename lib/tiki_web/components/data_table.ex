@@ -62,23 +62,24 @@ defmodule TikiWeb.Component.DataTable do
             role="columnheader"
             data-column={column.key}
             aria-sort={aria_sort(sort_direction(@sort, column.key))}
-            class={["flex h-12 items-center px-4", index == 0 && "bg-card sticky left-0 z-10"]}
+            title={column.label}
+            class={["flex h-12 min-w-0 items-center px-4", index == 0 && "bg-card sticky left-0 z-10"]}
           >
             <.link
               :if={column.sortable}
               patch={url(@path, sort_params(@params, column.key))}
-              class="inline-flex items-center gap-1 hover:text-foreground"
+              class="inline-flex min-w-0 items-center gap-1 hover:text-foreground"
             >
-              {column.label}
+              <span class="truncate">{column.label}</span>
               <.icon
                 :if={sort_direction(@sort, column.key) == :asc}
                 name="hero-chevron-up-mini"
-                class="size-3.5"
+                class="size-3.5 shrink-0"
               />
               <.icon
                 :if={sort_direction(@sort, column.key) == :desc}
                 name="hero-chevron-down-mini"
-                class="size-3.5"
+                class="size-3.5 shrink-0"
               />
             </.link>
             <span :if={!column.sortable} class="truncate">{column.label}</span>
@@ -110,16 +111,18 @@ defmodule TikiWeb.Component.DataTable do
               <div
                 :if={index == 0}
                 role="cell"
-                class="bg-card relative flex min-w-0 items-center gap-2 [&>*]:relative before:absolute before:inset-0 before:content-[''] group-hover:before:bg-muted/50 md:sticky md:left-0 md:p-4"
+                class="bg-card relative flex min-w-0 items-center gap-2 *:relative *:min-w-0 before:absolute before:inset-0 before:content-[''] group-hover:before:bg-muted/50 md:sticky md:left-0 md:p-4"
               >
                 {render_slot(@cell, {column, row})}
               </div>
               <div
                 :if={index > 0}
                 role="cell"
-                class="mt-1 flex min-w-0 items-baseline gap-2 text-sm md:mt-0 md:items-center md:p-4"
+                class="mt-1 flex min-w-0 items-baseline gap-2 text-sm *:min-w-0 md:mt-0 md:items-center md:p-4"
               >
-                <span class="text-muted-foreground shrink-0 text-xs md:hidden">{column.label}</span>
+                <span class="text-muted-foreground max-w-[40%] shrink-0 truncate text-xs md:hidden">
+                  {column.label}
+                </span>
                 {render_slot(@cell, {column, row})}
               </div>
             <% end %>
