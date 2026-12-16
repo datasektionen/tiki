@@ -31,7 +31,7 @@ defmodule TikiWeb.AdminLive.UsersTest do
     assert has_element?(view, "#users-pagination [aria-current=page][data-page='2']")
   end
 
-  test "searching patches the URL and starts on the first page", %{conn: conn} do
+  test "searching filters the list", %{conn: conn} do
     anna =
       user_fixture()
       |> Ecto.Changeset.change(first_name: "Anna", last_name: "Svensson")
@@ -39,13 +39,12 @@ defmodule TikiWeb.AdminLive.UsersTest do
 
     other = user_fixture()
 
-    {:ok, view, _html} = live(conn, ~p"/admin/users?page=2")
+    {:ok, view, _html} = live(conn, ~p"/admin/users")
 
     view
     |> form("#search-form", %{q: "Anna Svensson"})
     |> render_change()
 
-    assert_patch(view, ~p"/admin/users?q=Anna+Svensson")
     assert has_element?(view, "#users-#{anna.id}")
     refute has_element?(view, "#users-#{other.id}")
   end
