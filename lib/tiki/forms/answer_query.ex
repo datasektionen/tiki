@@ -105,11 +105,11 @@ defmodule Tiki.Forms.AnswerQuery do
   end
 
   @doc """
-  Counts the values answered to the questions with `question_ids` in the rows of
-  `query`, as `[{question_id, value, label, count}]`: `value` in lower case, and
-  `label` its most common spelling.
+  Counts the values answered to the question with `question_id` in the rows of
+  `query`, as `[{value, label, count}]`: `value` in lower case, and `label` its
+  most common spelling.
   """
-  def count(query, question_ids) do
+  def count(query, question_id) do
     query
     |> exclude(:preload)
     |> exclude(:select)
@@ -120,20 +120,16 @@ defmodule Tiki.Forms.AnswerQuery do
     |> join(:cross, [answer: a], v in fragment("jsonb_array_elements_text(? -> 'values')", a),
       as: :value
     )
-    |> where([answer: a], fragment("(? ->> 'question_id')::bigint", a) in ^question_ids)
+    |> where([answer: a], fragment("(? ->> 'question_id')::bigint", a) == ^question_id)
     |> where([value: v], fragment("btrim(?)", v.value) != "")
-    |> group_by([answer: a, value: v], [
-      fragment("(? ->> 'question_id')::bigint", a),
-      fragment(~s|lower(btrim(?) COLLATE "und-x-icu")|, v.value)
-    ])
-    |> select([answer: a, value: v], {
-      fragment("(? ->> 'question_id')::bigint", a),
+    |> group_by([value: v], fragment(~s|lower(btrim(?) COLLATE "und-x-icu")|, v.value))
+    |> select([value: v], {
       fragment(~s|lower(btrim(?) COLLATE "und-x-icu")|, v.value),
       fragment("mode() WITHIN GROUP (ORDER BY btrim(?))", v.value),
       count()
     })
   end
 
-  @doc "A value as it's compared: trimmed, in lower case."
-  def normalize(value), do: value |> to_string() |> String.trim() |> String.downcase()
+  # a value as it's compared: trimmed, in lower case
+  defp normalize(value), do: value |> to_string() |> String.trim() |> String.downcase()
 end

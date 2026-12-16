@@ -238,7 +238,8 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
     socket =
       if list_params == socket.assigns.params,
         do: socket,
-        else: socket |> assign_list_params(list_params) |> load_attendees() |> count_answers()
+        else:
+          socket |> assign_list_params(list_params) |> load_attendees() |> assign_answer_counts()
 
     {:noreply, assign(socket, ticket_id: params["ticket_id"])}
   end
@@ -268,7 +269,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
   # A filter that's picked in its chip shows the chip before it has a value:
   # `ticket_type`, or `q<question id>` for the answers.
   def handle_event("add_filter", %{"filter" => filter}, socket),
-    do: {:noreply, socket |> update(:adding, &MapSet.put(&1, filter)) |> count_answers()}
+    do: {:noreply, socket |> update(:adding, &MapSet.put(&1, filter)) |> assign_answer_counts()}
 
   # (list_attendees/4 ignores params it doesn't know)
   def handle_event("set_filter", %{"filter" => filter, "value" => value}, socket),
@@ -348,16 +349,14 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
   defp answered(params, question), do: get_in(params, ["answer", "#{question.id}"]) || []
 
-  # How many of the attendees matching the other filters gave each answer, for
-  # the questions with a chip.
-  defp count_answers(socket) do
+  # How many each answer would add, for the questions with a chip.
+  defp assign_answer_counts(socket) do
     %{current_scope: scope, event: event, params: params} = socket.assigns
 
     counts =
-      for question <- answer_chips(socket.assigns), into: %{} do
-        others = Map.update(params, "answer", %{}, &Map.delete(&1, "#{question.id}"))
-        {question.id, Orders.count_answers(scope, event, [question], others)[question.id]}
-      end
+      for question <- answer_chips(socket.assigns),
+          into: %{},
+          do: {question.id, Orders.count_answers(scope, event, question, params)}
 
     assign(socket, answer_counts: counts)
   end

@@ -103,5 +103,5 @@ defmodule TikiWeb.LiveHelpers do
     end)
   end
 
-  defp drop_empty(values), do: values |> List.wrap() |> Enum.reject(&(&1 in [nil, ""]))
+  defp drop_empty(values), do: values |> List.wrap() |> Enum.reject(&(&1 == ""))
 end
