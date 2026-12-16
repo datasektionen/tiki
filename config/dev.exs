@@ -17,6 +17,11 @@ config :tiki, Swish,
   merchant_number: System.get_env("SWISH_MERCHANT_NUMBER"),
   callback_url: System.get_env("SWISH_CALLBACK_URL")
 
+port = String.to_integer(System.get_env("PORT", "4000"))
+
+config :tiki,
+  metrics_port: String.to_integer(System.get_env("METRICS_PORT", to_string(port + 5001)))
+
 # For development, we disable any cache and enable
 # debugging and code reloading.
 #
@@ -26,7 +31,7 @@ config :tiki, Swish,
 config :tiki, TikiWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
   # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
-  http: [ip: {0, 0, 0, 0}, port: 4000],
+  http: [ip: {0, 0, 0, 0}, port: port],
   check_origin: false,
   code_reloader: true,
   debug_errors: true,

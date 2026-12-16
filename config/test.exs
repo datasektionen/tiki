@@ -8,7 +8,8 @@ config :tiki,
   swish_module: Tiki.Support.SwishMock,
   permission_service_module: Tiki.Support.PermissionServiceMock,
   translations_module: Tiki.Support.TranslationsMock,
-  metrics_port: 9002,
+  # any free port, so tests can run next to dev servers
+  metrics_port: 0,
   env_test: true
 
 # Configure your database
