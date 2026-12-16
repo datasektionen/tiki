@@ -47,4 +47,20 @@ defmodule TikiWeb.AdminLive.AttendeesAnonymizedTest do
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees")
     refute has_element?(view, "#missing-details-#{ticket.id}")
   end
+
+  test "once anonymised, answers can't be filtered by", %{
+    conn: conn,
+    event: event,
+    ticket: ticket
+  } do
+    {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees")
+    refute has_element?(view, "#answers-anonymized-note")
+
+    event = end_event(event)
+
+    # an old link with an answer filter still lists the attendees
+    {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees?answer[1][]=vegan")
+    assert has_element?(view, "#answers-anonymized-note")
+    assert has_element?(view, "#tickets-#{ticket.id}")
+  end
 end
