@@ -318,5 +318,5 @@ defmodule TikiWeb.Component.DataTable do
   end
 
   defp url(path, params) when params == %{}, do: path
-  defp url(path, params), do: path <> "?" <> URI.encode_query(params)
+  defp url(path, params), do: path <> "?" <> Plug.Conn.Query.encode(params)
 end

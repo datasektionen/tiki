@@ -317,7 +317,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
           key: "q#{question.id}",
           label: question.name,
           width: "minmax(10rem, 1fr)",
-          sortable: false,
+          sortable: true,
           question: question
         }
       end)
