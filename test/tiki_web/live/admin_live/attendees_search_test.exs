@@ -119,7 +119,7 @@ defmodule TikiWeb.AdminLive.AttendeesSearchTest do
     assert hd(row_ids(render(view))) == ctx.vip_ticket.id
   end
 
-  test "the column picker shows the form's questions as columns", ctx do
+  test "the column picker shows the form's questions as sortable columns", ctx do
     # (the fixture's ticket types are in other events)
     ctx.vip |> Ecto.Changeset.change(form_id: ctx.form.id) |> Tiki.Repo.update!()
 
@@ -133,6 +133,10 @@ defmodule TikiWeb.AdminLive.AttendeesSearchTest do
 
     view |> element(~s|#columns-panel a[href*="q#{question.id}"]|) |> render_click()
     assert has_element?(view, column)
+
+    # and sorts by the answers
+    view |> element("#{column} a") |> render_click()
+    assert has_element?(view, ~s|#{column}[aria-sort="ascending"]|)
   end
 
   test "a row opens the ticket in a sheet over the list", ctx do

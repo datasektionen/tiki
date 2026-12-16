@@ -114,7 +114,7 @@ defmodule TikiWeb.Component.Pagination do
   defp page_url(path, params, page) do
     params = if page == 1, do: Map.delete(params, "page"), else: Map.put(params, "page", page)
 
-    if params == %{}, do: path, else: path <> "?" <> URI.encode_query(params)
+    if params == %{}, do: path, else: path <> "?" <> Plug.Conn.Query.encode(params)
   end
 
   # Always 7 slots once there are more than 7 pages, so the buttons don't move
