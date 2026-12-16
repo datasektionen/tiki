@@ -59,7 +59,9 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
         <.input
           field={@form[:max_order_size]}
           type="number"
+          min="1"
           label={FieldLabels.label(Event, :max_order_size)}
+          description={FieldLabels.description(Event, :max_order_size)}
         />
 
         <.input

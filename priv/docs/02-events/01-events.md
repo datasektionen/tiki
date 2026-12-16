@@ -22,9 +22,9 @@ Optional fields:
 - **End time**: if set, must be after start time
 - **Location**
 - **Cover image**: the edit form shows the current image; use **Remove image** and save to clear it
-- **Max order size**: caps how many tickets a single order can contain; useful for preventing one person from buying for a large group
-- **Hidden**: hides the event from the public listing, though the event remains accessible via direct link
+- **Max order size**: caps how many tickets a single order can contain; useful for preventing one person from buying for a large group. Leave blank for unlimited
+- **Hidden**: on by default; hides the event from the public listing, though the event remains accessible via direct link
 
 ## Visibility
 
-By default, events are publicly listed. Setting an event to **hidden** removes the event from the listing but does not affect access — anyone with the link can still view and purchase tickets. Use this during setup, or for invite-only events where you distribute the link yourself.
+New events start **hidden**, so you can set them up before anyone finds them. A hidden event is left out of the public listing but does not affect access — anyone with the link can still view and purchase tickets. Uncheck **Hidden** when the event is ready to be listed, or keep it hidden for invite-only events where you distribute the link yourself.

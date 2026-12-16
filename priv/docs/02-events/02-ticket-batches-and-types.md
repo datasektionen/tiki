@@ -62,7 +62,7 @@ A ticket type is a purchasable item that lives inside a batch. It has:
 - **Start time / End time**: for events with multiple time slots (e.g. a show with two performances), each ticket type can carry its own time. New ticket types default to the event's start and end time
 - **Registration Form**: which registration form attendees must fill in when purchasing this type
 - **Purchasable**: when unchecked, the ticket type is hidden from the checkout
-- **Purchase limit**: maximum number of this ticket type per order
+- **Purchase limit**: maximum number of this ticket type per order. Leave blank for unlimited
 - **Price**: in SEK, as an integer (no decimals). Set to 0 for free tickets.
 - **Release time**: if set, the ticket type is not purchasable before this time, and attendees will see when it becomes available. This is the simple FCFS mechanism; for a lottery-based release, see [Releases](/releases/releases).
 - **Expire time**: if set, the ticket type becomes unpurchasable after this time
