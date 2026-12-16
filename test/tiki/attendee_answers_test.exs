@@ -103,6 +103,8 @@ defmodule Tiki.AttendeeAnswersTest do
     all = ids(ctx, %{})
     assert ids(ctx, %{"answer" => %{"nope" => veg}}) == all
     assert ids(ctx, %{"answer" => %{"#{diet.id}" => ""}}) == all
+    # a URL like answer[1][x]=y
+    assert ids(ctx, %{"answer" => %{"#{diet.id}" => %{"x" => "y"}}}) == all
   end
 
   test "choice: filters on a free text answer under Other", ctx do
@@ -137,6 +139,28 @@ defmodule Tiki.AttendeeAnswersTest do
 
     # free text grouped ignoring case and spaces
     assert counts(ctx, r) == [{"ej fläsk", 2}, {"ingen fläsk, tack", 1}]
+  end
+
+  test "counts an archived option only if someone chose it", ctx do
+    %{diet: diet, seating: seating, opt: opt} = ctx
+
+    diet = Tiki.FormsFixtures.archive_option!(diet, opt.(diet, "Nut-free"))
+    assert {opt.(ctx.diet, "Nut-free"), 1} in counts(ctx, diet)
+
+    # nobody sits third
+    seating =
+      seating
+      |> Ecto.Changeset.change()
+      |> Ecto.Changeset.put_embed(:options, [
+        %Tiki.Forms.Option{label: "Third", label_sv: "Tredje"} | seating.options
+      ])
+      |> Repo.update!()
+
+    third = Enum.find(seating.options, &(&1.label == "Third"))
+    assert {third.id, 0} in counts(ctx, seating)
+
+    seating = Tiki.FormsFixtures.archive_option!(seating, third.id)
+    refute Enum.any?(counts(ctx, seating), &(elem(&1, 0) == third.id))
   end
 
   test "counts among the attendees matching the other filters, not the question's own", ctx do

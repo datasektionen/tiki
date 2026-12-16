@@ -487,9 +487,9 @@ defmodule Tiki.Orders do
   `list_attendees/4`), but for the question's own answer filter: how many each
   answer would add, as `[{value, label, count}]`.
 
-    * select / multi select: each option that isn't archived, also with 0, its
-      id as `value`, in the form's order; then the "Other" answers, like free
-      text.
+    * select / multi select: each option, also with 0 (an archived one only if
+      someone chose it), its id as `value`, in the form's order; then the
+      "Other" answers, like free text.
     * free text: each answer in lower case as `value`, its most common spelling
       as `label`, most common first.
 
@@ -520,10 +520,12 @@ defmodule Tiki.Orders do
     by_value = Map.new(rows, fn {value, _label, count} -> {value, count} end)
     option_ids = MapSet.new(question.options, &String.downcase(&1.id))
 
+    # an archived option only when someone chose it
     options =
-      for option <- question.options, Tiki.Forms.Option.active?(option) do
-        {option.id, option.label, Map.get(by_value, String.downcase(option.id), 0)}
-      end
+      for option <- question.options,
+          count = Map.get(by_value, String.downcase(option.id), 0),
+          Tiki.Forms.Option.active?(option) or count > 0,
+          do: {option.id, option.label, count}
 
     others = Enum.reject(rows, &(elem(&1, 0) in option_ids))
     options ++ Enum.sort_by(others, &elem(&1, 2), :desc)

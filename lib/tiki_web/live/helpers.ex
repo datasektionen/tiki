@@ -103,5 +103,6 @@ defmodule TikiWeb.LiveHelpers do
     end)
   end
 
-  defp drop_empty(values), do: values |> List.wrap() |> Enum.reject(&(&1 == ""))
+  # only text: a URL like `answer[1][x]=y` gives a map
+  defp drop_empty(values), do: values |> List.wrap() |> Enum.filter(&(is_binary(&1) and &1 != ""))
 end

@@ -19,6 +19,9 @@ defmodule TikiWeb.LiveHelpersTest do
                %{"answer" => %{"1" => ["a, b"], "3" => ["c"]}}
 
       assert list_url_params(%{"answer" => %{"1" => [""]}}) == %{}
+
+      # a URL like answer[1][x]=y
+      assert list_url_params(%{"answer" => %{"1" => %{"x" => "y"}}}) == %{}
     end
   end
 end

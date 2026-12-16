@@ -18,11 +18,16 @@ defmodule Tiki.Forms.AnswerQuery do
   @doc """
   Keeps the rows whose answer to each question in `by_question`
   (`%{question_id => [value]}`) has any of the values. Questions that aren't ids,
-  and empty values, are ignored.
+  and values that are empty or not text, are ignored.
   """
   def filter(query, by_question) when is_map(by_question) do
     Enum.reduce(by_question, query, fn {question_id, values}, query ->
-      values = values |> List.wrap() |> Enum.map(&normalize/1) |> Enum.reject(&(&1 == ""))
+      values =
+        for value <- List.wrap(values),
+            is_binary(value),
+            value = normalize(value),
+            value != "",
+            do: value
 
       with {question_id, ""} <- Integer.parse(to_string(question_id)), [_ | _] <- values do
         where(
