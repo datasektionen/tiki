@@ -1,0 +1,202 @@
+defmodule Tiki.AttendeeAnswersTest do
+  @moduledoc "Orders.list_attendees/4 and count_answers/4 by the form answers."
+  use Tiki.DataCase
+
+  alias Tiki.{Forms, Orders}
+
+  @diet %{
+    name: "Food",
+    name_sv: "Mat",
+    type: :multi_select,
+    options: [
+      %{label: "Meat", label_sv: "Kött"},
+      %{label: "Vegetarian", label_sv: "Vegetarisk"},
+      %{label: "Nut-free", label_sv: "Nötfri"}
+    ]
+  }
+  @seating %{
+    name: "Sitting",
+    name_sv: "Sittning",
+    type: :select,
+    allow_other: true,
+    options: [%{label: "First", label_sv: "Första"}, %{label: "Second", label_sv: "Andra"}]
+  }
+  @restrictions %{name: "Restrictions", name_sv: "Begränsningar", type: :text}
+  @photos %{name: "Photos", name_sv: "Foton", type: :checkbox}
+
+  setup do
+    {order, form} =
+      Tiki.FormsFixtures.paid_order_fixture([@diet, @seating, @restrictions, @photos], 4)
+
+    event = Tiki.Events.get_event!(order.event_id)
+
+    [diet, seating, restrictions, photos] = form.questions
+    opt = fn q, label -> Enum.find(q.options, &(&1.label == label)).id end
+    [a, b, c, d] = Enum.map(order.tickets, & &1.id)
+
+    answer = fn ticket_id, diet_values, sitting, text ->
+      {:ok, _} =
+        Forms.save_response(
+          Orders.get_ticket!(ticket_id),
+          Tiki.FormsFixtures.response_params(%{
+            diet.id => diet_values,
+            seating.id => sitting,
+            restrictions.id => text,
+            # only c ticks it
+            photos.id => if(ticket_id == c, do: "true", else: [])
+          })
+        )
+    end
+
+    answer.(a, [opt.(diet, "Meat")], opt.(seating, "First"), "Ej fläsk")
+
+    answer.(
+      b,
+      [opt.(diet, "Vegetarian"), opt.(diet, "Nut-free")],
+      opt.(seating, "First"),
+      "ej fläsk "
+    )
+
+    answer.(c, [opt.(diet, "Vegetarian")], opt.(seating, "Second"), "Ingen fläsk, tack")
+    answer.(d, [opt.(diet, "Meat")], "Standing", "")
+
+    %{
+      scope: Tiki.FormsFixtures.manager_scope(event),
+      event: event,
+      questions: form.questions,
+      diet: diet,
+      seating: seating,
+      restrictions: restrictions,
+      photos: photos,
+      opt: opt,
+      tickets: %{a: a, b: b, c: c, d: d}
+    }
+  end
+
+  # the ticket ids, sorted unless the order is the point
+  defp ids(ctx, params), do: ctx |> ordered_ids(params) |> Enum.sort()
+
+  defp ordered_ids(ctx, params),
+    do: Orders.list_attendees(ctx.scope, ctx.event, params).entries |> Enum.map(& &1.id)
+
+  defp counts(ctx, params \\ %{}),
+    do: Orders.count_answers(ctx.scope, ctx.event, ctx.questions, params)
+
+  test "filters by an option, any of several, and across questions", ctx do
+    %{diet: diet, seating: seating, opt: opt, tickets: t} = ctx
+    veg = opt.(diet, "Vegetarian")
+    nut = opt.(diet, "Nut-free")
+    first = opt.(seating, "First")
+
+    assert ids(ctx, %{"answer" => %{"#{diet.id}" => nut}}) == [t.b]
+
+    assert ids(ctx, %{"answer" => %{"#{diet.id}" => [veg, nut]}}) ==
+             Enum.sort([t.b, t.c])
+
+    both = %{"answer" => %{"#{diet.id}" => veg, "#{seating.id}" => first}}
+    assert ids(ctx, both) == [t.b]
+
+    # invalid question ids and empty values are ignored
+    all = ids(ctx, %{})
+    assert ids(ctx, %{"answer" => %{"nope" => veg}}) == all
+    assert ids(ctx, %{"answer" => %{"#{diet.id}" => ""}}) == all
+  end
+
+  test "choice: filters on a free text answer under Other", ctx do
+    assert ids(ctx, %{"answer" => %{"#{ctx.seating.id}" => ["standing"]}}) == [
+             ctx.tickets.d
+           ]
+  end
+
+  test "free text: any of several answers, ignoring case and spaces", ctx do
+    %{restrictions: r, tickets: t} = ctx
+
+    assert ids(ctx, %{"answer" => %{"#{r.id}" => ["EJ FLÄSK"]}}) == Enum.sort([t.a, t.b])
+
+    either = %{"answer" => %{"#{r.id}" => ["ej fläsk", "Ingen fläsk, tack"]}}
+    assert ids(ctx, either) == Enum.sort([t.a, t.b, t.c])
+  end
+
+  defp count_map(counts, question), do: Map.new(counts[question.id], fn {v, _l, c} -> {v, c} end)
+
+  test "counts the options of the attendees matching the filters", ctx do
+    %{diet: diet, seating: seating, restrictions: r, opt: opt} = ctx
+    counts = counts(ctx)
+
+    assert count_map(counts, diet) == %{
+             opt.(diet, "Meat") => 2,
+             opt.(diet, "Vegetarian") => 2,
+             opt.(diet, "Nut-free") => 1
+           }
+
+    # "Other" free text is listed on its own, after the options
+    assert count_map(counts, seating) == %{
+             opt.(seating, "First") => 2,
+             opt.(seating, "Second") => 1,
+             "standing" => 1
+           }
+
+    # free text is grouped ignoring case and spaces, most common first
+    assert [{"ej fläsk", "Ej fläsk", 2}, {"ingen fläsk, tack", "Ingen fläsk, tack", 1}] =
+             counts[r.id]
+
+    first_sitting = %{"answer" => %{"#{seating.id}" => opt.(seating, "First")}}
+    counts = counts(ctx, first_sitting)
+
+    assert count_map(counts, diet) == %{
+             opt.(diet, "Meat") => 1,
+             opt.(diet, "Vegetarian") => 1,
+             opt.(diet, "Nut-free") => 1
+           }
+
+    # a question's own filter applies too: options outside it show 0, "Other"
+    # answers outside it drop out
+    assert count_map(counts, seating) == %{
+             opt.(seating, "First") => 2,
+             opt.(seating, "Second") => 0
+           }
+
+    # drill-down within a multi select: of the vegetarians, how many are nut-free
+    veg = %{"answer" => %{"#{diet.id}" => opt.(diet, "Vegetarian")}}
+
+    assert count_map(counts(ctx, veg), diet) == %{
+             opt.(diet, "Meat") => 0,
+             opt.(diet, "Vegetarian") => 2,
+             opt.(diet, "Nut-free") => 1
+           }
+  end
+
+  describe "sort by answers" do
+    test "choices in the order of the options, Other after them", ctx do
+      %{a: a, b: b, c: c, d: d} = ctx.tickets
+      sorted = ordered_ids(ctx, %{"sort" => "q#{ctx.seating.id}"})
+
+      # First: a and b, Second: c, "Standing": d
+      assert Enum.sort(Enum.take(sorted, 2)) == Enum.sort([a, b])
+      assert Enum.drop(sorted, 2) == [c, d]
+
+      assert hd(ordered_ids(ctx, %{"sort" => "-q#{ctx.seating.id}"})) == c
+    end
+
+    test "free text by the text, ignoring case, no answer last", ctx do
+      %{a: a, b: b, c: c, d: d} = ctx.tickets
+      sorted = ordered_ids(ctx, %{"sort" => "q#{ctx.restrictions.id}"})
+
+      # "Ej fläsk" twice, "Ingen fläsk, tack", and d left it empty
+      assert Enum.sort(Enum.take(sorted, 2)) == Enum.sort([a, b])
+      assert Enum.drop(sorted, 2) == [c, d]
+
+      assert ordered_ids(ctx, %{"sort" => "-q#{ctx.restrictions.id}"}) |> List.last() == d
+    end
+
+    test "a checkbox unticked first, or ticked first", ctx do
+      assert List.last(ordered_ids(ctx, %{"sort" => "q#{ctx.photos.id}"})) == ctx.tickets.c
+      assert hd(ordered_ids(ctx, %{"sort" => "-q#{ctx.photos.id}"})) == ctx.tickets.c
+    end
+
+    test "a question that doesn't exist sorts newest first", ctx do
+      assert ordered_ids(ctx, %{"sort" => "q0"}) == ordered_ids(ctx, %{})
+      assert ordered_ids(ctx, %{"sort" => "qnope"}) == ordered_ids(ctx, %{})
+    end
+  end
+end
