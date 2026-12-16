@@ -68,4 +68,26 @@ defmodule TikiWeb.Forms.FormAnswersTest do
     assert has_element?(view, "#question-#{question.id}")
     assert render(view) =~ "Yes"
   end
+
+  test "each answer links to the attendees who gave it", %{conn: conn, user: user} do
+    text_q = %{name: "Food", name_sv: "Mat", type: "text"}
+    {ticket, form} = ticket_with_form_fixture([select_q(), text_q])
+    [pick, food] = form.questions
+    [yes, _no] = pick.options
+
+    {:ok, _} =
+      Tiki.Forms.save_response(ticket, response_params(%{pick.id => yes.id, food.id => "Vegan"}))
+
+    event = Tiki.Events.get_event!(form.event_id)
+    conn = FormsLiveHelpers.as_team_admin(conn, user, event)
+
+    {:ok, view, _html} =
+      live(conn, ~p"/admin/events/#{event}/attendees/form-answers?form=#{form.id}")
+
+    # an option by its id, free text by the text
+    for {question, value} <- [{pick, yes.id}, {food, "Vegan"}] do
+      path = ~p"/admin/events/#{event}/attendees?#{%{answer: %{question.id => [value]}}}"
+      assert has_element?(view, ~s|#question-#{question.id} a[href="#{path}"]|)
+    end
+  end
 end
