@@ -51,7 +51,7 @@ defmodule TikiWeb.Component.TicketTypePicker do
 
       <div
         id={"#{@id}-panel"}
-        class="bg-background border-border absolute left-0 z-20 mt-1 hidden w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border shadow-md"
+        class="bg-background border-border max-w-[calc(100vw-2rem)] absolute left-0 z-20 mt-1 hidden w-96 overflow-hidden rounded-md border shadow-md"
       >
         <div class="max-h-[28rem] overflow-y-auto p-2">
           <%!-- so unticking the last box still sends the key --%>
@@ -105,7 +105,7 @@ defmodule TikiWeb.Component.TicketTypePicker do
         class="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm font-medium hover:bg-accent disabled:text-muted-foreground disabled:hover:bg-transparent"
       >
         <span class={[
-          "border-primary flex size-4 shrink-0 items-center justify-center rounded-sm border shadow-sm",
+          "border-primary size-4 flex shrink-0 items-center justify-center rounded-sm border shadow-sm",
           @state != :none && "bg-primary text-primary-foreground"
         ]}>
           <.icon :if={@state == :all} name="hero-check-mini" class="size-3.5" />
