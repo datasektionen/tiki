@@ -99,7 +99,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
               :for={{answer, count} <- Enum.take(@response_counts[question.id], @shown_answers)}
               answer={answer}
               count={count}
-              path={attendees_path(@event, question, answer)}
+              path={!@anonymized && attendees_path(@event, question, answer)}
             />
             <p
               :if={length(@response_counts[question.id]) > @shown_answers}
@@ -221,7 +221,8 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
 
   # The attendee list filtered on an answer as shown here: an option's label
   # back to its id, other answers (free text, "Other") as their text. Not for a
-  # checkbox: "No" isn't stored.
+  # checkbox: "No" isn't stored. Nor once anonymised: the answers aren't linked to
+  # tickets any more.
   defp attendees_path(_event, %{type: :checkbox}, _answer), do: nil
 
   defp attendees_path(event, question, answer) do
