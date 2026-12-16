@@ -159,6 +159,16 @@ defmodule Tiki.OrdersTest do
       order = order_fixture() |> Tiki.Repo.preload(@standard_preloads)
       assert Orders.get_order!(order.id) == order
     end
+
+    test "confirm_order/1 tells the event's purchase subscribers" do
+      {order, _form} = Tiki.FormsFixtures.paid_order_fixture([], 1)
+      Orders.subscribe(order.event_id, :purchases)
+
+      Orders.confirm_order(order)
+
+      assert_receive {:order_confirmed, %{id: id, tickets: [_]}}
+      assert id == order.id
+    end
   end
 
   describe "order cancellation" do
@@ -544,9 +554,16 @@ defmodule Tiki.OrdersTest do
       order = order_fixture(%{event_id: event.id})
       ticket = ticket_fixture(%{order_id: order.id, ticket_type_id: old_type.id, price: 100})
 
+      Orders.subscribe(event.id, :tickets)
+
       assert {:ok, updated_ticket} = Orders.change_ticket_type(scope, ticket.id, new_type.id)
       assert updated_ticket.ticket_type_id == new_type.id
       assert updated_ticket.price == 200
+
+      # the check-in list shows the new type and the attendee's name and email
+      assert_receive {:ticket_updated, %{ticket_type: %{id: type_id}, email: email}}
+      assert type_id == new_type.id
+      assert email
     end
 
     test "fails if ticket not found" do
