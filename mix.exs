@@ -70,7 +70,7 @@ defmodule Tiki.MixProject do
       {:oidcc, "~> 3.7"},
       {:let_me, "~> 1.2"},
       {:eqrcode, "~> 0.2.0"},
-      {:tailwind_formatter, "~> 0.4.0", only: [:dev, :test, :docs], runtime: false},
+      {:canonical_tailwind, "~> 0.3.5", only: [:dev, :test, :docs], runtime: false},
       {:ex_doc, "~> 0.27", only: :dev, runtime: false},
       {:tw_merge, "~> 0.1"},
       {:mjml, "~> 5.0"},

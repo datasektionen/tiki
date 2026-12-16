@@ -31,6 +31,8 @@ jobs:
 
       - run: mix deps.unlock --check-unused
       - run: mix compile --warnings-as-errors
+      - run: mix tailwind.install --if-missing
+      - run: npm ci --prefix assets
       - run: mix format --check-formatted
 
   test:
