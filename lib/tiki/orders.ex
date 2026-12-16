@@ -446,7 +446,7 @@ defmodule Tiki.Orders do
     |> if_not_empty(Keyword.get(opts, :ticket_type), fn query, type ->
       where(query, [t], t.ticket_type_id == ^type)
     end)
-    |> Repo.paginate(pagination_options)
+    |> Paginator.paginate(pagination_options, Repo, [])
   end
 
   # Attendee name (the buyer's if the ticket has no details yet) by trigram word
@@ -455,7 +455,7 @@ defmodule Tiki.Orders do
   # word_similarity(needle, haystack): with the arguments the other way round, short
   # search terms like "Adr" scored too low to match "Adrian Salamon" (GitHub #121).
   defp search_attendees(query, search_term) do
-    email_pattern = "%" <> String.replace(search_term, ~w(\\ % _), &("\\" <> &1)) <> "%"
+    email_pattern = "%" <> Repo.like_escape(search_term) <> "%"
 
     where(
       query,
