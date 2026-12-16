@@ -95,17 +95,12 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
         <span class=" font-semibold">{Tiki.Forms.Question.display_name(question)}</span>
         <div class="mt-2 flex max-h-64 flex-col divide-y overflow-y-auto border-t pt-2">
           <%= if @response_counts[question.id] do %>
-            <div
+            <.answer_row
               :for={{answer, count} <- @response_counts[question.id]}
-              class="flex flex-row items-center gap-2 py-2 last:pb-0"
-            >
-              <div class="min-w-6 min-h-6 bg-accent flex items-center justify-center rounded-full font-medium">
-                {count}
-              </div>
-              <span>
-                {answer}
-              </span>
-            </div>
+              answer={answer}
+              count={count}
+              path={attendees_path(@event, question, answer)}
+            />
           <% else %>
             <div class="flex flex-row items-center gap-2 pt-2">
               <span class="min-h-6">{gettext("No answers")}</span>
@@ -176,6 +171,54 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
            to: ~p"/admin/events/#{socket.assigns.event.id}/attendees/form-answers?form=#{form.id}"
          )}
     end
+  end
+
+  attr :answer, :string, required: true
+  attr :count, :integer, required: true
+  attr :path, :string, default: nil, doc: "the attendees who gave it"
+
+  defp answer_row(assigns) do
+    ~H"""
+    <.link
+      :if={@path}
+      navigate={@path}
+      class="group flex flex-row items-center gap-2 py-2 last:pb-0"
+    >
+      <.answer_count count={@count} />
+      <span class="group-hover:underline">{@answer}</span>
+      <.icon
+        name="hero-arrow-right-mini"
+        class="size-4 text-muted-foreground opacity-0 group-hover:opacity-100"
+      />
+    </.link>
+    <div :if={!@path} class="flex flex-row items-center gap-2 py-2 last:pb-0">
+      <.answer_count count={@count} />
+      <span>{@answer}</span>
+    </div>
+    """
+  end
+
+  defp answer_count(assigns) do
+    ~H"""
+    <div class="min-w-6 min-h-6 bg-accent flex items-center justify-center rounded-full font-medium">
+      {@count}
+    </div>
+    """
+  end
+
+  # The attendee list filtered on an answer as shown here: an option's label
+  # back to its id, other answers (free text, "Other") as their text. Not for a
+  # checkbox: "No" isn't stored.
+  defp attendees_path(_event, %{type: :checkbox}, _answer), do: nil
+
+  defp attendees_path(event, question, answer) do
+    value =
+      case Enum.find(question.options, &(&1.label == answer)) do
+        nil -> answer
+        option -> option.id
+      end
+
+    ~p"/admin/events/#{event}/attendees?#{%{answer: %{question.id => [value]}}}"
   end
 
   def handle_event("set_form", %{"form_id" => form_id}, socket) do
