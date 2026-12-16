@@ -58,9 +58,9 @@ msgid "All events"
 msgstr ""
 
 #: lib/tiki_web/components/sidebar.ex:97
-#: lib/tiki_web/live/admin_live/attendees/index.ex:28
-#: lib/tiki_web/live/admin_live/attendees/index.ex:136
-#: lib/tiki_web/live/admin_live/attendees/index.ex:195
+#: lib/tiki_web/live/admin_live/attendees/index.ex:29
+#: lib/tiki_web/live/admin_live/attendees/index.ex:160
+#: lib/tiki_web/live/admin_live/attendees/index.ex:217
 #, elixir-autogen, elixir-format
 msgid "Attendees"
 msgstr ""
@@ -153,7 +153,7 @@ msgstr ""
 #: lib/tiki_web/components/attendee_form.ex:35
 #: lib/tiki_web/field_labels.ex:87
 #: lib/tiki_web/field_labels.ex:91
-#: lib/tiki_web/live/admin_live/attendees/index.ex:305
+#: lib/tiki_web/live/admin_live/attendees/index.ex:371
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:144
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:168
 #: lib/tiki_web/live/admin_live/event/form_component.ex:29
@@ -255,7 +255,7 @@ msgid "Ticket types"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:143
-#: lib/tiki_web/live/admin_live/attendees/index.ex:37
+#: lib/tiki_web/live/admin_live/attendees/index.ex:38
 #, elixir-autogen, elixir-format
 msgid "Search"
 msgstr ""
@@ -448,7 +448,7 @@ msgstr ""
 #: lib/tiki_web/components/attendee_form.ex:39
 #: lib/tiki_web/field_labels.ex:113
 #: lib/tiki_web/live/account_live/settings.ex:22
-#: lib/tiki_web/live/admin_live/attendees/index.ex:306
+#: lib/tiki_web/live/admin_live/attendees/index.ex:372
 #: lib/tiki_web/live/admin_live/orders/show.ex:16
 #: lib/tiki_web/live/admin_live/team/members.ex:60
 #: lib/tiki_web/live/admin_live/team/show.ex:21
@@ -692,7 +692,7 @@ msgstr ""
 msgid "Ticket type updated successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:308
+#: lib/tiki_web/live/admin_live/attendees/index.ex:374
 #, elixir-autogen, elixir-format
 msgid "Purchased"
 msgstr ""
@@ -1025,8 +1025,8 @@ msgid "Ticket information"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:236
-#: lib/tiki_web/live/admin_live/attendees/index.ex:54
-#: lib/tiki_web/live/admin_live/attendees/index.ex:307
+#: lib/tiki_web/live/admin_live/attendees/index.ex:55
+#: lib/tiki_web/live/admin_live/attendees/index.ex:373
 #: lib/tiki_web/live/admin_live/attendees/ticket_component.ex:112
 #: lib/tiki_web/live/admin_live/event/import_preview.ex:762
 #, elixir-autogen, elixir-format
@@ -1258,7 +1258,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:46
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:100
 #: lib/tiki_web/live/admin_live/attendees/form_answers.ex:147
-#: lib/tiki_web/live/admin_live/attendees/index.ex:206
+#: lib/tiki_web/live/admin_live/attendees/index.ex:228
 #: lib/tiki_web/live/admin_live/attendees/ticket_component.ex:72
 #: lib/tiki_web/live/admin_live/dashboard/index.ex:44
 #: lib/tiki_web/live/admin_live/event/edit.ex:32
@@ -1900,6 +1900,7 @@ msgstr ""
 
 #: lib/tiki_web/components/sidebar.ex:103
 #: lib/tiki_web/live/admin_live/attendees/form_answers.ex:14
+#: lib/tiki_web/live/admin_live/attendees/index.ex:72
 #, elixir-autogen, elixir-format
 msgid "Form answers"
 msgstr ""
@@ -1962,13 +1963,14 @@ msgstr ""
 msgid "Manage check-in for your event. You can either use the table to manually check in users, or scan the qr-code on their ticket. To scan, you need to allow the website to use your camera."
 msgstr ""
 
+#: lib/tiki_web/components/data_table.ex:355
 #: lib/tiki_web/live/admin_live/attendees/form_answers.ex:111
 #, elixir-autogen, elixir-format
 msgid "No answers"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:165
-#: lib/tiki_web/live/admin_live/attendees/index.ex:146
+#: lib/tiki_web/live/admin_live/attendees/index.ex:170
 #, elixir-autogen, elixir-format
 msgid "No tickets"
 msgstr ""
@@ -2010,17 +2012,17 @@ msgstr ""
 msgid "Ticket Details"
 msgstr ""
 
-#: lib/tiki/orders.ex:126
+#: lib/tiki/orders.ex:127
 #, elixir-autogen, elixir-format
 msgid "Ticket already checked in"
 msgstr ""
 
-#: lib/tiki/orders.ex:113
+#: lib/tiki/orders.ex:114
 #, elixir-autogen, elixir-format
 msgid "Ticket not found"
 msgstr ""
 
-#: lib/tiki/orders.ex:117
+#: lib/tiki/orders.ex:118
 #, elixir-autogen, elixir-format
 msgid "Ticket not valid for event"
 msgstr ""
@@ -2524,27 +2526,27 @@ msgstr ""
 msgid "Ticket type changed successfully"
 msgstr ""
 
-#: lib/tiki/orders.ex:754
+#: lib/tiki/orders.ex:821
 #, elixir-autogen, elixir-format
 msgid "new ticket type not found"
 msgstr ""
 
-#: lib/tiki/orders.ex:757
+#: lib/tiki/orders.ex:824
 #, elixir-autogen, elixir-format
 msgid "not enough tickets available for the new ticket type"
 msgstr ""
 
-#: lib/tiki/orders.ex:661
+#: lib/tiki/orders.ex:728
 #, elixir-autogen, elixir-format
 msgid "ticket not found"
 msgstr ""
 
-#: lib/tiki/orders.ex:679
+#: lib/tiki/orders.ex:746
 #, elixir-autogen, elixir-format
 msgid "ticket type does not belong to the same event"
 msgstr ""
 
-#: lib/tiki/orders.ex:691
+#: lib/tiki/orders.ex:758
 #, elixir-autogen, elixir-format
 msgid "ticket type is already set to this value"
 msgstr ""
@@ -2814,7 +2816,7 @@ msgstr ""
 msgid "Email could not be changed. The address may already be in use."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:339
+#: lib/tiki_web/live/admin_live/attendees/index.ex:405
 #, elixir-autogen, elixir-format
 msgid "Has not filled in ticket information"
 msgstr ""
@@ -2979,7 +2981,7 @@ msgid "Checkbox"
 msgstr ""
 
 #: lib/tiki/forms.ex:499
-#: lib/tiki_web/live/admin_live/attendees/index.ex:285
+#: lib/tiki_web/live/admin_live/attendees/index.ex:315
 #: lib/tiki_web/live/admin_live/event/import_preview.ex:675
 #, elixir-autogen, elixir-format
 msgid "No"
@@ -2991,7 +2993,7 @@ msgid "Other:"
 msgstr ""
 
 #: lib/tiki/forms.ex:499
-#: lib/tiki_web/live/admin_live/attendees/index.ex:285
+#: lib/tiki_web/live/admin_live/attendees/index.ex:315
 #: lib/tiki_web/live/admin_live/event/import_preview.ex:674
 #, elixir-autogen, elixir-format
 msgid "Yes"
@@ -3347,7 +3349,7 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:286
+#: lib/tiki_web/live/admin_live/attendees/index.ex:316
 #: lib/tiki_web/live/admin_live/event/import_preview.ex:161
 #, elixir-autogen, elixir-format
 msgid "Details"
@@ -3593,7 +3595,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: lib/tiki_web/live/admin_live/attendees/check_in.ex:153
-#: lib/tiki_web/live/admin_live/attendees/index.ex:118
+#: lib/tiki_web/live/admin_live/attendees/index.ex:142
 #, elixir-autogen, elixir-format
 msgid "1 ticket"
 msgid_plural "%{formatted} tickets"
@@ -3605,7 +3607,7 @@ msgstr[1] ""
 msgid "Clear"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:130
+#: lib/tiki_web/live/admin_live/attendees/index.ex:154
 #, elixir-autogen, elixir-format
 msgid "Show 1 new ticket"
 msgid_plural "Show %{count} new tickets"
@@ -3639,29 +3641,29 @@ msgstr ""
 msgid "Card"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:285
-#: lib/tiki_web/live/admin_live/attendees/index.ex:309
+#: lib/tiki_web/live/admin_live/attendees/index.ex:315
+#: lib/tiki_web/live/admin_live/attendees/index.ex:375
 #: lib/tiki_web/live/admin_live/attendees/ticket_component.ex:133
 #, elixir-autogen, elixir-format
 msgid "Checked in"
 msgstr ""
 
-#: lib/tiki_web/components/data_table.ex:291
+#: lib/tiki_web/components/data_table.ex:429
 #, elixir-autogen, elixir-format
 msgid "Columns"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:287
+#: lib/tiki_web/live/admin_live/attendees/index.ex:317
 #, elixir-autogen, elixir-format
 msgid "Filled in"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:44
+#: lib/tiki_web/live/admin_live/attendees/index.ex:45
 #, elixir-autogen, elixir-format
 msgid "Filter"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/attendees/index.ex:287
+#: lib/tiki_web/live/admin_live/attendees/index.ex:317
 #, elixir-autogen, elixir-format
 msgid "Missing"
 msgstr ""
@@ -3674,6 +3676,16 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/attendees/ticket_component.ex:118
 #, elixir-autogen, elixir-format
 msgid "Show all tickets of this type"
+msgstr ""
+
+#: lib/tiki_web/components/data_table.ex:327
+#, elixir-autogen, elixir-format
+msgid "Search answers"
+msgstr ""
+
+#: lib/tiki_web/components/data_table.ex:335
+#, elixir-autogen, elixir-format
+msgid "Select all"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/event/show.ex:244

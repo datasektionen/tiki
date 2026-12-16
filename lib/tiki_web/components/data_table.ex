@@ -258,6 +258,144 @@ defmodule TikiWeb.Component.DataTable do
   end
 
   @doc """
+  A filter chip whose dropdown has a checkbox per option, with how many rows
+  have it, for a filter form: checkboxes named `name` (like `answer[12][]`), and
+  a hidden empty one, so unticking the last still sends the key.
+
+  Options are `{value, label, count}`; `selected` the ticked values (compared
+  in lower case). With `search`, the list shows the `limit` first options and
+  the ticked ones, and a search box narrows them in the browser, without a
+  request, with a button that ticks all it shows.
+  """
+  attr :id, :string, required: true
+  attr :label, :string, required: true
+  attr :name, :string, required: true
+  attr :options, :list, required: true
+  attr :selected, :list, default: []
+  attr :search, :boolean, default: false
+  attr :limit, :integer, default: 15
+  attr :on_remove, JS, required: true
+
+  def option_filter(assigns) do
+    selected = MapSet.new(assigns.selected, &String.downcase/1)
+    checked? = &MapSet.member?(selected, String.downcase(&1))
+
+    options =
+      if assigns.search,
+        do:
+          Enum.take(assigns.options, assigns.limit) ++
+            Enum.filter(Enum.drop(assigns.options, assigns.limit), &checked?.(elem(&1, 0))),
+        else: assigns.options
+
+    assigns = assign(assigns, options: options, checked?: checked?, count: MapSet.size(selected))
+
+    ~H"""
+    <div id={@id} class="relative flex items-center" phx-click-away={JS.hide(to: "##{@id}-panel")}>
+      <.button
+        type="button"
+        variant="outline"
+        class="h-8 rounded-r-none border-r-0"
+        phx-click={JS.toggle(to: "##{@id}-panel")}
+      >
+        <span class="max-w-48 truncate">{@label}</span>
+        <span
+          :if={@count > 0}
+          class="bg-primary text-primary-foreground ml-2 rounded-full px-1.5 text-xs tabular-nums"
+        >
+          {@count}
+        </span>
+        <.icon name="hero-chevron-down-mini" class="size-4 text-muted-foreground ml-1" />
+      </.button>
+      <.remove_filter_button on_remove={@on_remove} class="border-input h-8 rounded-r-md border px-2" />
+
+      <div
+        id={"#{@id}-panel"}
+        phx-hook=".OptionSearch"
+        class="bg-background border-border absolute top-full left-0 z-20 mt-1 hidden w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border text-sm shadow-md"
+      >
+        <input type="hidden" name={@name} value="" />
+        <%!-- ignored by updates, so the search stays as typed --%>
+        <div
+          :if={@search}
+          id={"#{@id}-search"}
+          phx-update="ignore"
+          class="border-border flex items-center gap-2 border-b p-2"
+        >
+          <input
+            type="search"
+            data-search
+            placeholder={gettext("Search answers")}
+            class="border-input bg-background h-8 min-w-0 flex-1 rounded-md border px-2 text-sm focus:ring-ring focus:outline-hidden focus:ring-2"
+          />
+          <button
+            type="button"
+            data-check-visible
+            class="text-muted-foreground shrink-0 text-xs hover:text-foreground hover:underline"
+          >
+            {gettext("Select all")}
+          </button>
+        </div>
+        <div class="max-h-80 overflow-y-auto p-1">
+          <label
+            :for={{value, label, count} <- @options}
+            data-option={String.downcase(label)}
+            class="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
+          >
+            <input
+              type="checkbox"
+              name={@name}
+              value={value}
+              checked={@checked?.(value)}
+              class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
+            />
+            <span class="flex-1 truncate">{label}</span>
+            <span class="text-muted-foreground tabular-nums">{count}</span>
+          </label>
+          <p :if={@options == []} class="text-muted-foreground px-2 py-2">
+            {gettext("No answers")}
+          </p>
+        </div>
+      </div>
+
+      <script :type={Phoenix.LiveView.ColocatedHook} name=".OptionSearch">
+        // Narrows the options to the search, again after every update, and ticks
+        // the ones shown. The search box has no name: it's not part of the filter.
+        // Without a search box it does nothing (phx-hook has to be literal).
+        export default {
+          mounted() {
+            this.search = this.el.querySelector("[data-search]")
+            if (!this.search) return
+            // not a filter change, and Enter doesn't submit the form
+            this.search.addEventListener("input", (e) => {
+              e.stopPropagation()
+              this.narrow()
+            })
+            this.search.addEventListener("change", (e) => e.stopPropagation())
+            this.search.addEventListener("keydown", (e) => e.key === "Enter" && e.preventDefault())
+            this.el.querySelector("[data-check-visible]").addEventListener("click", () => {
+              const boxes = this.shown().map((o) => o.querySelector("input[type=checkbox]"))
+              if (boxes.length === 0) return
+              boxes.forEach((box) => (box.checked = true))
+              boxes[0].dispatchEvent(new Event("input", { bubbles: true }))
+            })
+          },
+          updated() { this.search && this.narrow() },
+          shown() {
+            return [...this.el.querySelectorAll("[data-option]")].filter((o) => !o.classList.contains("hidden"))
+          },
+          narrow() {
+            const term = this.search.value.trim().toLowerCase()
+            this.el.querySelectorAll("[data-option]").forEach((option) => {
+              option.classList.toggle("hidden", term !== "" && !option.dataset.option.includes(term))
+            })
+          }
+        }
+      </script>
+    </div>
+    """
+  end
+
+  @doc """
   The columns a `cols` param (`email,q12`) shows: the first column always, then
   the ones named, or the `default` keys without a `cols`.
   """

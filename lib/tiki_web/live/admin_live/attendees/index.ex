@@ -20,7 +20,8 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
     # shown with types picked, or added from the filter menu to pick them
     assigns =
       assign(assigns,
-        ticket_type_chip?: assigns.ticket_types != [] or "ticket_type" in assigns.adding
+        ticket_type_chip?: assigns.ticket_types != [] or "ticket_type" in assigns.adding,
+        answer_chips: answer_chips(assigns)
       )
 
     ~H"""
@@ -67,6 +68,19 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
                 {option_label}
               </.dropdown_item>
             <% end %>
+            <%= if @answer_questions != [] do %>
+              <.dropdown_label label={gettext("Form answers")} />
+              <.dropdown_item
+                :for={question <- @answer_questions}
+                id={"add-answer-filter-#{question.id}"}
+                phx-click={
+                  JS.push("add_filter", value: %{filter: "q#{question.id}"})
+                  |> JS.hide(to: "#add-filter-panel")
+                }
+              >
+                <span class="truncate">{question.name}</span>
+              </.dropdown_item>
+            <% end %>
           </.dropdown>
 
           <div class="ml-auto">
@@ -83,7 +97,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
         <%!-- the active filters, and ones added that have no value yet --%>
         <div
-          :if={@ticket_type_chip? or chosen_filters(@params) != []}
+          :if={@ticket_type_chip? or @answer_chips != [] or chosen_filters(@params) != []}
           id="filter-chips"
           class="flex flex-wrap items-center gap-2"
         >
@@ -109,6 +123,16 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
             label={label}
             value={value_label}
             on_remove={JS.push("remove_filter", value: %{filter: filter})}
+          />
+          <.option_filter
+            :for={question <- @answer_chips}
+            id={"answer-#{question.id}"}
+            label={question.name}
+            name={"answer[#{question.id}][]"}
+            options={Map.get(@answer_counts, question.id, [])}
+            selected={answered(@params, question)}
+            search={question.type in [:text, :text_area] or question.allow_other}
+            on_remove={JS.push("remove_filter", value: %{filter: "q#{question.id}"})}
           />
         </div>
       </.form>
@@ -189,9 +213,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
        |> assign(event: event, params: nil, adding: MapSet.new())
        |> assign(anonymized: Tiki.Forms.anonymized?(event))
        |> assign(batch_tree: Tickets.list_batch_tree(event.id))
-       |> assign(
-         columns: columns(Forms.list_event_questions(socket.assigns.current_scope, event))
-       )
+       |> assign_questions(Forms.list_event_questions(socket.assigns.current_scope, event))
        |> assign(:page_title, gettext("Attendees"))
        |> assign_breadcrumbs([
          {"Dashboard", ~p"/admin"},
@@ -216,7 +238,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
     socket =
       if list_params == socket.assigns.params,
         do: socket,
-        else: socket |> assign_list_params(list_params) |> load_attendees()
+        else: socket |> assign_list_params(list_params) |> load_attendees() |> count_answers()
 
     {:noreply, assign(socket, ticket_id: params["ticket_id"])}
   end
@@ -238,23 +260,31 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
     |> stream_page(:tickets, page)
   end
 
-  # The form has the search and the ticket types; the rest of the URL stays.
+  # The form has the search and the pickers of the chips; the rest of the URL
+  # stays.
   def handle_event("filter", form_params, socket),
     do: {:noreply, patch_list(socket, Map.merge(socket.assigns.params, form_params))}
 
-  # A filter that's picked in its chip shows the chip before it has a value.
-  def handle_event("add_filter", %{"filter" => "ticket_type"}, socket),
-    do: {:noreply, update(socket, :adding, &MapSet.put(&1, "ticket_type"))}
+  # A filter that's picked in its chip shows the chip before it has a value:
+  # `ticket_type`, or `q<question id>` for the answers.
+  def handle_event("add_filter", %{"filter" => filter}, socket),
+    do: {:noreply, socket |> update(:adding, &MapSet.put(&1, filter)) |> count_answers()}
 
   # (list_attendees/4 ignores params it doesn't know)
   def handle_event("set_filter", %{"filter" => filter, "value" => value}, socket),
     do: {:noreply, patch_list(socket, Map.put(socket.assigns.params, filter, value))}
 
   def handle_event("remove_filter", %{"filter" => filter}, socket) do
+    params =
+      case filter do
+        "q" <> id -> Map.update(socket.assigns.params, "answer", %{}, &Map.delete(&1, id))
+        filter -> Map.delete(socket.assigns.params, filter)
+      end
+
     {:noreply,
      socket
      |> update(:adding, &MapSet.delete(&1, filter))
-     |> patch_list(Map.delete(socket.assigns.params, filter))}
+     |> patch_list(params)}
   end
 
   def handle_event("show_new", _params, socket), do: {:noreply, load_attendees(socket)}
@@ -294,6 +324,42 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
         {value, value_label} <- options,
         params[filter] == value,
         do: {filter, label, value_label}
+  end
+
+  ## Answers
+
+  # The questions of the event's forms, as columns, and the ones to filter by.
+  defp assign_questions(socket, questions) do
+    assign(socket,
+      columns: columns(questions),
+      answer_questions:
+        Enum.filter(questions, &(&1.type in [:select, :multi_select, :text, :text_area])),
+      answer_counts: %{}
+    )
+  end
+
+  # the questions with an answer filter, or added to pick one
+  defp answer_chips(%{answer_questions: questions, params: params, adding: adding}) do
+    Enum.filter(
+      questions,
+      &(Map.has_key?(params["answer"] || %{}, "#{&1.id}") or "q#{&1.id}" in adding)
+    )
+  end
+
+  defp answered(params, question), do: get_in(params, ["answer", "#{question.id}"]) || []
+
+  # How many of the attendees matching the other filters gave each answer, for
+  # the questions with a chip.
+  defp count_answers(socket) do
+    %{current_scope: scope, event: event, params: params} = socket.assigns
+
+    counts =
+      for question <- answer_chips(socket.assigns), into: %{} do
+        others = Map.update(params, "answer", %{}, &Map.delete(&1, "#{question.id}"))
+        {question.id, Orders.count_answers(scope, event, [question], others)[question.id]}
+      end
+
+    assign(socket, answer_counts: counts)
   end
 
   ## Columns

@@ -21,7 +21,10 @@ defmodule TikiWeb.AdminLive.AttendeesSearchTest do
     {:ok, _} =
       Tiki.Forms.save_response(
         Tiki.Orders.get_ticket!(named.id),
-        response_params(%{}, %{"attendee_name" => "Greta Garbo", "attendee_email" => "g@g.se"})
+        response_params(%{hd(form.questions).id => "Vegan"}, %{
+          "attendee_name" => "Greta Garbo",
+          "attendee_email" => "g@g.se"
+        })
       )
 
     event = Tiki.Events.get_event!(order.event_id)
@@ -137,6 +140,30 @@ defmodule TikiWeb.AdminLive.AttendeesSearchTest do
     # and sorts by the answers
     view |> element("#{column} a") |> render_click()
     assert has_element?(view, ~s|#{column}[aria-sort="ascending"]|)
+  end
+
+  test "filters by a form answer from its chip, with how many gave each", ctx do
+    # (the fixture's ticket types are in other events)
+    ctx.vip |> Ecto.Changeset.change(form_id: ctx.form.id) |> Tiki.Repo.update!()
+    [food] = ctx.form.questions
+    chip = "#answer-#{food.id}"
+
+    {:ok, view, _html} = live(ctx.conn, ~p"/admin/events/#{ctx.event}/attendees")
+    view |> element("#add-answer-filter-#{food.id}") |> render_click()
+
+    assert has_element?(view, ~s|#{chip} [data-option="vegan"]|, "1")
+
+    view
+    |> form("#attendee-search", %{answer: %{"#{food.id}" => ["", "vegan"]}})
+    |> render_change()
+
+    assert has_element?(view, "#tickets-#{ctx.named.id}")
+    refute has_element?(view, "#tickets-#{ctx.other.id}")
+
+    view |> element("#{chip} button[phx-click*=remove_filter]") |> render_click()
+
+    refute has_element?(view, chip)
+    assert has_element?(view, "#tickets-#{ctx.other.id}")
   end
 
   test "a row opens the ticket in a sheet over the list", ctx do
