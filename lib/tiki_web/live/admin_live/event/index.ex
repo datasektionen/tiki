@@ -120,6 +120,7 @@ defmodule TikiWeb.AdminLive.Event.Index do
           <:col :let={{_id, event}} label={gettext("Date")}>
             {Calendar.strftime(event.start_time, "%Y-%m-%d")}
           </:col>
+          <:empty>{gettext("No events")}</:empty>
         </.table>
       </.card>
 
