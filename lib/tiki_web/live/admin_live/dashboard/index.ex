@@ -13,9 +13,10 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
     %{current_user: user, current_team: team} = socket.assigns
 
     with :ok <- Policy.authorize(:event_view, user, team) do
-      events =
-        Events.list_team_events(team.id)
-        |> Localizer.localize()
+      %{entries: events} =
+        Events.list_team_events(socket.assigns.current_scope, %{}, page_size: 10)
+
+      events = Localizer.localize(events)
 
       stats = Tiki.Teams.get_team_stats!(team.id)
 
@@ -124,7 +125,7 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
                   {gettext("Events")}
                 </.card_title>
                 <.card_description class="pt-1">
-                  {gettext("All events for %{team}", team: @current_team.name)}
+                  {gettext("Latest events for %{team}", team: @current_team.name)}
                 </.card_description>
               </div>
 

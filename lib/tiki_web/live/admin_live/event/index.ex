@@ -2,23 +2,26 @@ defmodule TikiWeb.AdminLive.Event.Index do
   use TikiWeb, :live_view
 
   alias Tiki.Events
-  alias Tiki.Events.Event
   import TikiWeb.Component.Card
   import TikiWeb.Component.DropdownMenu
   import TikiWeb.Component.Menu
 
   alias Tiki.Localizer
 
+  @page_size 50
+
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
     %{current_user: user, current_team: team} = socket.assigns
 
     with :ok <- Tiki.Policy.authorize(:event_view, user, team) do
-      events =
-        Tiki.Events.list_team_events(socket.assigns.current_team.id)
-        |> Localizer.localize()
-
-      {:ok, stream(socket, :events, events)}
+      {:ok,
+       socket
+       |> assign(:page_title, gettext("Events"))
+       |> assign_breadcrumbs([
+         {"Dashboard", ~p"/admin"},
+         {"Events", ~p"/admin/events"}
+       ])}
     else
       {:error, :unauthorized} ->
         {:ok,
@@ -30,34 +33,22 @@ defmodule TikiWeb.AdminLive.Event.Index do
 
   @impl Phoenix.LiveView
   def handle_params(params, _url, socket) do
-    {:noreply, apply_action(socket, socket.assigns.live_action, params)}
+    params = list_url_params(params)
+
+    page =
+      Events.list_team_events(socket.assigns.current_scope, params, page_size: @page_size)
+
+    {:noreply,
+     socket
+     |> assign(:params, params)
+     |> stream_page(:events, %{page | entries: Localizer.localize(page.entries)})}
   end
 
-  defp apply_action(socket, :edit, %{"event_id" => event_id}) do
-    socket
-    |> assign(:page_title, gettext("Edit event"))
-    |> assign(:event, Events.get_event!(event_id))
-  end
-
-  defp apply_action(socket, :new, _params) do
-    socket
-    |> assign(:page_title, gettext("New event"))
-    |> assign(:event, %Event{})
-  end
-
-  defp apply_action(socket, :index, _params) do
-    socket
-    |> assign(:page_title, "Listing Events")
-    |> assign_breadcrumbs([
-      {"Dashboard", ~p"/admin"},
-      {"Events", ~p"/admin/events"}
-    ])
-    |> assign(:event, nil)
-  end
-
-  @impl true
-  def handle_info({TikiWeb.AdminLive.Event.FormComponent, {:saved, event}}, socket) do
-    {:noreply, stream_insert(socket, :events, event |> Localizer.localize(), at: 0)}
+  # a new search starts on the first page
+  @impl Phoenix.LiveView
+  def handle_event("filter", params, socket) do
+    params = params |> list_url_params() |> Map.delete("page")
+    {:noreply, push_patch(socket, to: ~p"/admin/events?#{params}")}
   end
 
   @impl Phoenix.LiveView
@@ -69,17 +60,15 @@ defmodule TikiWeb.AdminLive.Event.Index do
       </.card_title>
 
       <div class="flex flex-row items-center gap-2 sm:col-span-6">
-        <.leading_logo_input
-          name="a"
-          value=""
-          type="text"
-          placeholder={gettext("Search events")}
-          class="max-w-xl flex-1"
-        />
-
-        <div>
-          <.simple_select id="sort" name="sort" options={[gettext("Sort by date")]} value="" />
-        </div>
+        <.form for={%{}} id="event-search" phx-change="filter" class="max-w-xl flex-1">
+          <.leading_logo_input
+            name="q"
+            value={@params["q"]}
+            type="text"
+            phx-debounce="300"
+            placeholder={gettext("Search events")}
+          />
+        </.form>
 
         <.dropdown_menu id="event-actions" class="ml-auto">
           <.dropdown_menu_trigger>
@@ -110,6 +99,16 @@ defmodule TikiWeb.AdminLive.Event.Index do
         </.dropdown_menu>
       </div>
 
+      <p
+        id="event-count"
+        data-count={@page.total_count}
+        class="text-muted-foreground -mb-2 text-xs sm:col-span-6"
+      >
+        {ngettext("1 event", "%{formatted} events", @page.total_count,
+          formatted: format_number(@page.total_count)
+        )}
+      </p>
+
       <.card class="sm:col-span-6">
         <.table
           id="events"
@@ -123,6 +122,14 @@ defmodule TikiWeb.AdminLive.Event.Index do
           </:col>
         </.table>
       </.card>
+
+      <.pagination
+        id="events-pagination"
+        class="sm:col-span-6"
+        page={@page}
+        path={~p"/admin/events"}
+        params={@params}
+      />
     </div>
     """
   end

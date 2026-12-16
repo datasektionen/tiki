@@ -36,8 +36,7 @@ defmodule TikiWeb.AdminLive.Reports.Index do
             <.live_component
               id="event-search-component"
               module={TikiWeb.LiveComponents.SearchCombobox}
-              search_fn={&Events.search_events/1}
-              all_fn={&Events.list_events/1}
+              list_fn={&Events.list_events(@current_scope, &1, &2)}
               map_fn={fn event -> {event.id, Localizer.localize(event).name} end}
               field={@form[:event_id]}
               label={gettext("Event")}

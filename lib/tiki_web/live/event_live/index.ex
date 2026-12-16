@@ -64,14 +64,14 @@ defmodule TikiWeb.EventLive.Index do
               {gettext("Date (oldest first)")}
             </.menu_item>
             <.menu_item
-              phx-click={JS.push("filter", value: %{sort: "date_desc"})}
-              class={@params["sort"] == "date_desc" && "bg-accent"}
+              phx-click={JS.push("filter", value: %{sort: "-date"})}
+              class={@params["sort"] == "-date" && "bg-accent"}
             >
               {gettext("Date (newest first)")}
             </.menu_item>
             <.menu_item
-              phx-click={JS.push("filter", value: %{sort: "popularity"})}
-              class={@params["sort"] == "popularity" && "bg-accent"}
+              phx-click={JS.push("filter", value: %{sort: "-popularity"})}
+              class={@params["sort"] == "-popularity" && "bg-accent"}
             >
               {gettext("Popularity")}
             </.menu_item>
@@ -134,47 +134,18 @@ defmodule TikiWeb.EventLive.Index do
   end
 
   def handle_params(params, _url, socket) do
-    params = parse_params(params)
+    params = Map.merge(%{"date" => "upcoming", "sort" => "date"}, list_url_params(params))
 
-    events = Events.list_public_events(filters: filters(params), sort_by: sort(params))
-
-    {:noreply, assign(socket, params: params, events: events)}
+    {:noreply, assign(socket, params: params, events: Events.list_public_events(params))}
   end
-
-  defp parse_params(params) do
-    %{"date" => "upcoming", "sort" => "date"}
-    |> Map.merge(Map.take(params, ["date", "sort"]))
-  end
-
-  defp filters(params) do
-    Map.take(params, ["date"])
-    |> Enum.map(&param_to_filters/1)
-    |> Enum.reduce(fn f1, f2 -> {:and, f1, f2} end)
-  end
-
-  defp sort(params) do
-    case Map.get(params, "sort", "date") do
-      "popularity" -> :popularity
-      "date_desc" -> [desc: :start_time]
-      _ -> [asc: :start_time]
-    end
-  end
-
-  defp param_to_filters({"date", "past"}),
-    do:
-      {:or, {:end_time, DateTime.utc_now(), :lt},
-       {:and, {:start_time, DateTime.utc_now(), :lt}, {:end_time, :is_nil}}}
-
-  defp param_to_filters({"date", _}),
-    do: {:or, {:start_time, DateTime.utc_now(), :gt}, {:end_time, DateTime.utc_now(), :gt}}
 
   def handle_event("filter", %{"date" => date}, socket) do
     current_params = socket.assigns.params
 
     new_params =
       case {current_params["sort"], current_params["date"], date} do
-        {"date", "upcoming", "past" = date} -> %{"date" => date, "sort" => "date_desc"}
-        {"date_desc", "past", "upcoming" = date} -> %{"date" => date, "sort" => "date"}
+        {"date", "upcoming", "past" = date} -> %{"date" => date, "sort" => "-date"}
+        {"-date", "past", "upcoming" = date} -> %{"date" => date, "sort" => "date"}
         {_, _, date} -> %{"date" => date}
       end
 
