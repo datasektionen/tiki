@@ -78,7 +78,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
                   |> JS.hide(to: "#add-filter-panel")
                 }
               >
-                <span class="truncate">{question.name}</span>
+                <span class="truncate" title={question.name}>{question.name}</span>
               </.dropdown_item>
             <% end %>
           </.dropdown>

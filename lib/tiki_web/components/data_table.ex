@@ -235,7 +235,7 @@ defmodule TikiWeb.Component.DataTable do
       class="border-input bg-background inline-flex h-8 items-center gap-1 rounded-md border pl-3 text-sm"
     >
       <span class="text-muted-foreground">{@label}:</span>
-      <span class="font-medium">{@value}</span>
+      <span class="max-w-48 truncate font-medium" title={@value}>{@value}</span>
       <.remove_filter_button on_remove={@on_remove} />
     </span>
     """
@@ -300,7 +300,7 @@ defmodule TikiWeb.Component.DataTable do
         class="h-8 rounded-r-none border-r-0"
         phx-click={JS.toggle(to: "##{@id}-panel")}
       >
-        <span class="max-w-48 truncate">{@label}</span>
+        <span class="max-w-48 truncate" title={@label}>{@label}</span>
         <span
           :if={@count > 0}
           class="bg-primary text-primary-foreground ml-2 rounded-full px-1.5 text-xs tabular-nums"
@@ -351,7 +351,7 @@ defmodule TikiWeb.Component.DataTable do
               checked={@checked?.(value)}
               class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
             />
-            <span class="flex-1 truncate">{label}</span>
+            <span class="flex-1 truncate" title={label}>{label}</span>
             <span class="text-muted-foreground tabular-nums">{count}</span>
           </label>
           <p :if={@options == []} class="text-muted-foreground px-2 py-2">
