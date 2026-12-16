@@ -34,7 +34,7 @@ defmodule Tiki.Events.Event do
     field :name_sv, :string
     field :location, :string
     field :image_url, :string
-    field :is_hidden, :boolean
+    field :is_hidden, :boolean, default: true
 
     # maximum number of tickets that can be purchased in one order
     field :max_order_size, :integer
