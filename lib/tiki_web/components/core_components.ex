@@ -188,11 +188,16 @@ defmodule TikiWeb.CoreComponents do
     ~H"""
     <header class={["pb-4", @actions != [] && "flex items-center justify-between gap-6", @class]}>
       <div class="flex w-full flex-col gap-2">
-        <div class="flex flex-row items-center justify-between">
+        <div class="contents sm:flex sm:flex-row sm:items-center sm:justify-between">
           <h1 class="text-2xl font-semibold leading-none tracking-tight">
             {render_slot(@inner_block)}
           </h1>
-          <div class="flex-none">{render_slot(@actions)}</div>
+          <div
+            :if={@actions != []}
+            class="order-last mt-1 flex-none self-end sm:order-none sm:mt-0 sm:self-auto"
+          >
+            {render_slot(@actions)}
+          </div>
         </div>
 
         <p :if={@subtitle != []} class="text-muted-foreground text-sm">
