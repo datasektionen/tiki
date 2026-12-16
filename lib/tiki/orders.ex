@@ -336,6 +336,9 @@ defmodule Tiki.Orders do
 
     broadcast_order(order.id, :paid, order)
 
+    # the event overview and the attendee list
+    PubSub.broadcast(Tiki.PubSub, "event:#{order.event_id}:purchases", {:order_confirmed, order})
+
     broadcast(
       order.event_id,
       {:tickets_updated, Tickets.get_available_ticket_types(order.event_id)}
@@ -670,7 +673,11 @@ defmodule Tiki.Orders do
           {:tickets_updated, Tickets.get_available_ticket_types(event_id)}
         )
 
-        broadcast_ticket(event_id, ticket)
+        # with the new ticket type and the attendee name, like the lists show it
+        broadcast_ticket(
+          event_id,
+          tickets_query() |> where([t], t.id == ^ticket.id) |> Repo.one!()
+        )
 
         {:ok, get_ticket!(ticket.id)}
 
