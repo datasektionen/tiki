@@ -100,9 +100,9 @@ defmodule TikiWeb.Component.Sidebar do
       />
 
       <:item
-        text={gettext("Live status")}
-        to={~p"/admin/events/#{@event}/status"}
-        active={@active_tab == :live_status}
+        text={gettext("Form answers")}
+        to={~p"/admin/events/#{@event}/attendees/form-answers"}
+        active={@active_tab == :event_form_answers}
       />
 
       <:item
@@ -112,9 +112,9 @@ defmodule TikiWeb.Component.Sidebar do
       />
 
       <:item
-        text={gettext("Form answers")}
-        to={~p"/admin/events/#{@event}/attendees/form-answers"}
-        active={@active_tab == :event_form_answers}
+        text={gettext("Live status")}
+        to={~p"/admin/events/#{@event}/status"}
+        active={@active_tab == :live_status}
       />
     </.sidebar_group>
 
