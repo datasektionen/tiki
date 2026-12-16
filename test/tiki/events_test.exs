@@ -90,6 +90,7 @@ defmodule Tiki.EventsTest do
       assert event.name == "some name"
       assert event.name_sv == "något namn"
       assert event.description_sv == "någon beskrivning"
+      assert event.is_hidden
 
       # Assert that we have a default form
 
