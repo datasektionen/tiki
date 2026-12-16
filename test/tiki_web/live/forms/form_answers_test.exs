@@ -69,7 +69,10 @@ defmodule TikiWeb.Forms.FormAnswersTest do
     assert render(view) =~ "Yes"
   end
 
-  test "each answer links to the attendees who gave it", %{conn: conn, user: user} do
+  test "each answer links to the attendees who gave it, until anonymised", %{
+    conn: conn,
+    user: user
+  } do
     text_q = %{name: "Food", name_sv: "Mat", type: "text"}
     {ticket, form} = ticket_with_form_fixture([select_q(), text_q])
     [pick, food] = form.questions
@@ -89,6 +92,16 @@ defmodule TikiWeb.Forms.FormAnswersTest do
       path = ~p"/admin/events/#{event}/attendees?#{%{answer: %{question.id => [value]}}}"
       assert has_element?(view, ~s|#question-#{question.id} a[href="#{path}"]|)
     end
+
+    # not once anonymised
+    event
+    |> Ecto.Changeset.change(start_time: ~U[2024-01-01 18:00:00Z], end_time: nil)
+    |> Tiki.Repo.update!()
+
+    {:ok, view, _html} =
+      live(conn, ~p"/admin/events/#{event}/attendees/form-answers?form=#{form.id}")
+
+    refute has_element?(view, "#question-#{pick.id} a")
   end
 
   test "shows the 15 most common answers, and how many more there are", %{
