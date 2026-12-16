@@ -91,6 +91,7 @@ defmodule TikiWeb do
 
       import TikiWeb.Component.Table
       import TikiWeb.Component.Button
+      import TikiWeb.Component.Pagination
       import TikiWeb.Component.Input
       import TikiWeb.Component.AttendeeForm
       import TikiWeb.Component.QuestionInput

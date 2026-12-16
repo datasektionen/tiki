@@ -3598,6 +3598,21 @@ msgstr ""
 msgid "Dietary needs"
 msgstr ""
 
+#: lib/tiki_web/components/pagination.ex:67
+#, elixir-autogen, elixir-format
+msgid "Next page"
+msgstr ""
+
+#: lib/tiki_web/components/pagination.ex:40
+#, elixir-autogen, elixir-format
+msgid "Pages"
+msgstr ""
+
+#: lib/tiki_web/components/pagination.ex:48
+#, elixir-autogen, elixir-format
+msgid "Previous page"
+msgstr ""
+
 #: lib/tiki_web/live/admin_live/event/show.ex:241
 #, elixir-autogen, elixir-format
 msgid "Add at least one batch and ticket type to start selling tickets."
