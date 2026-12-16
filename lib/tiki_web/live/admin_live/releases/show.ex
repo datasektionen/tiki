@@ -76,7 +76,7 @@ defmodule TikiWeb.AdminLive.Releases.Show do
     ~H"""
     <.card>
       <.card_header class="flex flex-row items-center justify-between space-y-0 pt-4 pb-2">
-        <.card_title class="text-muted-foreground text-xs font-normal">
+        <.card_title class="text-muted-foreground text-xs/6 font-normal">
           {@label}
         </.card_title>
         <.icon :if={@icon} name={@icon} class="text-muted-foreground h-4 w-4" />

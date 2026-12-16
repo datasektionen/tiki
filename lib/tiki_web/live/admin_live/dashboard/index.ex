@@ -53,7 +53,7 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
       <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
         <.card>
           <.card_header class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <.card_title class="text-sm font-medium">
+            <.card_title class="text-sm/6 font-medium">
               {gettext("Total events")}
             </.card_title>
             <.icon name="hero-calendar" class="text-muted-foreground h-4 w-4" />
@@ -67,7 +67,7 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
         </.card>
         <.card>
           <.card_header class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <.card_title class="text-sm font-medium">
+            <.card_title class="text-sm/6 font-medium">
               {gettext("Tickets sold")}
             </.card_title>
             <.icon name="hero-ticket" class="text-muted-foreground h-4 w-4" />
@@ -83,7 +83,7 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
         </.card>
         <.card>
           <.card_header class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <.card_title class="text-sm font-medium">
+            <.card_title class="text-sm/6 font-medium">
               {gettext("Tickets sold per event")}
             </.card_title>
             <.icon name="hero-banknotes" class="text-muted-foreground h-4 w-4" />
@@ -101,7 +101,7 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
         </.card>
         <.card>
           <.card_header class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <.card_title class="text-sm font-medium">
+            <.card_title class="text-sm/6 font-medium">
               {gettext("Total sales")}
             </.card_title>
             <.icon name="hero-ticket" class="text-muted-foreground h-4 w-4" />

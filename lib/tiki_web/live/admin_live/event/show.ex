@@ -147,7 +147,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
       <div class="grid gap-8 lg:grid-cols-3">
         <.card>
           <.card_header class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <.card_title class="text-sm font-medium">
+            <.card_title class="text-sm/6 font-medium">
               {gettext("Tickets sold")}
             </.card_title>
             <.icon name="hero-ticket" class="text-muted-foreground h-4 w-4" />
@@ -160,7 +160,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
         </.card>
         <.card>
           <.card_header class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <.card_title class="text-sm font-medium">
+            <.card_title class="text-sm/6 font-medium">
               {gettext("Total sales")}
             </.card_title>
             <.icon name="hero-ticket" class="text-muted-foreground h-4 w-4" />
@@ -173,7 +173,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
         </.card>
         <.card>
           <.card_header class="flex flex-row items-center justify-between space-y-0 pb-2">
-            <.card_title class="text-sm font-medium">
+            <.card_title class="text-sm/6 font-medium">
               {gettext("Current visitors")}
             </.card_title>
             <.icon name="hero-user-group" class="text-muted-foreground h-4 w-4" />

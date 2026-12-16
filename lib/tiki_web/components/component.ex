@@ -16,7 +16,6 @@ defmodule TikiWeb.Component do
       use Phoenix.Component
 
       import TikiWeb.ComponentHelpers
-      import Tails, only: [classes: 1]
       use Gettext, backend: TikiWeb.Gettext
 
       alias Phoenix.LiveView.JS

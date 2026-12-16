@@ -85,43 +85,6 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
-# SaladUI use tails to properly merge Tailwind CSS classes, must be kept in
-# sync with app.css
-config :tails,
-  color_classes: [
-    "background",
-    "foreground",
-    "card",
-    "card-foreground",
-    "popover",
-    "popover-foreground",
-    "primary",
-    "primary-foreground",
-    "secondary",
-    "secondary-foreground",
-    "muted",
-    "muted-foreground",
-    "accent",
-    "accent-foreground",
-    "destructive",
-    "destructive-foreground",
-    "border",
-    "input",
-    "ring",
-    "chart-1",
-    "chart-2",
-    "chart-3",
-    "chart-4",
-    "chart-5",
-    "success",
-    "success-background",
-    "error",
-    "error-background",
-    "warning",
-    "warning-foreground",
-    "warning-background"
-  ]
-
 config :tiki, Oban,
   engine: Oban.Engines.Basic,
   queues: [default: 10, mail: 10, event_schedule: 10],

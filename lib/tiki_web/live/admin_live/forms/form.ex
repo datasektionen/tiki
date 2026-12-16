@@ -32,7 +32,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
           <%!-- Card header: question number + card-level actions --%>
           <.card_header class="bg-muted flex-row items-center justify-between space-y-0 rounded-t-xl border-b px-4 py-2">
-            <.card_title class="text-sm">
+            <.card_title class="text-sm/6">
               {gettext("Question %{number}", number: f_nested.index + 1)}
             </.card_title>
 
