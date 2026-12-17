@@ -66,4 +66,21 @@ defmodule TikiWeb.AdminLive.UsersTest do
     refute has_element?(view, "#user-form-sheet")
     assert Tiki.Accounts.get_user!(user.id).first_name == "Renamed"
   end
+
+  describe "auditors" do
+    setup %{conn: conn} do
+      auditor = user_fixture() |> grant_permission("audit")
+      %{conn: log_in_user(conn, auditor)}
+    end
+
+    test "see users but not the edit actions", %{conn: conn} do
+      other = user_fixture()
+
+      {:ok, view, _html} = live(conn, ~p"/admin/users/#{other.id}/edit")
+
+      assert has_element?(view, "#users-#{other.id}")
+      refute has_element?(view, "[phx-click=delete_user]")
+      refute has_element?(view, "#assume-user-form")
+    end
+  end
 end

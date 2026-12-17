@@ -21,6 +21,12 @@ defmodule Tiki.Policy do
     end
   end
 
+  object :user do
+    action :manage do
+      allow hive: "admin"
+    end
+  end
+
   object :event do
     action :view do
       allow hive: "admin"

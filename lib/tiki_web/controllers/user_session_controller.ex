@@ -19,7 +19,7 @@ defmodule TikiWeb.UserSessionController do
       |> Accounts.get_user_by_session_token()
 
     with %Accounts.User{} = user <- user,
-         :ok <- Tiki.Policy.authorize(:tiki_admin, user),
+         :ok <- Tiki.Policy.authorize(:user_manage, user),
          %Accounts.User{} = hijack_user <- Accounts.get_user!(user_id) do
       conn
       |> put_flash(:info, gettext("You are now logged in as %{user}", user: hijack_user.email))
