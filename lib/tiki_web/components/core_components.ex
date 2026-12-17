@@ -302,7 +302,7 @@ defmodule TikiWeb.CoreComponents do
 
   def payment_method_logo(%{name: "paymentlogo-" <> _} = assigns) do
     ~H"""
-    <span class={[@name, @class]} />
+    <span class={[@name, @class]} title="Payment logo: Datatrans, CC BY-SA 4.0" />
     """
   end
 
