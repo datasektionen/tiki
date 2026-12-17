@@ -90,7 +90,7 @@ defmodule TikiWeb.Component.Sidebar do
     />
     <.sidebar_group>
       <:header>
-        <.icon name="hero-user-group" class="h-4 w-4" />
+        <.icon name="hero-user-group" class="size-4" />
         <span>{gettext("Registrations")}</span>
       </:header>
       <:item
@@ -120,7 +120,7 @@ defmodule TikiWeb.Component.Sidebar do
 
     <.sidebar_group>
       <:header>
-        <.icon name="hero-ticket" class="h-4 w-4" />
+        <.icon name="hero-ticket" class="size-4" />
         <span>{gettext("Tickets")}</span>
       </:header>
 
@@ -169,7 +169,7 @@ defmodule TikiWeb.Component.Sidebar do
     />
     <.sidebar_group>
       <:header>
-        <.icon name="hero-calendar-days" class="h-4 w-4" />
+        <.icon name="hero-calendar-days" class="size-4" />
         <span>{gettext("Event")}</span>
       </:header>
       <:item text={gettext("All events")} to={~p"/admin/events"} active={@active_tab == :all_events} />
@@ -186,7 +186,7 @@ defmodule TikiWeb.Component.Sidebar do
     </.sidebar_group>
     <.sidebar_group>
       <:header>
-        <.icon name="hero-cog-6-tooth" class="h-4 w-4" />
+        <.icon name="hero-cog-6-tooth" class="size-4" />
         <span>{gettext("Settings")}</span>
       </:header>
       <:item
@@ -204,7 +204,7 @@ defmodule TikiWeb.Component.Sidebar do
     <.sidebar_label>{gettext("Admin")}</.sidebar_label>
     <.sidebar_group>
       <:header>
-        <.icon name="hero-user-group" class="h-4 w-4" />
+        <.icon name="hero-user-group" class="size-4" />
         <span>{gettext("Teams")}</span>
       </:header>
       <:item text={gettext("All teams")} to={~p"/admin/teams"} active={@active_tab == :all_teams} />
@@ -212,7 +212,7 @@ defmodule TikiWeb.Component.Sidebar do
     </.sidebar_group>
     <.sidebar_group>
       <:header>
-        <.icon name="hero-users" class="h-4 w-4" />
+        <.icon name="hero-users" class="size-4" />
         <span>{gettext("Users")}</span>
       </:header>
       <:item text={gettext("All users")} to={~p"/admin/users"} active={@active_tab == :users} />
@@ -220,7 +220,7 @@ defmodule TikiWeb.Component.Sidebar do
     </.sidebar_group>
     <.sidebar_group>
       <:header>
-        <.icon name="hero-credit-card" class="h-4 w-4" />
+        <.icon name="hero-credit-card" class="size-4" />
         <span>{gettext("Payments")}</span>
       </:header>
       <:item text={gettext("Reports")} to={~p"/admin/reports"} active={@active_tab == :reports} />
@@ -230,11 +230,11 @@ defmodule TikiWeb.Component.Sidebar do
 
   def nav_header(assigns) do
     ~H"""
-    <header class="bg-background flex h-auto items-center md:bg-transparent">
+    <header class="flex h-auto items-center bg-background md:bg-transparent">
       <.sheet>
         <.sheet_trigger target="sidebar-sheet">
           <button class="flex flex-row items-center md:hidden">
-            <.icon name="hero-bars-2" class="h-5 w-5" />
+            <.icon name="hero-bars-2" class="size-5" />
             <span class="sr-only">Toggle Menu</span>
           </button>
         </.sheet_trigger>
@@ -245,7 +245,7 @@ defmodule TikiWeb.Component.Sidebar do
           </div>
         </.sheet_content>
       </.sheet>
-      <span class="bg-foreground/40 w-[1px] mx-4 h-4 shrink-0 md:hidden" />
+      <span class="mx-4 h-4 w-px shrink-0 bg-foreground/40 md:hidden" />
       <.breadcrumbs active_tab={@active_tab} breadcrumbs={@breadcrumbs} />
     </header>
     """
@@ -255,7 +255,7 @@ defmodule TikiWeb.Component.Sidebar do
     assigns = assign(assigns, :len, Enum.count(assigns.breadcrumbs))
 
     ~H"""
-    <div class="print:hidden md:hidden">
+    <div class="md:hidden print:hidden">
       <.breadcrumb_list>
         <.breadcrumb_item class="text-sm">
           <.breadcrumb_page class="text-foreground">
@@ -264,7 +264,7 @@ defmodule TikiWeb.Component.Sidebar do
         </.breadcrumb_item>
       </.breadcrumb_list>
     </div>
-    <.breadcrumb class="hidden print:hidden md:flex">
+    <.breadcrumb class="hidden md:flex print:hidden">
       <.breadcrumb_list>
         <.breadcrumb_item :for={{{name, url}, index} <- Enum.with_index(@breadcrumbs)}>
           <.breadcrumb_link navigate={url} class={index == @len - 1 && "text-foreground"}>
@@ -282,21 +282,21 @@ defmodule TikiWeb.Component.Sidebar do
     <.dropdown_menu>
       <.dropdown_menu_trigger>
         <button class="flex w-full flex-row items-center gap-2 rounded-md p-2 hover:bg-accent">
-          <div class="bg-primary flex h-8 w-8 items-center justify-center rounded-lg">
-            <.tiki_logo class="fill-primary-foreground h-5 w-5" />
+          <div class="flex size-8 items-center justify-center rounded-lg bg-primary">
+            <.tiki_logo class="size-5 fill-primary-foreground" />
           </div>
-          <div :if={@current_team} class="grid flex-1 text-left text-sm leading-tight">
+          <div :if={@current_team} class="grid flex-1 text-left text-sm/tight">
             <span class="truncate font-semibold">{@current_team.name}</span><span class="truncate text-xs">Team</span>
           </div>
 
-          <div :if={!@current_team} class="grid flex-1 text-left text-sm leading-tight">
+          <div :if={!@current_team} class="grid flex-1 text-left text-sm/tight">
             <span class="truncate font-semibold">{gettext("No team")}</span><span class="truncate text-xs">{gettext("Create or join one")}</span>
           </div>
-          <.icon name="hero-chevron-up-down" class="ml-auto h-5 w-5" />
+          <.icon name="hero-chevron-up-down" class="ml-auto size-5" />
         </button>
       </.dropdown_menu_trigger>
       <.dropdown_menu_content side={(@mobile && "bottom") || "right"}>
-        <.menu class="w-[17rem] top-0 left-full z-40">
+        <.menu class="top-0 left-full z-40 w-68">
           <.menu_label>Teams</.menu_label>
           <.menu_separator />
           <.menu_group>
@@ -316,7 +316,7 @@ defmodule TikiWeb.Component.Sidebar do
 
             <.link navigate={~p"/admin/teams/new"}>
               <.menu_item class="hover:cursor-pointer">
-                <.icon name="hero-plus" class="mr-2 h-4 w-4" />
+                <.icon name="hero-plus" class="mr-2 size-4" />
                 <span>New team</span>
                 <.menu_shortcut>⌘N</.menu_shortcut>
               </.menu_item>
@@ -339,19 +339,19 @@ defmodule TikiWeb.Component.Sidebar do
 
   defp sidebar_footer(assigns) do
     ~H"""
-    <nav class="flex shrink-0 flex-col gap-1 border-t px-2 py-2">
+    <nav class="flex shrink-0 flex-col gap-1 border-t p-2">
       <a
         id={"sidebar-docs-link#{if @mobile, do: "-mobile"}"}
         href={Application.get_env(:tiki, :docs_url)}
         target="_blank"
         rel="noopener"
-        class="text-foreground inline-flex items-center gap-2 rounded-md p-2 hover:bg-accent"
+        class="inline-flex items-center gap-2 rounded-md p-2 text-foreground hover:bg-accent"
       >
-        <.icon name="hero-book-open" class="h-4 w-4" />
+        <.icon name="hero-book-open" class="size-4" />
         <div class="text-sm">{gettext("Documentation")}</div>
         <.icon
           name="hero-arrow-top-right-on-square-mini"
-          class="text-muted-foreground ml-auto h-4 w-4"
+          class="ml-auto size-4 text-muted-foreground"
         />
       </a>
       <.dropdown_menu>
@@ -360,25 +360,25 @@ defmodule TikiWeb.Component.Sidebar do
             <img
               :if={@current_user.picture_url}
               src={"#{@current_user.picture_url}"}
-              class="fill-primary-foreground h-8 w-8 rounded-lg object-cover"
+              class="size-8 rounded-lg fill-primary-foreground object-cover"
             />
-            <div class="grid flex-1 text-left text-sm leading-tight">
+            <div class="grid flex-1 text-left text-sm/tight">
               <span class="truncate font-semibold">{@current_user.full_name}</span>
               <span class="truncate text-xs">{@current_user.email}</span>
             </div>
-            <.icon name="hero-chevron-up-down" class="ml-auto h-5 w-5" />
+            <.icon name="hero-chevron-up-down" class="ml-auto size-5" />
           </button>
         </.dropdown_menu_trigger>
         <.dropdown_menu_content side={(@mobile && "top") || "right"} align="end">
-          <.menu class="w-[17rem] top-0 left-full z-40">
+          <.menu class="top-0 left-full z-40 w-68">
             <.menu_label>
               <div class="inline-flex gap-2">
                 <img
                   :if={@current_user.picture_url}
                   src={"#{@current_user.picture_url}"}
-                  class="fill-primary-foreground h-8 w-8 rounded-lg object-cover"
+                  class="size-8 rounded-lg fill-primary-foreground object-cover"
                 />
-                <div class="grid flex-1 text-left text-sm leading-tight">
+                <div class="grid flex-1 text-left text-sm/tight">
                   <span class="truncate font-semibold">{@current_user.full_name}</span>
                   <span class="truncate text-xs font-normal">{@current_user.email}</span>
                 </div>
@@ -388,7 +388,7 @@ defmodule TikiWeb.Component.Sidebar do
             <.menu_group>
               <.link navigate={~p"/admin/user-settings"}>
                 <.menu_item class="hover:cursor-pointer">
-                  <.icon name="hero-cog-6-tooth" class="mr-2 h-4 w-4" />
+                  <.icon name="hero-cog-6-tooth" class="mr-2 size-4" />
                   <span>{gettext("Settings")}</span>
                 </.menu_item>
               </.link>
@@ -396,7 +396,7 @@ defmodule TikiWeb.Component.Sidebar do
 
               <.link href={~p"/account/log_out"} method="delete">
                 <.menu_item class="hover:cursor-pointer">
-                  <.icon name="hero-arrow-left-end-on-rectangle" class="mr-2 h-4 w-4" />
+                  <.icon name="hero-arrow-left-end-on-rectangle" class="mr-2 size-4" />
                   <span>{gettext("Log out")}</span>
                 </.menu_item>
               </.link>
@@ -429,18 +429,18 @@ defmodule TikiWeb.Component.Sidebar do
             {render_slot(@header)}
             <.icon
               name="hero-chevron-right-mini"
-              class="mr-[2px] ml-auto h-4 w-4 transition-transform duration-300 group-open:rotate-90"
+              class="mr-[2px] ml-auto size-4 transition-transform duration-300 group-open:rotate-90"
             />
           </div>
         </summary>
       </details>
-      <div class="grid-rows-[0fr] transition-[grid-template-rows] grid duration-100 peer-open:grid-rows-[1fr]">
+      <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-100 peer-open:grid-rows-[1fr]">
         <div class="overflow-hidden">
           <div class="flex flex-col gap-1 px-2 text-sm">
             <div class="ml-2 border-l">
               <%= for item <- @item do %>
                 <div class={[
-                  "-ml-[1px] flex flex-col border-l pl-2",
+                  "-ml-px flex flex-col border-l pl-2",
                   item.active && "border-foreground"
                 ]}>
                   <.sidebar_item text={item.text} to={item.to} active={item.active || nil} />
@@ -464,11 +464,11 @@ defmodule TikiWeb.Component.Sidebar do
     <.link
       navigate={@to}
       class={[
-        "text-foreground inline-flex items-center gap-2 rounded-md p-2 hover:bg-accent",
+        "inline-flex items-center gap-2 rounded-md p-2 text-foreground hover:bg-accent",
         @active && "font-medium"
       ]}
     >
-      <.icon :if={@icon} name={@icon} class="h-4 w-4" />
+      <.icon :if={@icon} name={@icon} class="size-4" />
       <div class="text-sm">{@text}</div>
     </.link>
     """
@@ -476,7 +476,7 @@ defmodule TikiWeb.Component.Sidebar do
 
   defp sidebar_label(assigns) do
     ~H"""
-    <div class="text-secondary-foreground p-2 text-xs font-medium">
+    <div class="p-2 text-xs font-medium text-secondary-foreground">
       {render_slot(@inner_block)}
     </div>
     """

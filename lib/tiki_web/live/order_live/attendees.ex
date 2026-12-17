@@ -30,17 +30,17 @@ defmodule TikiWeb.OrderLive.Attendees do
         <p
           :if={@from_checkout}
           id="attendees-paid"
-          class="text-success flex items-center gap-2 text-sm font-medium"
+          class="flex items-center gap-2 text-sm font-medium text-success"
         >
           <.icon name="hero-check-circle" class="size-5" />
           {gettext("Payment complete")}
         </p>
-        <h1 class="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+        <h1 class="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           {if @from_checkout,
             do: gettext("Fill in attendee details"),
             else: gettext("Attendee details")}
         </h1>
-        <p class="text-muted-foreground max-w-2xl text-sm">
+        <p class="max-w-2xl text-sm text-muted-foreground">
           {ngettext(
             "The organizer needs some details for your ticket. You can change them later.",
             "The organizer needs some details for each of your tickets. You can change them later.",
@@ -49,13 +49,13 @@ defmodule TikiWeb.OrderLive.Attendees do
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-rows-[auto_1fr] lg:grid-cols-3 lg:gap-8">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:grid-rows-[auto_1fr] lg:gap-8">
         <%!-- Event and progress: first on mobile, top of the sidebar on desktop --%>
         <.card id="attendees-summary" class="lg:col-start-3 lg:row-start-1">
           <div class="space-y-4 p-4 sm:p-6">
             <div class="space-y-2">
-              <h2 class="text-foreground font-semibold">{@event.name}</h2>
-              <div class="text-muted-foreground flex flex-col gap-1 text-sm">
+              <h2 class="font-semibold text-foreground">{@event.name}</h2>
+              <div class="flex flex-col gap-1 text-sm text-muted-foreground">
                 <span :if={@event.start_time} class="inline-flex items-center gap-2">
                   <.icon name="hero-calendar" class="size-4 shrink-0" />
                   <time datetime={@event.start_time}>
@@ -71,7 +71,7 @@ defmodule TikiWeb.OrderLive.Attendees do
 
             <div :if={length(@tickets) > 1} id="attendees-progress" class="space-y-2">
               <div class="flex items-baseline justify-between text-sm">
-                <span class="text-foreground font-medium">{gettext("Progress")}</span>
+                <span class="font-medium text-foreground">{gettext("Progress")}</span>
                 <span class="text-muted-foreground">
                   {gettext("%{done} of %{total} tickets done",
                     done: map_size(@responses),
@@ -79,9 +79,9 @@ defmodule TikiWeb.OrderLive.Attendees do
                   )}
                 </span>
               </div>
-              <div class="bg-muted h-1.5 w-full overflow-hidden rounded-full">
+              <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  class="bg-primary h-full rounded-full transition-all"
+                  class="h-full rounded-full bg-primary transition-all"
                   style={"width: #{div(map_size(@responses) * 100, length(@tickets))}%"}
                 />
               </div>
@@ -107,12 +107,12 @@ defmodule TikiWeb.OrderLive.Attendees do
                 }
               />
               <div class="min-w-0 flex-1">
-                <h3 class="text-foreground truncate font-semibold">
+                <h3 class="truncate font-semibold text-foreground">
                   {ticket.ticket_type.name}
                 </h3>
                 <p
                   :if={@responses[ticket.id]}
-                  class="text-muted-foreground truncate text-sm"
+                  class="truncate text-sm text-muted-foreground"
                 >
                   {@responses[ticket.id].attendee_name}
                 </p>
@@ -131,13 +131,13 @@ defmodule TikiWeb.OrderLive.Attendees do
                   id="attendee-form"
                   phx-change="validate"
                   phx-submit="save"
-                  class="border-border border-t"
+                  class="border-t border-border"
                 >
                   <div class="space-y-6 p-4 sm:p-6">
                     <p
                       :if={@form.description not in [nil, ""]}
                       id="attendee-form-description"
-                      class="text-muted-foreground whitespace-pre-line text-sm"
+                      class="text-sm whitespace-pre-line text-muted-foreground"
                       phx-no-format
                     >{@form.description}</p>
                     <.attendee_fields
@@ -147,7 +147,7 @@ defmodule TikiWeb.OrderLive.Attendees do
                       contact_email={@contact_email}
                     />
                   </div>
-                  <div class="border-border bg-muted/40 flex justify-end border-t px-4 py-3 sm:px-6">
+                  <div class="flex justify-end border-t border-border bg-muted/40 px-4 py-3 sm:px-6">
                     <.button id="attendee-save" phx-disable-with={gettext("Saving...")}>
                       {if next_ticket_id(@tickets, @responses, ticket.id),
                         do: gettext("Save and continue"),
@@ -156,7 +156,7 @@ defmodule TikiWeb.OrderLive.Attendees do
                   </div>
                 </.form>
               <% @responses[ticket.id] -> %>
-                <div class="border-border flex items-start gap-4 border-t p-4 sm:px-6">
+                <div class="flex items-start gap-4 border-t border-border p-4 sm:px-6">
                   <.response_summary response={@responses[ticket.id]} />
                   <.button
                     id={"attendee-edit-#{ticket.id}"}
@@ -169,8 +169,8 @@ defmodule TikiWeb.OrderLive.Attendees do
                   </.button>
                 </div>
               <% true -> %>
-                <div class="border-border flex items-center justify-between gap-4 border-t p-4 sm:px-6">
-                  <p class="text-muted-foreground text-sm">
+                <div class="flex items-center justify-between gap-4 border-t border-border p-4 sm:px-6">
+                  <p class="text-sm text-muted-foreground">
                     {gettext("Who is this ticket for?")}
                   </p>
                   <.button
@@ -192,8 +192,8 @@ defmodule TikiWeb.OrderLive.Attendees do
           <%= cond do %>
             <% map_size(@responses) == length(@tickets) and @from_checkout -> %>
               <div id="attendees-done" class="flex flex-col items-center gap-3 text-center">
-                <p class="text-foreground flex items-center gap-2 text-sm font-medium">
-                  <.icon name="hero-check-circle" class="text-success size-5" />
+                <p class="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <.icon name="hero-check-circle" class="size-5 text-success" />
                   {gettext("All done! Your tickets are ready.")}
                 </p>
                 <.button id="attendees-view-order" class="w-full" navigate={@order_path}>
@@ -205,7 +205,7 @@ defmodule TikiWeb.OrderLive.Attendees do
                 <.button id="attendees-skip" variant="ghost" class="w-full" navigate={@order_path}>
                   {gettext("Skip for now")}
                 </.button>
-                <p class="text-muted-foreground text-xs">
+                <p class="text-xs text-muted-foreground">
                   {gettext("You can fill in the details later from your order.")}
                 </p>
               </div>
@@ -231,12 +231,12 @@ defmodule TikiWeb.OrderLive.Attendees do
     <%= cond do %>
       <% @response -> %>
         <.badge variant="success" class="shrink-0">
-          <.icon name="hero-check-mini" class="size-3.5 mr-1" />{gettext("Done")}
+          <.icon name="hero-check-mini" class="mr-1 size-3.5" />{gettext("Done")}
         </.badge>
       <% MapSet.member?(@required_form_ids, @ticket.ticket_type.form_id) -> %>
-        <.badge variant="outline" class="text-error shrink-0">{gettext("Required")}</.badge>
+        <.badge variant="outline" class="shrink-0 text-error">{gettext("Required")}</.badge>
       <% true -> %>
-        <.badge variant="outline" class="text-muted-foreground shrink-0">
+        <.badge variant="outline" class="shrink-0 text-muted-foreground">
           {gettext("Not filled in")}
         </.badge>
     <% end %>
@@ -249,10 +249,10 @@ defmodule TikiWeb.OrderLive.Attendees do
   defp step_marker(assigns) do
     ~H"""
     <div class={[
-      "size-8 flex shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+      "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
       @state == :active && "bg-primary text-primary-foreground",
       @state == :done && "bg-success-background text-success",
-      @state == :todo && "border-border text-muted-foreground border"
+      @state == :todo && "border border-border text-muted-foreground"
     ]}>
       <%= if @state == :done do %>
         <.icon name="hero-check-mini" class="size-5" />
@@ -270,15 +270,15 @@ defmodule TikiWeb.OrderLive.Attendees do
     <dl class="grid min-w-0 flex-1 grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
       <div class="min-w-0">
         <dt class="text-muted-foreground">{gettext("Name")}</dt>
-        <dd class="text-foreground mt-0.5 truncate font-medium">{@response.attendee_name}</dd>
+        <dd class="mt-0.5 truncate font-medium text-foreground">{@response.attendee_name}</dd>
       </div>
       <div class="min-w-0">
         <dt class="text-muted-foreground">{gettext("Email")}</dt>
-        <dd class="text-foreground mt-0.5 truncate font-medium">{@response.attendee_email}</dd>
+        <dd class="mt-0.5 truncate font-medium text-foreground">{@response.attendee_email}</dd>
       </div>
       <div :for={row <- Forms.answer_rows(@response)} class="min-w-0">
         <dt class="text-muted-foreground">{row.question.name}</dt>
-        <dd class="text-foreground mt-0.5 break-words font-medium">
+        <dd class="mt-0.5 font-medium wrap-break-word text-foreground">
           {Enum.join(row.values, ", ")}
         </dd>
       </div>

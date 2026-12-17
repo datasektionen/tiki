@@ -19,7 +19,7 @@ defmodule TikiWeb.AdminLive.Orders.Show do
           <span :for={tt <- @order.tickets} class="text-foreground">
             <.link navigate={~p"/admin/events/#{@event.id}/attendees/#{tt.id}"}>
               <.badge variant="outline">
-                <.icon name="hero-ticket-mini" class="mr-1 inline-block h-2 w-2" />
+                <.icon name="hero-ticket-mini" class="mr-1 inline-block size-2" />
                 {tt.ticket_type.name}
               </.badge>
             </.link>
@@ -40,7 +40,7 @@ defmodule TikiWeb.AdminLive.Orders.Show do
         <:item name={gettext("Card details")}>
           <.async_result :let={payment_method} assign={@payment_method}>
             <:loading>
-              <span class="text-foreground text-sm">{gettext("Loading...")}</span>
+              <span class="text-sm text-foreground">{gettext("Loading...")}</span>
             </:loading>
             <:failed :let={_failure}>
               {gettext("There was an error loading the payment method")}
@@ -72,7 +72,7 @@ defmodule TikiWeb.AdminLive.Orders.Show do
         <:item name={gettext("Swish number")}>
           <.async_result :let={payment_method} assign={@payment_method}>
             <:loading>
-              <span class="text-foreground text-sm">{gettext("Loading...")}</span>
+              <span class="text-sm text-foreground">{gettext("Loading...")}</span>
             </:loading>
             <:failed :let={_failure}>
               {gettext("There was an error loading the payment method")}
@@ -99,24 +99,24 @@ defmodule TikiWeb.AdminLive.Orders.Show do
           </div>
         </.card_header>
 
-        <div class="divide-accent border-accent divide-y border-t">
+        <div class="divide-y divide-accent border-t border-accent">
           <div class="grid grid-cols-1 xl:max-h-128 xl:grid-cols-8">
-            <div class="max-h-128 col-span-3 overflow-y-auto p-4 xl:max-h-[inherit]">
+            <div class="col-span-3 max-h-128 overflow-y-auto p-4 xl:max-h-[inherit]">
               <ul role="list" class="space-y-4">
                 <li :for={{entry, i} <- Enum.with_index(@order_log)} class="relative flex gap-x-4">
                   <div
                     :if={i != length(@order_log) - 1}
                     class="absolute top-0 -bottom-3 left-0 flex w-6 justify-center"
                   >
-                    <div class="bg-accent w-px"></div>
+                    <div class="w-px bg-accent"></div>
                   </div>
-                  <div class="size-6 bg-background relative flex flex-none items-center justify-center">
-                    <div class="size-1.5 bg-accent ring-accent-foreground rounded-full ring-1"></div>
+                  <div class="relative flex size-6 flex-none items-center justify-center bg-background">
+                    <div class="size-1.5 rounded-full bg-accent ring-1 ring-accent-foreground"></div>
                   </div>
                   <div
                     class={[
-                      "ring-accent flex-auto cursor-pointer rounded-md p-3 ring-1 ring-inset",
-                      @selected_order_log.id == entry.id && "ring-foreground shadow-sm"
+                      "flex-auto cursor-pointer rounded-md p-3 ring-1 ring-accent ring-inset",
+                      @selected_order_log.id == entry.id && "shadow-sm ring-foreground"
                     ]}
                     phx-click={JS.push("select_order_log", value: %{id: entry.id})}
                   >
@@ -126,7 +126,7 @@ defmodule TikiWeb.AdminLive.Orders.Show do
                     <div class="flex justify-between gap-x-4">
                       <time
                         datetime={entry.inserted_at}
-                        class="text-xs/5 text-muted-foreground flex-none py-0.5"
+                        class="flex-none py-0.5 text-xs/5 text-muted-foreground"
                       >
                         {time_to_string(entry.inserted_at, format: :short)}
                       </time>
@@ -135,8 +135,8 @@ defmodule TikiWeb.AdminLive.Orders.Show do
                 </li>
               </ul>
             </div>
-            <div class="max-h-128 border-accent col-span-5 flex flex-col overflow-auto border-t p-4 xl:max-h-[inherit] xl:border-t-0 xl:border-l">
-              <pre class="font-mono whitespace-pre text-sm"><code>{Jason.encode_to_iodata!(@selected_order_log.metadata) |> Jason.Formatter.pretty_print()}</code></pre>
+            <div class="col-span-5 flex max-h-128 flex-col overflow-auto border-t border-accent p-4 xl:max-h-[inherit] xl:border-t-0 xl:border-l">
+              <pre class="font-mono text-sm whitespace-pre"><code>{Jason.encode_to_iodata!(@selected_order_log.metadata) |> Jason.Formatter.pretty_print()}</code></pre>
             </div>
           </div>
         </div>
@@ -198,11 +198,11 @@ defmodule TikiWeb.AdminLive.Orders.Show do
         <div class="ml-auto flex-none">{render_slot(@actions)}</div>
       </.card_header>
 
-      <div class="divide-accent border-accent divide-y border-t">
-        <dl class="divide-accent divide-y">
+      <div class="divide-y divide-accent border-t border-accent">
+        <dl class="divide-y divide-accent">
           <div :for={item <- @item} class="px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-muted-foreground text-sm font-medium">{item.name}</dt>
-            <dd class="text-foreground mt-1 text-sm sm:col-span-2 sm:mt-0">
+            <dt class="text-sm font-medium text-muted-foreground">{item.name}</dt>
+            <dd class="mt-1 text-sm text-foreground sm:col-span-2 sm:mt-0">
               {render_slot(item)}
             </dd>
           </div>

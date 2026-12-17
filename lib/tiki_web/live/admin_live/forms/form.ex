@@ -31,7 +31,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
           <input type="hidden" name="form[questions_sort][]" value={f_nested.index} />
 
           <%!-- Card header: question number + card-level actions --%>
-          <.card_header class="bg-muted flex-row items-center justify-between space-y-0 rounded-t-xl border-b px-4 py-2">
+          <.card_header class="flex-row items-center justify-between space-y-0 rounded-t-xl border-b bg-muted px-4 py-2">
             <.card_title class="text-sm/6">
               {gettext("Question %{number}", number: f_nested.index + 1)}
             </.card_title>
@@ -66,7 +66,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
                 <.icon name="hero-arrow-down" class="size-4" />
               </.button>
 
-              <span class="bg-border mx-1 h-4 w-px" />
+              <span class="mx-1 h-4 w-px bg-border" />
 
               <.button
                 type="button"
@@ -120,12 +120,12 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
             <div
               :if={select?(f_nested[:type])}
-              class="bg-muted/50 space-y-2 rounded-md border p-4"
+              class="space-y-2 rounded-md border bg-muted/50 p-4"
               id={"options-#{f_nested.index}"}
             >
               <.label>{gettext("Options")}</.label>
 
-              <div class="text-muted-foreground flex gap-2 text-xs font-medium">
+              <div class="flex gap-2 text-xs font-medium text-muted-foreground">
                 <span class="flex-1">{gettext("Swedish")}</span>
                 <span class="flex-1">{gettext("English")}</span>
                 <span class="w-9"></span>
@@ -205,10 +205,10 @@ defmodule TikiWeb.AdminLive.Forms.Form do
 
             <div
               :if={checked?(f_nested[:sensitive])}
-              class="bg-muted/50 space-y-3 rounded-md border p-4"
+              class="space-y-3 rounded-md border bg-muted/50 p-4"
               id={"sensitive-#{f_nested.index}"}
             >
-              <p class="text-muted-foreground text-sm">
+              <p class="text-sm text-muted-foreground">
                 {gettext(
                   "Because this question asks for sensitive information, GDPR requires that attendees are told why you collect it."
                 )}
@@ -268,7 +268,7 @@ defmodule TikiWeb.AdminLive.Forms.Form do
       </.button>
 
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-muted-foreground text-sm">{gettext("Add common questions:")}</span>
+        <span class="text-sm text-muted-foreground">{gettext("Add common questions:")}</span>
         <.button
           :for={preset <- Tiki.Forms.Presets.list()}
           type="button"

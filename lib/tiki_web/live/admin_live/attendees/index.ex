@@ -26,7 +26,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
     ~H"""
     <div class="flex min-w-0 flex-col gap-4">
-      <h1 class="text-foreground text-2xl font-semibold">{gettext("Attendees")}</h1>
+      <h1 class="text-2xl font-semibold text-foreground">{gettext("Attendees")}</h1>
 
       <.form for={%{}} id="attendee-search" phx-change="filter" class="flex flex-col gap-2">
         <div class="flex flex-row items-center gap-2">
@@ -70,7 +70,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
             <% end %>
             <%= if @anonymized do %>
               <.dropdown_label label={gettext("Form answers")} />
-              <p id="answers-anonymized-note" class="text-muted-foreground px-2 py-1.5">
+              <p id="answers-anonymized-note" class="px-2 py-1.5 text-muted-foreground">
                 {gettext("Anonymised on %{date}",
                   date: time_to_string(Forms.anonymization_date(@event))
                 )}
@@ -122,7 +122,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
             />
             <.remove_filter_button
               on_remove={JS.push("remove_filter", value: %{filter: "ticket_type"})}
-              class="border-input h-8 rounded-r-md border px-2"
+              class="h-8 rounded-r-md border border-input px-2"
             />
           </div>
           <.filter_chip
@@ -156,7 +156,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
           type="button"
           id="show-new-tickets"
           phx-click="show_new"
-          class="text-foreground inline-flex items-center gap-1 font-medium hover:underline"
+          class="inline-flex items-center gap-1 font-medium text-foreground hover:underline"
         >
           <.icon name="hero-arrow-path-mini" class="size-3.5" />
           {ngettext("Show 1 new ticket", "Show %{count} new tickets", @new_tickets)}
@@ -412,7 +412,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
   defp cell(%{column: %{key: "name"}} = assigns) do
     ~H"""
-    <span class="text-foreground truncate text-sm font-medium">{@ticket.name}</span>
+    <span class="truncate text-sm font-medium text-foreground">{@ticket.name}</span>
     <span
       :if={!@ticket.form_response and not @anonymized}
       id={"missing-details-#{@ticket.id}"}
@@ -424,7 +424,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
   end
 
   defp cell(%{column: %{key: "email"}} = assigns),
-    do: ~H|<span class="text-muted-foreground truncate">{@ticket.email}</span>|
+    do: ~H|<span class="truncate text-muted-foreground">{@ticket.email}</span>|
 
   defp cell(%{column: %{key: "ticket_type"}} = assigns) do
     ~H"""
@@ -436,7 +436,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
   defp cell(%{column: %{key: "purchased"}} = assigns) do
     ~H"""
-    <time class="text-muted-foreground whitespace-nowrap" datetime={@ticket.order.inserted_at}>
+    <time class="whitespace-nowrap text-muted-foreground" datetime={@ticket.order.inserted_at}>
       {Calendar.strftime(@ticket.order.inserted_at, "%b %d %H:%M")}
     </time>
     """
@@ -444,7 +444,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
   defp cell(%{column: %{key: "checked_in"}} = assigns) do
     ~H"""
-    <span :if={@ticket.checked_in_at} class="text-success inline-flex items-center gap-1">
+    <span :if={@ticket.checked_in_at} class="inline-flex items-center gap-1 text-success">
       <.icon name="hero-check-circle-mini" class="size-4" />
       {Calendar.strftime(@ticket.checked_in_at, "%H:%M")}
     </span>
@@ -456,7 +456,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
     assigns = assign(assigns, text: Forms.answer_text(assigns.ticket.form_response, question))
 
     ~H"""
-    <span :if={@text} class="text-foreground truncate" title={@text}>{@text}</span>
+    <span :if={@text} class="truncate text-foreground" title={@text}>{@text}</span>
     <span :if={!@text} class="text-muted-foreground">–</span>
     """
   end

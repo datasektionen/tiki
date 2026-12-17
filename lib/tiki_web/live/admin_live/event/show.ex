@@ -119,12 +119,12 @@ defmodule TikiWeb.AdminLive.Event.Show do
             <.menu class="w-48">
               <.link navigate={~p"/admin/events/#{@event}/edit"} class="lg:hidden">
                 <.menu_item>
-                  <.icon name="hero-pencil-square" class="size-4 mr-2" />{gettext("Edit event")}
+                  <.icon name="hero-pencil-square" class="mr-2 size-4" />{gettext("Edit event")}
                 </.menu_item>
               </.link>
               <.link id="duplicate-event" navigate={~p"/admin/events/#{@event}/duplicate"}>
                 <.menu_item>
-                  <.icon name="hero-document-duplicate" class="size-4 mr-2" />
+                  <.icon name="hero-document-duplicate" class="mr-2 size-4" />
                   {gettext("Duplicate")}
                 </.menu_item>
               </.link>
@@ -134,7 +134,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
                 target="_blank"
               >
                 <.menu_item>
-                  <.icon name="hero-arrow-up-tray" class="size-4 mr-2" />
+                  <.icon name="hero-arrow-up-tray" class="mr-2 size-4" />
                   {gettext("Export spec")}
                 </.menu_item>
               </.link>
@@ -150,7 +150,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
             <.card_title class="text-sm/6 font-medium">
               {gettext("Tickets sold")}
             </.card_title>
-            <.icon name="hero-ticket" class="text-muted-foreground h-4 w-4" />
+            <.icon name="hero-ticket" class="size-4 text-muted-foreground" />
           </.card_header>
           <.card_content>
             <div class="text-2xl font-bold">
@@ -163,7 +163,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
             <.card_title class="text-sm/6 font-medium">
               {gettext("Total sales")}
             </.card_title>
-            <.icon name="hero-ticket" class="text-muted-foreground h-4 w-4" />
+            <.icon name="hero-ticket" class="size-4 text-muted-foreground" />
           </.card_header>
           <.card_content>
             <div class="text-2xl font-bold">
@@ -176,7 +176,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
             <.card_title class="text-sm/6 font-medium">
               {gettext("Current visitors")}
             </.card_title>
-            <.icon name="hero-user-group" class="text-muted-foreground h-4 w-4" />
+            <.icon name="hero-user-group" class="size-4 text-muted-foreground" />
           </.card_header>
           <.card_content>
             <div class="text-2xl font-bold">
@@ -259,19 +259,19 @@ defmodule TikiWeb.AdminLive.Event.Show do
               <span
                 :if={!done}
                 aria-hidden="true"
-                class="text-muted-foreground size-6 flex items-center justify-center rounded-full border text-xs font-medium"
+                class="flex size-6 items-center justify-center rounded-full border text-xs font-medium text-muted-foreground"
               >
                 {index}
               </span>
-              <.icon :if={done} name="hero-check-circle-solid" class="text-success size-6" />
+              <.icon :if={done} name="hero-check-circle-solid" class="size-6 text-success" />
               <span class={["grow font-medium", done && "text-muted-foreground"]}>{label}</span>
-              <.icon :if={!done} name="hero-arrow-right" class="text-muted-foreground size-4" />
+              <.icon :if={!done} name="hero-arrow-right" class="size-4 text-muted-foreground" />
             </.link>
           </li>
         </ol>
 
         <div class="flex flex-col gap-2">
-          <span class="text-muted-foreground text-sm font-medium">
+          <span class="text-sm font-medium text-muted-foreground">
             {gettext("Optional")}
           </span>
           <div class="flex flex-wrap gap-2">

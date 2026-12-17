@@ -1,9 +1,9 @@
 <.flash_group flash={@flash} />
 <.nav current_user={assigns[:current_user]} current_path={assigns[:current_path]} />
 
-<div class="min-h-[calc(100vh-9rem)] relative">
+<div class="relative min-h-[calc(100vh-9rem)]">
   <svg
-    class="h-[64rem] stroke-border [mask-image:radial-gradient(32rem_32rem_at_center,var(--color-foreground),transparent)] absolute inset-x-0 top-0 -z-10 w-full"
+    class="absolute inset-x-0 top-0 -z-10 h-256 w-full mask-[radial-gradient(32rem_32rem_at_center,var(--color-foreground),transparent)] stroke-border"
     aria-hidden="true"
   >
     <defs>
@@ -18,7 +18,7 @@
         <path d="M.5 200V.5H200" fill="none" />
       </pattern>
     </defs>
-    <svg x="50%" y="-1" class="fill-accent overflow-visible">
+    <svg x="50%" y="-1" class="overflow-visible fill-accent">
       <path
         d="M-200 0h201v201h-201Z M600 0h201v201h-201Z M-400 600h201v201h-201Z M200 800h201v201h-201Z"
         stroke-width="0"
@@ -36,7 +36,7 @@
     aria-hidden="true"
   >
     <div
-      class="aspect-[801/1036] w-[50.0625rem] from-[#ff80b5] to-[#9089fc] bg-gradient-to-tr opacity-30"
+      class="aspect-801/1036 w-200.25 bg-linear-to-tr from-[#ff80b5] to-[#9089fc] opacity-30"
       style="clip-path: polygon(63.1% 29.5%, 100% 17.1%, 76.6% 3%, 48.4% 0%, 44.6% 4.7%, 54.5% 25.3%, 59.8% 49%, 55.2% 57.8%, 44.4% 57.2%, 27.8% 47.9%, 35.1% 81.5%, 0% 97.7%, 39.2% 100%, 35.2% 81.4%, 97.2% 52.8%, 63.1% 29.5%)"
     >
     </div>
@@ -45,10 +45,10 @@
     <div class="mx-auto max-w-7xl px-6 pt-36 pb-32 sm:pt-60 lg:px-8 lg:pt-32">
       <div class="mx-auto max-w-2xl gap-x-14 lg:mx-0 lg:flex lg:max-w-none lg:items-center">
         <div class="relative w-full lg:max-w-xl lg:shrink-0 xl:max-w-2xl">
-          <h1 class="text-pretty text-foreground text-5xl font-semibold tracking-tight sm:text-7xl">
+          <h1 class="text-5xl font-semibold tracking-tight text-pretty text-foreground sm:text-7xl">
             {gettext("The last event platform you'll need")}
           </h1>
-          <p class="text-pretty text-muted-foreground mt-8 text-lg font-medium sm:text-xl/8 sm:max-w-md lg:max-w-none">
+          <p class="mt-8 text-lg font-medium text-pretty text-muted-foreground sm:max-w-md sm:text-xl/8 lg:max-w-none">
             {gettext(
               "Welcome to Tiki - Datasektionen's latest and greatest event platform. We are transforming the way events are run."
             )}
@@ -66,14 +66,14 @@
           </div>
         </div>
         <div class="mt-14 flex justify-end gap-8 sm:-mt-44 sm:justify-start sm:pl-20 lg:mt-0 lg:pl-0">
-          <div class="ml-auto w-44 flex-none space-y-8 pt-32 sm:ml-0 sm:pt-80 lg:order-last lg:pt-36 xl:order-none xl:pt-80">
+          <div class="ml-auto w-44 flex-none space-y-8 pt-32 sm:ml-0 sm:pt-80 lg:order-last lg:pt-36 xl:order-0 xl:pt-80">
             <div class="relative">
               <img
                 src="/images/skål.jpg"
                 alt=""
-                class="aspect-[2/3] bg-gray-900/5 w-full rounded-xl object-cover shadow-lg"
+                class="aspect-2/3 w-full rounded-xl bg-gray-900/5 object-cover shadow-lg"
               />
-              <div class="ring-gray-900/10 pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset">
+              <div class="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-gray-900/10 ring-inset">
               </div>
             </div>
           </div>
@@ -82,18 +82,18 @@
               <img
                 src="/images/kamera.jpg"
                 alt=""
-                class="aspect-[2/3] bg-gray-900/5 w-full rounded-xl object-cover shadow-lg"
+                class="aspect-2/3 w-full rounded-xl bg-gray-900/5 object-cover shadow-lg"
               />
-              <div class="ring-gray-900/10 pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset">
+              <div class="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-gray-900/10 ring-inset">
               </div>
             </div>
             <div class="relative">
               <img
                 src="/images/adam.jpg"
                 alt=""
-                class="aspect-[2/3] bg-gray-900/5 w-full rounded-xl object-cover shadow-lg"
+                class="aspect-2/3 w-full rounded-xl bg-gray-900/5 object-cover shadow-lg"
               />
-              <div class="ring-gray-900/10 pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset">
+              <div class="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-gray-900/10 ring-inset">
               </div>
             </div>
           </div>
@@ -102,18 +102,18 @@
               <img
                 src="/images/spex.jpg"
                 alt=""
-                class="aspect-[2/3] bg-gray-900/5 w-full rounded-xl object-cover shadow-lg"
+                class="aspect-2/3 w-full rounded-xl bg-gray-900/5 object-cover shadow-lg"
               />
-              <div class="ring-gray-900/10 pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset">
+              <div class="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-gray-900/10 ring-inset">
               </div>
             </div>
             <div class="relative">
               <img
                 src="/images/vårbalen.jpg"
                 alt=""
-                class="aspect-[2/3] bg-gray-900/5 w-full rounded-xl object-cover shadow-lg"
+                class="aspect-2/3 w-full rounded-xl bg-gray-900/5 object-cover shadow-lg"
               />
-              <div class="ring-gray-900/10 pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset">
+              <div class="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-gray-900/10 ring-inset">
               </div>
             </div>
           </div>

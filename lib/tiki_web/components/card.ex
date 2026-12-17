@@ -29,7 +29,7 @@ defmodule TikiWeb.Component.Card do
 
   def card(assigns) do
     ~H"""
-    <div class={classes(["bg-card text-card-foreground shadow-xs rounded-xl border", @class])} {@rest}>
+    <div class={classes(["rounded-xl border bg-card text-card-foreground shadow-xs", @class])} {@rest}>
       {render_slot(@inner_block)}
     </div>
     """
@@ -53,7 +53,7 @@ defmodule TikiWeb.Component.Card do
 
   def card_title(assigns) do
     ~H"""
-    <h3 class={classes(["text-lg font-semibold leading-6 tracking-tight", @class])} {@rest}>
+    <h3 class={classes(["text-lg/6 font-semibold tracking-tight", @class])} {@rest}>
       {render_slot(@inner_block)}
     </h3>
     """
@@ -65,7 +65,7 @@ defmodule TikiWeb.Component.Card do
 
   def card_description(assigns) do
     ~H"""
-    <p class={classes(["text-muted-foreground text-sm", @class])} {@rest}>
+    <p class={classes(["text-sm text-muted-foreground", @class])} {@rest}>
       {render_slot(@inner_block)}
     </p>
     """
@@ -89,7 +89,7 @@ defmodule TikiWeb.Component.Card do
 
   def card_footer(assigns) do
     ~H"""
-    <div class={classes(["flex items-center justify-between p-6 pt-0 ", @class])} {@rest}>
+    <div class={classes(["flex items-center justify-between p-6 pt-0", @class])} {@rest}>
       {render_slot(@inner_block)}
     </div>
     """

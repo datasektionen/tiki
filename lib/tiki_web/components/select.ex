@@ -87,7 +87,7 @@ defmodule TikiWeb.Component.Select do
       type="button"
       class={
         classes([
-          "border-input bg-background ring-offset-background [&>span]:line-clamp-1 flex h-10 w-full items-center justify-between rounded-md border px-3 py-2 text-sm placeholder:text-muted-foreground focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
           @class
         ])
       }
@@ -99,7 +99,7 @@ defmodule TikiWeb.Component.Select do
         data-content={@builder.label || @builder.value || @builder.placeholder}
       >
       </span>
-      <span class="h-4 w-4 opacity-50" />
+      <span class="size-4 opacity-50" />
     </button>
     """
   end
@@ -131,7 +131,7 @@ defmodule TikiWeb.Component.Select do
       class={
         classes([
           "select-content absolute hidden",
-          "min-w-[8rem] bg-popover text-popover-foreground z-50 max-h-96 overflow-hidden rounded-md border shadow-md data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 group-data-[state=closed]:animate-out group-data-[state=closed]:fade-out-0 group-data-[state=closed]:zoom-out-95 group-data-[state=open]:animate-in group-data-[state=open]:fade-in-0 group-data-[state=open]:zoom-in-95",
+          "z-50 max-h-96 min-w-32 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md group-data-[state=closed]:animate-out group-data-[state=closed]:fade-out-0 group-data-[state=closed]:zoom-out-95 group-data-[state=open]:animate-in group-data-[state=open]:fade-in-0 group-data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
           @position_class,
           @class
         ])
@@ -188,7 +188,7 @@ defmodule TikiWeb.Component.Select do
       class={
         classes([
           "group/item",
-          "rounded-xs relative flex w-full cursor-default select-none items-center py-1.5 pr-2 pl-8 text-sm outline-hidden data-disabled:pointer-events-none data-disabled:opacity-50",
+          "relative flex w-full cursor-default items-center rounded-xs py-1.5 pr-2 pl-8 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50",
           @class
         ])
       }
@@ -206,8 +206,8 @@ defmodule TikiWeb.Component.Select do
         phx-key="Escape"
         phx-keydown={JS.exec("x-hide-select", to: "##{@builder.id}")}
       />
-      <div class="absolute top-0 left-0 h-full w-full rounded-sm group-hover/item:bg-accent"></div>
-      <span class="absolute left-2 flex hidden h-3.5 w-3.5 items-center justify-center peer-checked:block">
+      <div class="absolute top-0 left-0 size-full rounded-sm group-hover/item:bg-accent"></div>
+      <span class="absolute left-2 hidden size-3.5 items-center justify-center peer-checked:block">
         <span aria-hidden="true">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -219,7 +219,7 @@ defmodule TikiWeb.Component.Select do
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="lucide lucide-check h-4 w-4"
+            class="lucide lucide-check size-4"
           >
             <path d="M20 6 9 17l-5-5"></path>
           </svg>
@@ -232,7 +232,7 @@ defmodule TikiWeb.Component.Select do
 
   def select_separator(assigns) do
     ~H"""
-    <div class={classes(["bg-muted -mx-1 my-1 h-px"])}></div>
+    <div class={classes(["-mx-1 my-1 h-px bg-muted"])}></div>
     """
   end
 

@@ -34,7 +34,7 @@ defmodule TikiWeb.Component.Breadcrumb do
       arial-label="breadcrumb"
       class={
         classes([
-          "text-muted-foreground flex flex-wrap items-center gap-1.5 break-words text-sm sm:gap-2.5",
+          "flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground sm:gap-2.5",
           @class
         ])
       }
@@ -58,7 +58,7 @@ defmodule TikiWeb.Component.Breadcrumb do
     <ol
       class={
         classes([
-          "text-muted-foreground flex flex-wrap items-center gap-1.5 break-words text-sm sm:gap-2.5",
+          "flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground sm:gap-2.5",
           @class
         ])
       }
@@ -116,7 +116,7 @@ defmodule TikiWeb.Component.Breadcrumb do
       aria-disabled="true"
       aria-current="page"
       role="link"
-      class={classes(["text-foreground font-normal", @class])}
+      class={classes(["font-normal text-foreground", @class])}
       {@rest}
     >
       {render_slot(@inner_block)}
@@ -155,7 +155,7 @@ defmodule TikiWeb.Component.Breadcrumb do
 
   def breadcrumb_ellipsis(assigns) do
     ~H"""
-    <div class={classes(["flex h-9 w-9 items-center justify-center", @class])} {@rest}>
+    <div class={classes(["flex size-9 items-center justify-center", @class])} {@rest}>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         fill="none"

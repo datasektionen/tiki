@@ -1,14 +1,14 @@
-<h1 class="text-pretty text-foreground mt-2 max-w-3xl text-2xl font-semibold tracking-tight sm:text-4xl">
+<h1 class="mt-2 max-w-3xl text-2xl font-semibold tracking-tight text-pretty text-foreground sm:text-4xl">
   {dgettext("terms", "Terms and Conditions")}
 </h1>
-<h2 class="text-xl/8 text-foreground mt-4">
+<h2 class="mt-4 text-xl/8 text-foreground">
   {dgettext("terms", "Konglig Datasektionen, updated %{date}",
     date: Date.from_iso8601!("2025-04-10") |> Tiki.Cldr.Date.to_string!()
   )}
 </h2>
 
 <div class="mx-auto mt-8 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 lg:mx-0 lg:max-w-none lg:grid-cols-12">
-  <div class="text-base/7 text-foreground max-w-2xl lg:col-span-12">
+  <div class="max-w-2xl text-base/7 text-foreground lg:col-span-12">
     <p class="mt-4">
       {dgettext(
         "terms",

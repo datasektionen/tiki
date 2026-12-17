@@ -15,7 +15,7 @@ defmodule TikiWeb.EventLive.Show do
   def render(assigns) do
     ~H"""
     <div class="flex flex-col gap-4">
-      <h1 class="text-2xl font-bold leading-9">{@event.name}</h1>
+      <h1 class="text-2xl/9 font-bold">{@event.name}</h1>
       <div class="flex flex-col items-start gap-4 lg:grid lg:grid-cols-3">
         <div class="col-span-2 flex flex-col gap-4">
           <div :if={@event.image_url != nil} class="">
@@ -25,7 +25,7 @@ defmodule TikiWeb.EventLive.Show do
             />
           </div>
 
-          <div class="text-muted-foreground flex flex-col gap-1">
+          <div class="flex flex-col gap-1 text-muted-foreground">
             <div class="inline-flex items-center gap-2">
               <.icon name="hero-calendar" />
               {event_time(@event)}

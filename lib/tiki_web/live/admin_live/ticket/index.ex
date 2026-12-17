@@ -40,17 +40,17 @@ defmodule TikiWeb.AdminLive.Ticket.Index do
         <.ticket_batch :for={batch <- @batches} batch={batch} />
 
         <div :if={@batches == []} class="p-4 text-center">
-          <.icon name="hero-rectangle-stack-solid" class="text-muted-foreground/20 size-12" />
-          <h3 class="text-foreground mt-2 text-sm font-semibold">
+          <.icon name="hero-rectangle-stack-solid" class="size-12 text-muted-foreground/20" />
+          <h3 class="mt-2 text-sm font-semibold text-foreground">
             {gettext("No ticket batches")}
           </h3>
-          <p class="text-muted-foreground mt-1 text-sm">
+          <p class="mt-1 text-sm text-muted-foreground">
             {gettext("Create a new batch to get started.")}
           </p>
           <div class="mt-6">
             <.link :if={@batches == []} patch={~p"/admin/events/#{@event}/tickets/batches/new"}>
               <.button>
-                <.icon name="hero-plus" class="size-4 mr-2" />
+                <.icon name="hero-plus" class="mr-2 size-4" />
                 {gettext("Create batch")}
               </.button>
             </.link>
@@ -199,7 +199,7 @@ defmodule TikiWeb.AdminLive.Ticket.Index do
   defp ticket_batch(assigns) do
     ~H"""
     <div
-      class="border-border bg-muted/40 w-full overflow-hidden rounded-md text-sm"
+      class="w-full overflow-hidden rounded-md border-border bg-muted/40 text-sm"
       data-batch={@batch.batch.id}
     >
       <.link
@@ -227,8 +227,8 @@ defmodule TikiWeb.AdminLive.Ticket.Index do
           class="ml-2 border-l"
           data-ticket-type={ticket_type.id}
         >
-          <div class="-ml-[1px] border-foreground flex flex-col border-l pl-2">
-            <div class="text-foreground inline-flex items-center gap-2 rounded-md p-4 hover:bg-accent">
+          <div class="-ml-px flex flex-col border-l border-foreground pl-2">
+            <div class="inline-flex items-center gap-2 rounded-md p-4 text-foreground hover:bg-accent">
               <div class="inline-flex items-center gap-2">
                 <.icon name="hero-ticket h-4 w-4" />
                 {Localizer.localize(ticket_type).name}
@@ -252,8 +252,8 @@ defmodule TikiWeb.AdminLive.Ticket.Index do
           class="ml-2 border-l"
           data-batch={child.batch.id}
         >
-          <div class="-ml-[1px] border-foreground flex flex-col border-l pl-2">
-            <div class="text-foreground inline-flex items-center gap-2 rounded-md">
+          <div class="-ml-px flex flex-col border-l border-foreground pl-2">
+            <div class="inline-flex items-center gap-2 rounded-md text-foreground">
               <.ticket_batch batch={child} />
             </div>
           </div>
@@ -266,8 +266,8 @@ defmodule TikiWeb.AdminLive.Ticket.Index do
           ~p"/admin/events/#{@batch.batch.event_id}/tickets/types/new?batch_id=#{@batch.batch.id}"
         }
       >
-        <div class="text-foreground inline-flex items-center gap-2 rounded-md text-sm">
-          <.icon name="hero-plus-circle" class="size-4 ml-[1px]" />
+        <div class="inline-flex items-center gap-2 rounded-md text-sm text-foreground">
+          <.icon name="hero-plus-circle" class="ml-px size-4" />
           {gettext("Add ticket")}
         </div>
       </.link>

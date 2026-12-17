@@ -42,7 +42,7 @@ defmodule TikiWeb.Component.Menu do
     ~H"""
     <div
       class={[
-        "min-w-[8rem] bg-popover text-popover-foreground overflow-hidden rounded-md border p-1 shadow-md",
+        "min-w-32 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
         @class
       ]}
       {@rest}
@@ -63,7 +63,7 @@ defmodule TikiWeb.Component.Menu do
       class={
         classes([
           "hover:bg-accent",
-          "rounded-xs relative flex cursor-default select-none items-center px-2 py-1.5 text-sm outline-hidden transition-colors data-disabled:pointer-events-none data-disabled:opacity-50 focus:bg-accent focus:text-accent-foreground",
+          "relative flex cursor-default items-center rounded-xs px-2 py-1.5 text-sm outline-hidden transition-colors select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
           @class
         ])
       }
@@ -93,7 +93,7 @@ defmodule TikiWeb.Component.Menu do
 
   def menu_separator(assigns) do
     ~H"""
-    <div role="separator" class={classes(["bg-muted -mx-1 my-1 h-px", @class])}>
+    <div role="separator" class={classes(["-mx-1 my-1 h-px bg-muted", @class])}>
       {render_slot(@inner_block)}
     </div>
     """

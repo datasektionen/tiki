@@ -81,7 +81,7 @@ defmodule TikiWeb.Component.Input do
           name={@name}
           value="true"
           checked={@checked}
-          class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
+          class="size-4 rounded-sm border-primary bg-background text-primary shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
           {@rest}
         />
         <%= if @checkbox_label != [] do %>
@@ -90,7 +90,7 @@ defmodule TikiWeb.Component.Input do
           {@label}
         <% end %>
       </label>
-      <p :if={@description != nil} class="text-muted-foreground mt-2 text-sm">{@description}</p>
+      <p :if={@description != nil} class="mt-2 text-sm text-muted-foreground">{@description}</p>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
@@ -105,7 +105,7 @@ defmodule TikiWeb.Component.Input do
         name={@name}
         class={[
           @errors == [] && "border-input",
-          "bg-background ring-offset-background mt-2 flex h-10 w-full rounded-md border py-2 pr-10 pl-3 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:border-input focus:ring-offset-background focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          "mt-2 flex h-10 w-full rounded-md border bg-background py-2 pr-10 pl-3 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:border-input focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
           @errors != [] && "border-destructive"
         ]}
         multiple={@multiple}
@@ -114,7 +114,7 @@ defmodule TikiWeb.Component.Input do
         <option :if={@prompt} value="">{@prompt}</option>
         {Phoenix.HTML.Form.options_for_select(@options, @value)}
       </select>
-      <p :if={@description != nil} class="text-muted-foreground mt-2 text-sm">{@description}</p>
+      <p :if={@description != nil} class="mt-2 text-sm text-muted-foreground">{@description}</p>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
@@ -132,12 +132,12 @@ defmodule TikiWeb.Component.Input do
         name={@name}
         class={[
           @errors == [] && "border-input",
-          "min-h-[10rem] bg-background ring-offset-background mt-2 flex w-full rounded-md border px-3 py-2 text-sm placeholder:text-muted-foreground focus:ring-ring focus:ring-offset-background focus:border-input focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          "mt-2 flex min-h-40 w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:border-input focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
           @errors != [] && "border-destructive"
         ]}
         {@rest}
       >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
-      <p :if={@description != nil} class="text-muted-foreground mt-2 text-sm">{@description}</p>
+      <p :if={@description != nil} class="mt-2 text-sm text-muted-foreground">{@description}</p>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
@@ -166,13 +166,13 @@ defmodule TikiWeb.Component.Input do
         id={@id}
         value={normalize_value(@type, @value)}
         class={[
-          "bg-background ring-offset-background mt-2 flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:ring-offset-background focus:border-input focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          "mt-2 flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:border-input focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
           @errors == [] && "border-input",
           @errors != [] && "border-destructive"
         ]}
         {@rest}
       />
-      <p :if={@description != nil} class="text-muted-foreground mt-2 text-sm">{@description}</p>
+      <p :if={@description != nil} class="mt-2 text-sm text-muted-foreground">{@description}</p>
 
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
@@ -232,11 +232,11 @@ defmodule TikiWeb.Component.Input do
             <%= if @field_sv.name in @translation.pending do %>
               <.icon
                 name="hero-arrow-path-mini"
-                class="text-muted-foreground h-3.5 w-3.5 animate-spin"
+                class="size-3.5 animate-spin text-muted-foreground"
               />
               {gettext("Translating...")}
             <% else %>
-              <.icon name="hero-sparkles-mini" class="text-muted-foreground h-3.5 w-3.5" />
+              <.icon name="hero-sparkles-mini" class="size-3.5 text-muted-foreground" />
               {gettext("Generate translation")}
             <% end %>
           </TikiWeb.Component.Button.button>
@@ -270,11 +270,11 @@ defmodule TikiWeb.Component.Input do
             <%= if @field_en.name in @translation.pending do %>
               <.icon
                 name="hero-arrow-path-mini"
-                class="text-muted-foreground h-3.5 w-3.5 animate-spin"
+                class="size-3.5 animate-spin text-muted-foreground"
               />
               {gettext("Translating...")}
             <% else %>
-              <.icon name="hero-sparkles-mini" class="text-muted-foreground h-3.5 w-3.5" />
+              <.icon name="hero-sparkles-mini" class="size-3.5 text-muted-foreground" />
               {gettext("Generate translation")}
             <% end %>
           </TikiWeb.Component.Button.button>
@@ -297,7 +297,7 @@ defmodule TikiWeb.Component.Input do
     <select
       id={@id}
       name={@name}
-      class="border-input bg-background ring-offset-background flex h-10 w-full rounded-md border py-2 pr-10 pl-3 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:border-input focus:ring-offset-background focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      class="flex h-10 w-full rounded-md border border-input bg-background py-2 pr-10 pl-3 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:border-input focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
       {@rest}
     >
       <option :if={@prompt} value="">{@prompt}</option>
@@ -322,7 +322,7 @@ defmodule TikiWeb.Component.Input do
     <div class={@rest[:class]}>
       <div class="relative flex w-full">
         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-          <.icon name="hero-magnifying-glass" class="text-muted-foreground h-5 w-5" />
+          <.icon name="hero-magnifying-glass" class="size-5 text-muted-foreground" />
         </div>
         <span class="w-full">
           <input
@@ -330,7 +330,7 @@ defmodule TikiWeb.Component.Input do
             name={@name}
             id={@id}
             value={@value}
-            class="bg-background border-input ring-offset-background block h-10 w-full rounded-md border px-3 py-2 pl-10 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:border-input focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            class="block h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-10 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:border-input focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
             {@rest}
           />
         </span>
@@ -382,7 +382,7 @@ defmodule TikiWeb.Component.Input do
             id={"#{@id}-#{idx}"}
             value={value}
             checked={to_string(@value) == to_string(value)}
-            class="aspect-square border-primary text-foreground h-4 w-4 rounded-full border shadow-sm focus:ring-0 focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background dark:checked:bg-dark-radio"
+            class="aspect-square size-4 rounded-full border border-primary text-foreground shadow-sm focus:ring-0 focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-background dark:checked:bg-dark-radio"
             }
           />
         </div>

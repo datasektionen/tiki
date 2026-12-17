@@ -58,8 +58,8 @@ defmodule TikiWeb.PurchaseLive.PurchaseComponent do
         safe
       >
         <div :if={@order.status == :cancelled} class="flex w-full flex-col gap-2">
-          <h2 class="text-2xl font-semibold leading-none tracking-tight">{gettext("Error")}</h2>
-          <p class="text-muted-foreground text-sm">
+          <h2 class="text-2xl leading-none font-semibold tracking-tight">{gettext("Error")}</h2>
+          <p class="text-sm text-muted-foreground">
             {gettext(
               "Something went wrong. Your order was cancelled or has expired. Please try again."
             )}
@@ -89,19 +89,19 @@ defmodule TikiWeb.PurchaseLive.PurchaseComponent do
               <tbody class="text-sm">
                 <tr :for={{_id, %{ticket_type: tt, count: count}} <- @order.tickets} class="border-t">
                   <th class="py-1 pr-2 text-left">{Localizer.localize(tt).name}</th>
-                  <td class="whitespace-nowrap py-1 pr-2 text-right">
+                  <td class="py-1 pr-2 text-right whitespace-nowrap">
                     {"#{count} x #{tt.price} kr"}
                   </td>
-                  <td class="whitespace-nowrap py-1 text-right">
+                  <td class="py-1 text-right whitespace-nowrap">
                     {tt.price * count} kr
                   </td>
                 </tr>
-                <tr class="border-border border-t-2 text-sm font-semibold">
+                <tr class="border-t-2 border-border text-sm font-semibold">
                   <th></th>
-                  <td class="whitespace-nowrap py-1 pr-2 text-right uppercase">
+                  <td class="py-1 pr-2 text-right whitespace-nowrap uppercase">
                     {gettext("Total")}
                   </td>
-                  <td class="whitespace-nowrap py-1 text-right">
+                  <td class="py-1 text-right whitespace-nowrap">
                     {@order.price} kr
                   </td>
                 </tr>
@@ -180,7 +180,7 @@ defmodule TikiWeb.PurchaseLive.PurchaseComponent do
             <.label>
               {gettext("Pay using Swish")}
             </.label>
-            <div class="max-w-96 w-full self-center">
+            <div class="w-full max-w-96 self-center">
               {raw(Tiki.Checkouts.get_swish_svg_qr_code!(@order.swish_checkout.token))}
             </div>
 
@@ -205,7 +205,7 @@ defmodule TikiWeb.PurchaseLive.PurchaseComponent do
               <!--Stripe.js injects the Payment Element-->
             </div>
             <.button id="submit" phx-click={JS.show(to: "#spinner")} class="space-x-2">
-              <.spinner class="size-4 hidden" id="spinner" />
+              <.spinner class="hidden size-4" id="spinner" />
               <span id="button-text">
                 {gettext("Pay")} {@order.price} kr
               </span>

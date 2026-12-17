@@ -24,7 +24,7 @@
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 20 20"
           fill="currentColor"
-          class="h-5 w-5"
+          class="size-5"
         >
           <path
             fill-rule="evenodd"
@@ -41,10 +41,10 @@
     <%!-- Mobile nav drawer --%>
     <div
       x-show="mobileNavOpen"
-      class="bg-slate-900/20 fixed inset-0 z-50 overflow-y-auto backdrop-blur-sm lg:hidden"
+      class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/20 backdrop-blur-sm lg:hidden"
       @click.self="mobileNavOpen = false"
     >
-      <div class="min-h-full w-4/5 w-full max-w-sm bg-white px-4 pb-16 shadow-xl">
+      <div class="min-h-full w-full max-w-sm bg-white px-4 pb-16 shadow-xl">
         <div class="flex items-center gap-3 py-3">
           <button
             @click="mobileNavOpen = !mobileNavOpen"
@@ -55,7 +55,7 @@
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
               fill="currentColor"
-              class="h-5 w-5"
+              class="size-5"
             >
               <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
             </svg>
@@ -80,7 +80,7 @@
                     href={"/" <> d.path}
                     @click="mobileNavOpen = false"
                     class={[
-                      "block w-full py-0.5 pl-3.5 before:pointer-events-none before:absolute before:top-1/2 before:-left-1 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full",
+                      "block w-full py-0.5 pl-3.5 before:pointer-events-none before:absolute before:top-1/2 before:-left-1 before:size-1.5 before:-translate-y-1/2 before:rounded-full",
                       if(d.id == @doc.id,
                         do: "font-semibold text-slate-900 before:bg-slate-900",
                         else:
@@ -102,8 +102,8 @@
       <div class="max-w-8xl relative mx-auto flex w-full flex-auto justify-center sm:px-2 lg:px-8 xl:px-12">
         <%!-- Left navigation sidebar (desktop) --%>
         <aside class="hidden lg:relative lg:block lg:flex-none">
-          <div class="w-[50vw] absolute inset-y-0 right-0 bg-slate-50"></div>
-          <div class="sticky top-0 -ml-0.5 h-screen w-64 overflow-y-auto overflow-x-hidden py-16 pr-8 pl-0.5 xl:w-72 xl:pr-16">
+          <div class="absolute inset-y-0 right-0 w-[50vw] bg-slate-50"></div>
+          <div class="sticky top-0 -ml-0.5 h-screen w-64 overflow-x-hidden overflow-y-auto py-16 pr-8 pl-0.5 xl:w-72 xl:pr-16">
             <div class="mb-8">
               <a
                 href="/index.html"
@@ -129,7 +129,7 @@
                       <a
                         href={"/" <> d.path}
                         class={[
-                          "block w-full pl-3.5 before:pointer-events-none before:absolute before:top-1/2 before:-left-1 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full",
+                          "block w-full pl-3.5 before:pointer-events-none before:absolute before:top-1/2 before:-left-1 before:size-1.5 before:-translate-y-1/2 before:rounded-full",
                           if(d.id == @doc.id,
                             do: "font-semibold text-slate-900 before:bg-slate-900",
                             else:
@@ -148,7 +148,7 @@
         </aside>
 
         <%!-- Article content --%>
-        <div class="min-w-0 max-w-2xl flex-auto px-4 py-16 lg:max-w-none lg:pr-0 lg:pl-8 xl:px-16">
+        <div class="max-w-2xl min-w-0 flex-auto px-4 py-16 lg:max-w-none lg:pr-0 lg:pl-8 xl:px-16">
           <article>
             <header class="mb-1 space-y-1">
               <p :if={@doc.section} class="text-sm font-medium text-slate-500">
@@ -156,7 +156,7 @@
               </p>
             </header>
             <div
-              class="prose prose-slate max-w-none prose-a:font-semibold prose-a:no-underline prose-headings:scroll-mt-8 prose-pre:rounded-xl prose-pre:bg-slate-900 prose-pre:shadow-lg hover:prose-a:text-slate-700"
+              class="prose max-w-none prose-slate prose-headings:scroll-mt-8 prose-a:font-semibold prose-a:no-underline hover:prose-a:text-slate-700 prose-pre:rounded-xl prose-pre:bg-slate-900 prose-pre:shadow-lg"
               id="doc-content"
             >
               {Phoenix.HTML.raw(@doc.body)}
@@ -177,7 +177,7 @@
                     <svg
                       viewBox="0 0 16 16"
                       aria-hidden="true"
-                      class="h-4 w-4 flex-none -scale-x-100 fill-current"
+                      class="size-4 flex-none -scale-x-100 fill-current"
                     >
                       <path d="m9.182 13.423-1.17-1.16 3.505-3.505H3V7.065h8.517l-3.506-3.5L9.181 2.4l5.512 5.511-5.511 5.512Z" />
                     </svg>
@@ -197,7 +197,7 @@
                     <svg
                       viewBox="0 0 16 16"
                       aria-hidden="true"
-                      class="h-4 w-4 flex-none fill-current"
+                      class="size-4 flex-none fill-current"
                     >
                       <path d="m9.182 13.423-1.17-1.16 3.505-3.505H3V7.065h8.517l-3.506-3.5L9.181 2.4l5.512 5.511-5.511 5.512Z" />
                     </svg>
@@ -297,12 +297,12 @@
     </div>
 
     <footer class="border-t border-slate-200 bg-slate-50">
-      <div class="max-w-8xl mx-auto flex flex-row justify-between px-6 py-6 pb-8 sm:px-8">
+      <div class="max-w-8xl mx-auto flex flex-row justify-between p-6 pb-8 sm:px-8">
         <div class="flex flex-row gap-4">
           <a href="https://tiki.datasektionen.se" class="mt-1.5 shrink-0">
             <.logo class="size-6 text-slate-900" />
           </a>
-          <div class="text-balance max-w-lg space-y-2 text-sm text-slate-500">
+          <div class="max-w-lg space-y-2 text-sm text-balance text-slate-500">
             <p>Tiki management documentation</p>
             <p>Written by Adrian Salamon.</p>
           </div>

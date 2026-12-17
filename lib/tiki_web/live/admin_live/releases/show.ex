@@ -53,7 +53,7 @@ defmodule TikiWeb.AdminLive.Releases.Show do
           id="sign_ups"
           phx-update="stream"
           role="list"
-          class="divide-accent divide-y"
+          class="divide-y divide-accent"
         >
           <.sign_up_item
             :for={{id, sign_up} <- @streams.sign_ups}
@@ -76,10 +76,10 @@ defmodule TikiWeb.AdminLive.Releases.Show do
     ~H"""
     <.card>
       <.card_header class="flex flex-row items-center justify-between space-y-0 pt-4 pb-2">
-        <.card_title class="text-muted-foreground text-xs/6 font-normal">
+        <.card_title class="text-xs/6 font-normal text-muted-foreground">
           {@label}
         </.card_title>
-        <.icon :if={@icon} name={@icon} class="text-muted-foreground h-4 w-4" />
+        <.icon :if={@icon} name={@icon} class="size-4 text-muted-foreground" />
       </.card_header>
       <.card_content class="pb-4">
         {render_slot(@inner_block)}
@@ -126,7 +126,7 @@ defmodule TikiWeb.AdminLive.Releases.Show do
       ]}
     >
       <div class="flex min-w-0 flex-1 items-center gap-x-3">
-        <span class="text-muted-foreground shrink-0 text-xs">
+        <span class="shrink-0 text-xs text-muted-foreground">
           {time_to_string(@sign_up.inserted_at, format: :Hms)}
         </span>
         <span class="truncate font-medium">{@sign_up.user.full_name}</span>
@@ -136,7 +136,7 @@ defmodule TikiWeb.AdminLive.Releases.Show do
         <.signup_status_badge status={@sign_up.status} order={@sign_up.order} />
       </div>
 
-      <div class="text-muted-foreground ml-4 shrink-0 text-right text-xs">
+      <div class="ml-4 shrink-0 text-right text-xs text-muted-foreground">
         {signup_items_summary(@sign_up.items)}
       </div>
 

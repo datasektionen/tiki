@@ -15,14 +15,14 @@ defmodule TikiWeb.AdminLive.Reports.Index do
     <div class="space-y-8">
       <div class="print:hidden">
         <h1 class="text-3xl font-bold">{gettext("Reports")}</h1>
-        <p class="text-muted-foreground mt-2 text-sm">
+        <p class="mt-2 text-sm text-muted-foreground">
           {gettext(
             "Generate ticket sales reports for your events. Reports are displayed in English only"
           )}
         </p>
       </div>
 
-      <div class="bg-card border-border rounded-lg border p-6 print:hidden">
+      <div class="rounded-lg border border-border bg-card p-6 print:hidden">
         <h2 class="mb-4 text-lg font-semibold">{gettext("Generate Report")}</h2>
 
         <.form
@@ -49,17 +49,17 @@ defmodule TikiWeb.AdminLive.Reports.Index do
             <%= if @form[:event_id].value && @form[:event_id].value != "" && !Enum.empty?(@ticket_types) do %>
               <div>
                 <label class="mb-0.5 block text-sm font-medium">{gettext("Ticket Types")}</label>
-                <div class="text-muted-foreground mb-2 block text-xs">
+                <div class="mb-2 block text-xs text-muted-foreground">
                   {gettext("Leave blank to include all ticket types")}
                 </div>
-                <div class="border-input max-h-40 space-y-2 overflow-y-auto rounded-md border p-3">
+                <div class="max-h-40 space-y-2 overflow-y-auto rounded-md border border-input p-3">
                   <label :for={tt <- @ticket_types} class="flex items-center gap-2">
                     <input
                       type="checkbox"
                       name="report_params[ticket_type_ids][]"
                       value={tt.id}
                       checked={tt.id in (@form[:ticket_type_ids].value || [])}
-                      class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
+                      class="size-4 rounded-sm border-primary bg-background text-primary shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
                     />
                     <span class="text-sm">{Localizer.localize(tt).name}</span>
                   </label>
@@ -124,7 +124,7 @@ defmodule TikiWeb.AdminLive.Reports.Index do
             <h2 class="text-xl font-semibold">Report Results</h2>
             <button
               onclick="window.print()"
-              class="border-input rounded-md border px-3 py-1 text-sm hover:bg-secondary"
+              class="rounded-md border border-input px-3 py-1 text-sm hover:bg-secondary"
             >
               {gettext("Print / Save as PDF")}
             </button>
@@ -148,34 +148,34 @@ defmodule TikiWeb.AdminLive.Reports.Index do
               <strong>Payment Methods:</strong> {format_payment_type(@form[:payment_type].value)}
             </p>
           </div>
-          <div class="bg-card border-border overflow-hidden rounded-lg border print:border-gray-300">
+          <div class="overflow-hidden rounded-lg border border-border bg-card print:border-gray-300">
             <table class="w-full text-sm">
               <thead class="bg-muted print:bg-gray-100">
                 <tr>
                   <th class="px-4 py-2 text-left font-semibold">Ticket</th>
-                  <th class="px-2 py-2 text-right font-semibold">#</th>
+                  <th class="p-2 text-right font-semibold">#</th>
                   <th class="px-4 py-2 text-right font-semibold">Excl. VAT</th>
-                  <th class="px-2 py-2 text-right font-semibold">VAT</th>
+                  <th class="p-2 text-right font-semibold">VAT</th>
                   <th class="px-4 py-2 text-right font-semibold">Incl. VAT</th>
                 </tr>
               </thead>
               <tbody>
                 <%= for event_summary <- @report_data.summary do %>
-                  <tr class="border-border bg-muted/60 border-t-2 print:border-gray-300 print:bg-gray-50">
+                  <tr class="border-t-2 border-border bg-muted/60 print:border-gray-300 print:bg-gray-50">
                     <td colspan="5" class="px-4 py-2 font-semibold">
                       Event: {event_summary.event_name}
                     </td>
                   </tr>
                   <tr
                     :for={item <- event_summary.items}
-                    class="border-border border-t hover:bg-secondary print:border-gray-300 print:hover:bg-transparent"
+                    class="border-t border-border hover:bg-secondary print:border-gray-300 print:hover:bg-transparent"
                   >
                     <td class="px-4 py-2">{item.ticket_type_name}</td>
-                    <td class="px-2 py-2 text-right tabular-nums">{item.quantity}</td>
+                    <td class="p-2 text-right tabular-nums">{item.quantity}</td>
                     <td class="px-4 py-2 text-right tabular-nums">
                       {format_accounting_sek(item.total_revenue)}
                     </td>
-                    <td class="px-2 py-2 text-right tabular-nums">
+                    <td class="p-2 text-right tabular-nums">
                       {format_accounting_sek(0)}
                     </td>
                     <td class="px-4 py-2 text-right tabular-nums">
@@ -183,13 +183,13 @@ defmodule TikiWeb.AdminLive.Reports.Index do
                     </td>
                   </tr>
 
-                  <tr class="border-border bg-muted/30 border-t font-semibold print:border-gray-300 print:bg-gray-50">
+                  <tr class="border-t border-border bg-muted/30 font-semibold print:border-gray-300 print:bg-gray-50">
                     <td class="px-4 py-2">Subtotal</td>
-                    <td class="px-2 py-2 text-right tabular-nums">{event_summary.total_quantity}</td>
+                    <td class="p-2 text-right tabular-nums">{event_summary.total_quantity}</td>
                     <td class="px-4 py-2 text-right tabular-nums">
                       {format_accounting_sek(event_summary.total_revenue)}
                     </td>
-                    <td class="px-2 py-2 text-right tabular-nums">
+                    <td class="p-2 text-right tabular-nums">
                       {format_accounting_sek(0)}
                     </td>
                     <td class="px-4 py-2 text-right tabular-nums">
@@ -198,13 +198,13 @@ defmodule TikiWeb.AdminLive.Reports.Index do
                   </tr>
                 <% end %>
 
-                <tr class="border-border bg-muted border-t-2 font-semibold print:border-gray-400 print:bg-gray-100">
+                <tr class="border-t-2 border-border bg-muted font-semibold print:border-gray-400 print:bg-gray-100">
                   <td class="px-4 py-2">Grand total</td>
-                  <td class="px-2 py-2 text-right tabular-nums">{@report_data.total_tickets}</td>
+                  <td class="p-2 text-right tabular-nums">{@report_data.total_tickets}</td>
                   <td class="px-4 py-2 text-right tabular-nums">
                     {format_accounting_sek(@report_data.grand_total)}
                   </td>
-                  <td class="px-2 py-2 text-right tabular-nums">
+                  <td class="p-2 text-right tabular-nums">
                     {format_accounting_sek(0)}
                   </td>
                   <td class="px-4 py-2 text-right tabular-nums">
@@ -216,43 +216,43 @@ defmodule TikiWeb.AdminLive.Reports.Index do
           </div>
           <div
             :if={@form[:include_details].value && !Enum.empty?(@report_data.details)}
-            class="bg-card border-border overflow-hidden rounded-lg border print:page-break-before print:mt-0 print:border-gray-300"
+            class="print:page-break-before overflow-hidden rounded-lg border border-border bg-card print:mt-0 print:border-gray-300"
           >
-            <div class="border-border bg-muted border-b px-4 py-3 print:border-gray-300 print:bg-gray-100">
+            <div class="border-b border-border bg-muted px-4 py-3 print:border-gray-300 print:bg-gray-100">
               <h3 class="font-semibold">Detailed Transactions</h3>
             </div>
             <div class="space-y-4 p-4 print:space-y-6">
               <div
                 :for={detail <- @report_data.details}
-                class="border-border border-b pb-4 last:border-b-0 print:border-gray-300 print:pb-6"
+                class="border-b border-border pb-4 last:border-b-0 print:border-gray-300 print:pb-6"
               >
                 <div class="grid grid-cols-2 gap-4 text-sm md:grid-cols-3">
                   <div>
-                    <p class="text-muted-foreground text-xs">Date</p>
+                    <p class="text-xs text-muted-foreground">Date</p>
                     <p>{time_to_string(detail.paid_at, format: "yyyy-MM-dd")}</p>
                   </div>
                   <div>
-                    <p class="text-muted-foreground text-xs">Event</p>
+                    <p class="text-xs text-muted-foreground">Event</p>
                     <p>{detail.event_name}</p>
                   </div>
                   <div>
-                    <p class="text-muted-foreground text-xs">Order ID</p>
+                    <p class="text-xs text-muted-foreground">Order ID</p>
                     <.link navigate={~p"/admin/events/#{detail.event_id}/orders/#{detail.order_id}"}>
-                      <p class="break-all font-medium hover:underline print:font-normal">
+                      <p class="font-medium break-all hover:underline print:font-normal">
                         {detail.order_id}
                       </p>
                     </.link>
                   </div>
                   <div>
-                    <p class="text-muted-foreground text-xs">Ticket Type</p>
+                    <p class="text-xs text-muted-foreground">Ticket Type</p>
                     <p>{detail.ticket_type_name}</p>
                   </div>
                   <div>
-                    <p class="text-muted-foreground text-xs">Buyer</p>
+                    <p class="text-xs text-muted-foreground">Buyer</p>
                     <p>{detail.buyer_name}</p>
                   </div>
                   <div>
-                    <p class="text-muted-foreground text-xs">Amount</p>
+                    <p class="text-xs text-muted-foreground">Amount</p>
                     <p class="">{format_accounting_sek(detail.price)}</p>
                   </div>
                 </div>

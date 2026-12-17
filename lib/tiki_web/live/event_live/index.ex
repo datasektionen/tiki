@@ -13,7 +13,7 @@ defmodule TikiWeb.EventLive.Index do
       <.dropdown_menu id="date-dropdown">
         <.dropdown_menu_trigger>
           <.button variant="outline" size="sm" class="h-8 gap-1">
-            <.icon name="hero-calendar-date-range" class="h-3.5 w-3.5" />
+            <.icon name="hero-calendar-date-range" class="size-3.5" />
             <span class="sr-only sm:not-sr-only sm:whitespace-nowrap">
               {gettext("Dates")}
             </span>
@@ -44,7 +44,7 @@ defmodule TikiWeb.EventLive.Index do
       <.dropdown_menu id="sort-by" class="mr-0 ml-auto">
         <.dropdown_menu_trigger>
           <.button variant="outline" size="sm" class="h-8 gap-1">
-            <.icon name="hero-arrows-up-down" class="h-3.5 w-3.5" />
+            <.icon name="hero-arrows-up-down" class="size-3.5" />
             <span class="sr-only sm:not-sr-only sm:whitespace-nowrap">
               {gettext("Sort by")}
             </span>
@@ -80,18 +80,18 @@ defmodule TikiWeb.EventLive.Index do
       </.dropdown_menu>
     </div>
 
-    <div class=" grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <.link :for={event <- @events} navigate={~p"/events/#{event}"} class="">
         <div class="w-full space-y-3">
           <div class="relative overflow-hidden rounded-lg">
             <img
               src={image_url(event.image_url, width: 600)}
-              class="aspect-video h-full w-full rounded-md object-cover"
+              class="aspect-video size-full rounded-md object-cover"
               alt={event.name}
               loading="lazy"
             />
             <div class="absolute top-2 right-2 flex items-start justify-end">
-              <div class="bg-zinc-900/80 rounded-full px-2 py-1 text-sm text-white">
+              <div class="rounded-full bg-zinc-900/80 px-2 py-1 text-sm text-white">
                 <time time={event.start_time}>
                   {time_to_string(event.start_time)}
                 </time>
@@ -101,12 +101,12 @@ defmodule TikiWeb.EventLive.Index do
           </div>
           <div class="flex gap-2">
             <div class="grow space-y-2">
-              <p class="text-foreground font-medium leading-none">
+              <p class="leading-none font-medium text-foreground">
                 <span aria-hidden="true">
                   {Localizer.localize(event).name}
                 </span>
               </p>
-              <div class="text-muted-foreground flex items-center gap-1 text-sm">
+              <div class="flex items-center gap-1 text-sm text-muted-foreground">
                 <.icon name="hero-map-pin" class="size-4" />
                 <span class="sr-only">{gettext("Location")}</span>
                 <div class="grow leading-none">{event.location}</div>
@@ -118,11 +118,11 @@ defmodule TikiWeb.EventLive.Index do
     </div>
 
     <div :if={@events == []} class="flex flex-col items-center">
-      <.icon name="hero-sparkles-solid" class="text-muted-foreground/20 size-12" />
-      <h3 class="text-foreground mt-2 text-sm font-semibold">
+      <.icon name="hero-sparkles-solid" class="size-12 text-muted-foreground/20" />
+      <h3 class="mt-2 text-sm font-semibold text-foreground">
         {gettext("No events found")}
       </h3>
-      <p class="text-muted-foreground mt-1 text-sm">
+      <p class="mt-1 text-sm text-muted-foreground">
         {gettext("Try adjusting your filters or check back later.")}
       </p>
     </div>

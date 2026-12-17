@@ -1,8 +1,8 @@
-<footer class="bg-accent min-h-36 relative z-20">
-  <div class="mx-auto flex max-w-7xl flex-row justify-between px-6 py-6 pb-8 lg:px-8">
+<footer class="relative z-20 min-h-36 bg-accent">
+  <div class="mx-auto flex max-w-7xl flex-row justify-between p-6 pb-8 lg:px-8">
     <div class="flex flex-row gap-4">
-      <div class="min-w-6 size-6 bg-primary [mask-image:url('/images/logo.svg')] [mask-repeat:no-repeat] mt-1.5" />
-      <div class="text-sm/6 text-balance text-primary max-w-lg space-y-2">
+      <div class="mt-1.5 size-6 min-w-6 bg-primary mask-[url('/images/logo.svg')] mask-no-repeat" />
+      <div class="max-w-lg space-y-2 text-sm/6 text-balance text-primary">
         <p>
           {gettext(
             "Tiki is an event platform developed for and by the computer science chapter at KTH."
@@ -15,7 +15,7 @@
       </div>
     </div>
     <div class="flex flex-col items-end gap-2">
-      <.link href={~p"/terms"} class="text-sm/6 text-right">
+      <.link href={~p"/terms"} class="text-right text-sm/6">
         {gettext("Terms")}
       </.link>
       <.link

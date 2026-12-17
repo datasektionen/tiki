@@ -45,24 +45,24 @@ defmodule TikiWeb.CoreComponents do
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
       class={[
-        "z-100 fixed top-2 right-2 mr-2 w-80 rounded-lg p-3 shadow-md sm:w-96",
-        @kind == :info && "text-primary animate-flash-success",
-        @kind == :error && "text-primary animate-flash-error"
+        "fixed top-2 right-2 z-100 mr-2 w-80 rounded-lg p-3 shadow-md sm:w-96",
+        @kind == :info && "animate-flash-success text-primary",
+        @kind == :error && "animate-flash-error text-primary"
       ]}
       {@rest}
     >
       <div class="flex flex-row items-start gap-2 leading-none tracking-tight">
-        <.icon :if={@kind == :info} name="hero-check-circle-mini" class="text-success size-4" />
-        <.icon :if={@kind == :error} name="hero-exclamation-triangle-mini" class="text-error size-4" />
+        <.icon :if={@kind == :info} name="hero-check-circle-mini" class="size-4 text-success" />
+        <.icon :if={@kind == :error} name="hero-exclamation-triangle-mini" class="size-4 text-error" />
 
         <div class="flex flex-col">
-          <div :if={@title} class="mb-1 font-medium leading-none tracking-tight">{@title}</div>
+          <div :if={@title} class="mb-1 leading-none font-medium tracking-tight">{@title}</div>
           <div class="text-sm">
             {msg}
           </div>
         </div>
         <button type="button" class="ml-auto cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark-solid" class="h-5 w-5 opacity-40 group-hover:opacity-70" />
+          <.icon name="hero-x-mark-solid" class="size-5 opacity-40 group-hover:opacity-70" />
         </button>
       </div>
     </div>
@@ -93,7 +93,7 @@ defmodule TikiWeb.CoreComponents do
         hidden
       >
         {gettext("Attempting to reconnect")}
-        <.icon name="hero-arrow-path" class="ml-1 h-3 w-3 motion-safe:animate-spin" />
+        <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
       </.flash>
 
       <.flash
@@ -105,7 +105,7 @@ defmodule TikiWeb.CoreComponents do
         hidden
       >
         {gettext("Hang in there while we get back on track")}
-        <.icon name="hero-arrow-path" class="ml-1 h-3 w-3 motion-safe:animate-spin" />
+        <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
       </.flash>
     </div>
     """
@@ -137,7 +137,7 @@ defmodule TikiWeb.CoreComponents do
   def simple_form(assigns) do
     ~H"""
     <.form :let={f} for={@for} as={@as} {@rest}>
-      <div class="bg-background mt-6 space-y-4">
+      <div class="mt-6 space-y-4 bg-background">
         {render_slot(@inner_block, f)}
         <div :for={action <- @actions} class="mt-2 flex items-center justify-between gap-6">
           {render_slot(action, f)}
@@ -155,7 +155,7 @@ defmodule TikiWeb.CoreComponents do
 
   def label(assigns) do
     ~H"""
-    <label for={@for} class="text-foreground block text-sm font-semibold leading-6">
+    <label for={@for} class="block text-sm/6 font-semibold text-foreground">
       {render_slot(@inner_block)}
     </label>
     """
@@ -168,8 +168,8 @@ defmodule TikiWeb.CoreComponents do
 
   def error(assigns) do
     ~H"""
-    <p class="mt-3 flex gap-3 text-sm leading-6 text-rose-600">
-      <.icon name="hero-exclamation-circle-mini" class="mt-0.5 h-5 w-5 flex-none" />
+    <p class="mt-3 flex gap-3 text-sm/6 text-rose-600">
+      <.icon name="hero-exclamation-circle-mini" class="mt-0.5 size-5 flex-none" />
       {render_slot(@inner_block)}
     </p>
     """
@@ -189,18 +189,18 @@ defmodule TikiWeb.CoreComponents do
     <header class={["pb-4", @actions != [] && "flex items-center justify-between gap-6", @class]}>
       <div class="flex w-full flex-col gap-2">
         <div class="contents sm:flex sm:flex-row sm:items-center sm:justify-between">
-          <h1 class="text-2xl font-semibold leading-none tracking-tight">
+          <h1 class="text-2xl leading-none font-semibold tracking-tight">
             {render_slot(@inner_block)}
           </h1>
           <div
             :if={@actions != []}
-            class="order-last mt-1 flex-none self-end sm:order-none sm:mt-0 sm:self-auto"
+            class="order-last mt-1 flex-none self-end sm:order-0 sm:mt-0 sm:self-auto"
           >
             {render_slot(@actions)}
           </div>
         </div>
 
-        <p :if={@subtitle != []} class="text-muted-foreground text-sm">
+        <p :if={@subtitle != []} class="text-sm text-muted-foreground">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -225,9 +225,9 @@ defmodule TikiWeb.CoreComponents do
   def list(assigns) do
     ~H"""
     <div class="mt-14">
-      <dl class="divide-accent -my-4 divide-y">
-        <div :for={item <- @item} class="flex gap-4 py-4 text-sm leading-6 sm:gap-8">
-          <dt class="text-muted-foreground w-1/4 flex-none">{item.title}</dt>
+      <dl class="-my-4 divide-y divide-accent">
+        <div :for={item <- @item} class="flex gap-4 py-4 text-sm/6 sm:gap-8">
+          <dt class="w-1/4 flex-none text-muted-foreground">{item.title}</dt>
           <dd class="text-foreground">{render_slot(item)}</dd>
         </div>
       </dl>
@@ -250,7 +250,7 @@ defmodule TikiWeb.CoreComponents do
     <div>
       <.link
         navigate={@navigate}
-        class="text-foreground text-sm font-semibold leading-6 hover:foreground/80"
+        class="hover:foreground/80 text-sm/6 font-semibold text-foreground"
       >
         <span aria-hidden="true">&larr; </span> {render_slot(@inner_block)}
       </.link>
@@ -379,14 +379,14 @@ defmodule TikiWeb.CoreComponents do
           |> JS.dispatch("input", to: "##{@field.id}")
         }
       >
-        <.icon name="hero-trash" class="size-4 mr-1" />
+        <.icon name="hero-trash" class="mr-1 size-4" />
         {gettext("Remove image")}
       </TikiWeb.Component.Button.button>
     </div>
-    <div class="border-border mt-2 flex justify-center rounded-lg border border-dashed p-6">
+    <div class="mt-2 flex justify-center rounded-lg border border-dashed border-border p-6">
       <div :if={@upload.entries == []} class="text-center" phx-drop-target={@upload.ref}>
         <.icon name="hero-photo-solid" class="size-12 text-muted-foreground/20" />
-        <div class="text-sm/6 text-muted-foreground mt-4 flex">
+        <div class="mt-4 flex text-sm/6 text-muted-foreground">
           <.label for={@upload.ref}>
             <span>{gettext("Upload a file")}</span>
           </.label>
@@ -403,8 +403,8 @@ defmodule TikiWeb.CoreComponents do
       <div :for={entry <- @upload.entries} class="flex w-full flex-row gap-2">
         <.live_img_preview entry={entry} class="max-h-16 rounded-md" />
         <div>
-          <span class="text-foreground text-sm font-semibold">{entry.client_name}</span>
-          <div class="text-muted-foreground text-sm">
+          <span class="text-sm font-semibold text-foreground">{entry.client_name}</span>
+          <div class="text-sm text-muted-foreground">
             {entry.progress}%
             <.link :if={entry.done?} href={Tiki.S3.presign_url(entry.uuid)}>
               {gettext("uploaded")}

@@ -11,16 +11,16 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
     ~H"""
     <div id={@id} class="flex flex-col gap-4">
       <h2 class="text-xl/6 font-semibold">{gettext("Tickets")}</h2>
-      <div :if={@error != nil} id="tickets-error" class="text-error mt-3">
+      <div :if={@error != nil} id="tickets-error" class="mt-3 text-error">
         {error_message(@error)}
       </div>
 
       <div class="flex flex-col gap-3">
         <div :if={@ticket_types == []} class="text-center text-lg">
-          <h3 class="text-foreground text-sm font-semibold">
+          <h3 class="text-sm font-semibold text-foreground">
             {gettext("No tickets available")}
           </h3>
-          <p class="text-muted-foreground mt-1 text-sm">
+          <p class="mt-1 text-sm text-muted-foreground">
             {gettext("Please contact the event organizer if you have any questions.")}
           </p>
         </div>
@@ -38,16 +38,16 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
           <div
             :for={ticket_type <- ticket_types}
             id={"ticket-type-#{ticket_type.id}"}
-            class="bg-accent rounded-xl"
+            class="rounded-xl bg-accent"
           >
             <div
               :if={ticket_type.restricted}
-              class="bg-primary text-primary-foreground rounded-t-xl py-1 text-center text-sm"
+              class="rounded-t-xl bg-primary py-1 text-center text-sm text-primary-foreground"
             >
               {gettext("Unlocked with promo code")}
             </div>
 
-            <div class="flex flex-row justify-between px-4 py-4">
+            <div class="flex flex-row justify-between p-4">
               <div class="flex flex-col">
                 <div class="flex flex-row items-center gap-1 pb-1">
                   <h3 class="text-md font-semibold">{Localizer.localize(ticket_type).name}</h3>
@@ -59,20 +59,20 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
                     <.tooltip_content
                       id={ticket_type.id}
                       side="right"
-                      class="max-w-64 size-fit z-20 w-max whitespace-normal"
+                      class="z-20 size-fit w-max max-w-64 whitespace-normal"
                     >
-                      <div class="size-max max-w-64 w-full w-fit whitespace-pre-line" phx-no-format>{Localizer.localize(ticket_type).description}</div>
+                      <div class="size-max w-full max-w-64 whitespace-pre-line" phx-no-format>{Localizer.localize(ticket_type).description}</div>
                     </.tooltip_content>
                   </.tooltip>
                 </div>
-                <div class="text-muted-foreground text-sm">{ticket_type.price} kr</div>
+                <div class="text-sm text-muted-foreground">{ticket_type.price} kr</div>
               </div>
 
               <div :if={purchasable(@now, ticket_type)} class="flex flex-row items-center gap-2">
                 <button
                   :if={@counts[ticket_type.id] > 0}
                   id={"ticket-type-#{ticket_type.id}-dec"}
-                  class="bg-background flex h-8 w-8 items-center justify-center rounded-full text-2xl shadow-md hover:bg-accent hover:cursor-pointer"
+                  class="flex size-8 items-center justify-center rounded-full bg-background text-2xl shadow-md hover:cursor-pointer hover:bg-accent"
                   phx-click={JS.push("dec", value: %{id: ticket_type.id})}
                   phx-target={@myself}
                 >
@@ -90,7 +90,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
                 <button
                   :if={compare_available(@counts, ticket_type, @event) in [:gt, :eq]}
                   id={"ticket-type-#{ticket_type.id}-inc"}
-                  class="bg-accent flex h-8 w-8 items-center justify-center rounded-full text-2xl shadow-md"
+                  class="flex size-8 items-center justify-center rounded-full bg-accent text-2xl shadow-md"
                   disabled
                 >
                   <.icon name="hero-plus-mini" />
@@ -99,7 +99,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
                 <button
                   :if={compare_available(@counts, ticket_type, @event) == :lt}
                   id={"ticket-type-#{ticket_type.id}-inc"}
-                  class="bg-background flex h-8 w-8 items-center justify-center rounded-full text-2xl shadow-md hover:bg-accent hover:cursor-pointer"
+                  class="flex size-8 items-center justify-center rounded-full bg-background text-2xl shadow-md hover:cursor-pointer hover:bg-accent"
                   phx-click={JS.push("inc", value: %{id: ticket_type.id})}
                   phx-target={@myself}
                 >
@@ -133,16 +133,16 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
               name="code"
               placeholder={gettext("Promo code")}
               value={@promo_code}
-              class="border-input bg-background ring-offset-background flex h-9 w-full rounded-md border px-3 py-2 text-sm placeholder:text-muted-foreground focus:ring-offset-background focus:border-input focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 md:w-auto"
+              class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:border-input focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-hidden md:w-auto"
             />
             <.button :if={@promo_code != ""}>{gettext("Activate")}</.button>
           </div>
-          <p :if={@promo_error} id="promo-code-error" class="text-error mt-1 text-sm">
+          <p :if={@promo_error} id="promo-code-error" class="mt-1 text-sm text-error">
             {@promo_error}
           </p>
         </.form>
 
-        <div class="bg-background border-border fixed right-0 bottom-0 left-0 z-30 border-t px-6 py-3 lg:relative lg:border-none lg:p-0">
+        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background px-6 py-3 lg:relative lg:border-none lg:p-0">
           <%= if Enum.map(@counts, &elem(&1, 1)) |> Enum.sum() == 0 do %>
             <.link href="#tickets" class={["w-full", @promo_code != "" && "hidden"]}>
               <.button class="w-full">{gettext("Tickets")}</.button>
@@ -210,7 +210,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponent do
     <div
       :if={@label}
       id={@id}
-      class="text-muted-foreground bg-muted-foreground/5 py-1 text-center text-sm dark:bg-background/50"
+      class="bg-muted-foreground/5 py-1 text-center text-sm text-muted-foreground dark:bg-background/50"
     >
       {@label}
     </div>

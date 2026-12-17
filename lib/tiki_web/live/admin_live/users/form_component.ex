@@ -49,21 +49,21 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
 
         <div :if={is_list(@user.memberships)} class="mt-4">
           <div class="mt-4">
-            <label class="text-sm font-medium leading-none">
+            <label class="text-sm leading-none font-medium">
               {gettext("Teams")}
             </label>
             <div class="mt-1">
               <div :for={membership <- @user.memberships || []} class="mt-2 flex items-center gap-2">
                 <span class="text-sm">{membership.team.name}</span>
-                <span class="text-muted-foreground text-xs">({membership.role})</span>
+                <span class="text-xs text-muted-foreground">({membership.role})</span>
               </div>
               <div
                 :if={@user.memberships == [] || @user.memberships == nil}
-                class="text-muted-foreground mt-1 text-sm"
+                class="mt-1 text-sm text-muted-foreground"
               >
                 {gettext("No team memberships")}
               </div>
-              <p class="text-muted-foreground mt-1 text-xs">
+              <p class="mt-1 text-xs text-muted-foreground">
                 {gettext("Team memberships must be managed from the Teams section")}
               </p>
             </div>
@@ -91,7 +91,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
       </.simple_form>
 
       <div class="mt-4 flex flex-col gap-2">
-        <p class="text-sm font-medium leading-none">{gettext("Admin Tools")}</p>
+        <p class="text-sm leading-none font-medium">{gettext("Admin Tools")}</p>
 
         <.form
           :if={@user.id}
@@ -104,7 +104,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
           <.button phx-disable-with={gettext("Confirming...")}>
             {gettext("Assume User Identity")}
           </.button>
-          <p class="text-muted-foreground mt-2 text-xs">
+          <p class="mt-2 text-xs text-muted-foreground">
             {gettext("This will log you in as this user for debugging purposes.")}
           </p>
         </.form>
