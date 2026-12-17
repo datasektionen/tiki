@@ -117,19 +117,28 @@ defmodule Tiki.EventsTest do
       assert Events.get_event_ticket_types(event.id) |> Enum.sort() == ticket_types |> Enum.sort()
     end
 
-    test "create_event/1 with valid data creates a event" do
-      team = Tiki.TeamsFixtures.team_fixture()
+    defp team_scope(team_id, role) do
+      user = Tiki.AccountsFixtures.user_fixture()
+      Tiki.Repo.insert!(%Tiki.Teams.Membership{user_id: user.id, team_id: team_id, role: role})
+      Tiki.Accounts.Scope.for(user: user.id, team: team_id)
+    end
 
-      valid_attrs = %{
+    defp event_attrs(attrs \\ %{}) do
+      Enum.into(attrs, %{
         description: "some description",
         description_sv: "någon beskrivning",
         start_time: ~U[2023-03-25 16:55:00Z],
         name: "some name",
-        name_sv: "något namn",
-        team_id: team.id
-      }
+        name_sv: "något namn"
+      })
+    end
 
-      assert {:ok, %Event{} = event} = Events.create_event(valid_attrs)
+    test "create_event/2 with valid data creates a event" do
+      team = Tiki.TeamsFixtures.team_fixture()
+      scope = team_scope(team.id, :admin)
+
+      assert {:ok, %Event{} = event} = Events.create_event(scope, event_attrs())
+      assert event.team_id == team.id
       assert event.description == "some description"
       assert event.start_time == ~U[2023-03-25 16:55:00Z]
       assert event.name == "some name"
@@ -150,11 +159,45 @@ defmodule Tiki.EventsTest do
       assert form.questions == []
     end
 
-    test "create_event/1 with invalid data returns error changeset" do
-      assert {:error, %Ecto.Changeset{}} = Events.create_event(@invalid_attrs)
+    test "create_event/2 uses the scope's team, not team_id in attrs" do
+      team = Tiki.TeamsFixtures.team_fixture()
+      other = Tiki.TeamsFixtures.team_fixture()
+      scope = team_scope(team.id, :admin)
+
+      assert {:ok, event} = Events.create_event(scope, event_attrs(%{team_id: other.id}))
+      assert event.team_id == team.id
+
+      params = %{"name" => "n", "name_sv" => "n", "description" => "d", "description_sv" => "d"}
+      params = Map.merge(params, %{"start_time" => "2023-03-25T16:55:00Z", "team_id" => other.id})
+      assert {:ok, event} = Events.create_event(scope, params)
+      assert event.team_id == team.id
     end
 
-    test "update_event/2 with valid data updates the event" do
+    test "create_event/2 refuses team members, outsiders, auditors and a scope without team" do
+      team = Tiki.TeamsFixtures.team_fixture()
+      outsider = team_scope(Tiki.TeamsFixtures.team_fixture().id, :admin)
+
+      auditor =
+        Tiki.AccountsFixtures.user_fixture() |> Tiki.AccountsFixtures.grant_permission("audit")
+
+      for scope <- [
+            team_scope(team.id, :member),
+            %{outsider | team: Tiki.Teams.get_team!(team.id)},
+            Tiki.Accounts.Scope.for(user: auditor.id, team: team.id),
+            %{team_scope(team.id, :admin) | team: nil}
+          ] do
+        assert {:error, :unauthorized} = Events.create_event(scope, event_attrs())
+      end
+
+      refute Tiki.Repo.exists?(from e in Event, where: e.team_id == ^team.id)
+    end
+
+    test "create_event/2 with invalid data returns error changeset" do
+      scope = team_scope(Tiki.TeamsFixtures.team_fixture().id, :admin)
+      assert {:error, %Ecto.Changeset{}} = Events.create_event(scope, @invalid_attrs)
+    end
+
+    test "update_event/3 with valid data updates the event" do
       event = event_fixture()
 
       update_attrs = %{
@@ -165,7 +208,8 @@ defmodule Tiki.EventsTest do
         start_time: ~U[2023-03-26 16:55:00Z]
       }
 
-      assert {:ok, %Event{} = event} = Events.update_event(event, update_attrs)
+      scope = team_scope(event.team_id, :member)
+      assert {:ok, %Event{} = event} = Events.update_event(scope, event, update_attrs)
       assert event.description == "some updated description"
       assert event.description_sv == "någon uppdaterad beskrivning"
       assert event.start_time == ~U[2023-03-26 16:55:00Z]
@@ -173,19 +217,39 @@ defmodule Tiki.EventsTest do
       assert event.name_sv == "något uppdaterat namn"
     end
 
-    test "update_event/2 with invalid data returns error changeset" do
+    test "update_event/3 with invalid data returns error changeset" do
       event = event_fixture() |> Tiki.Repo.preload([:team])
-      assert {:error, %Ecto.Changeset{}} = Events.update_event(event, @invalid_attrs)
+      scope = team_scope(event.team_id, :admin)
+      assert {:error, %Ecto.Changeset{}} = Events.update_event(scope, event, @invalid_attrs)
       assert event == Events.get_event!(event.id)
     end
 
-    test "delete_event/1 deletes the event" do
+    test "update_event/3 and delete_event/2 refuse other teams and auditors" do
       event = event_fixture()
-      assert {:ok, %Event{}} = Events.delete_event(event)
+      other_team = Tiki.TeamsFixtures.team_fixture()
+
+      auditor =
+        Tiki.AccountsFixtures.user_fixture() |> Tiki.AccountsFixtures.grant_permission("audit")
+
+      # The selected team is not a permission: an admin of another team is
+      # refused even with the event's team selected.
+      outsider = %{team_scope(other_team.id, :admin) | team: Tiki.Teams.get_team!(event.team_id)}
+
+      for scope <- [outsider, Tiki.Accounts.Scope.for(user: auditor.id, team: event.team_id)] do
+        assert {:error, :unauthorized} = Events.update_event(scope, event, %{name: "changed"})
+        assert {:error, :unauthorized} = Events.delete_event(scope, event)
+      end
+
+      assert Events.get_event!(event.id).name == event.name
+    end
+
+    test "delete_event/2 deletes the event" do
+      event = event_fixture()
+      assert {:ok, %Event{}} = Events.delete_event(team_scope(event.team_id, :member), event)
       assert_raise Ecto.NoResultsError, fn -> Events.get_event!(event.id) end
     end
 
-    test "delete_event/1 deletes batches, ticket types and forms with the event" do
+    test "delete_event/2 deletes batches, ticket types and forms with the event" do
       event = event_fixture()
       batch = Tiki.TicketsFixtures.ticket_batch_fixture(%{event: event})
 
@@ -203,7 +267,7 @@ defmodule Tiki.EventsTest do
           form_id: form.id
         })
 
-      assert {:ok, %Event{}} = Events.delete_event(event)
+      assert {:ok, %Event{}} = Events.delete_event(scope, event)
 
       refute Tiki.Repo.get(Event, event.id)
       refute Tiki.Repo.get(Tiki.Tickets.TicketBatch, batch.id)

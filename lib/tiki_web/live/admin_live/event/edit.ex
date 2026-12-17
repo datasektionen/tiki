@@ -52,7 +52,7 @@ defmodule TikiWeb.AdminLive.Event.Edit do
         {"Events", ~p"/admin/events"},
         {"New event", ~p"/admin/events/new"}
       ])
-      |> assign(:event, %Event{})
+      |> assign(:event, %Event{team_id: team.id})
     else
       {:error, :unauthorized} ->
         socket
@@ -66,7 +66,7 @@ defmodule TikiWeb.AdminLive.Event.Edit do
   end
 
   def handle_event("save_delete", params, socket) do
-    case Events.delete_event(socket.assigns.event) do
+    case Events.delete_event(socket.assigns.current_scope, socket.assigns.event) do
       {:ok, _event} ->
         {:noreply,
          put_flash(socket, :info, gettext("Deleted event"))
@@ -99,7 +99,7 @@ defmodule TikiWeb.AdminLive.Event.Edit do
         title={@page_title}
         action={@live_action}
         event={@event}
-        current_team={@current_team}
+        current_scope={@current_scope}
       />
     </div>
 

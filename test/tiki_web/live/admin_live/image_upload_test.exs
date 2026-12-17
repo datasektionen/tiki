@@ -9,7 +9,7 @@ defmodule TikiWeb.AdminLive.ImageUploadTest do
 
   setup %{conn: conn, user: user} do
     event = Tiki.EventsFixtures.event_fixture()
-    {:ok, event} = Tiki.Events.update_event(event, %{image_url: "uploads/cover"})
+    event = Tiki.Repo.update!(Ecto.Changeset.change(event, image_url: "uploads/cover"))
     %{event: event, conn: FormsLiveHelpers.as_team_admin(conn, user, event)}
   end
 

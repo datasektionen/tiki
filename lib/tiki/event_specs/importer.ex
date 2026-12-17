@@ -28,13 +28,12 @@ defmodule Tiki.EventSpecs.Importer do
   # Imported events always start hidden, so nothing is public before it has
   # been checked.
   defp create_event(scope, node) do
-    node.attrs
-    |> Map.merge(%{team_id: scope.team.id, is_hidden: true})
-    |> Events.create_event()
+    scope
+    |> Events.create_event(Map.put(node.attrs, :is_hidden, true))
     |> at(node.path)
   end
 
-  # Returns a map from form key to form id. Events.create_event/1 already made
+  # Returns a map from form key to form id. Events.create_event/2 already made
   # a default form: the form that `event.default_form` names is written into
   # it. A ticket type without a form (key nil) gets the default form.
   defp create_forms(%Scope{event: event} = scope, spec) do

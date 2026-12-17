@@ -168,92 +168,108 @@ defmodule Tiki.Events do
   end
 
   @doc """
-  Creates an event.
+  Creates an event for the scope's team, with an empty default form. Requires
+  `:event_create` on the team. The team comes from the scope: `team_id` in
+  `attrs` is ignored.
 
   ## Examples
 
-      iex> create_event(%{field: value})
+      iex> create_event(scope, %{field: value})
       {:ok, %Event{}}
 
-      iex> create_event(%{field: bad_value})
+      iex> create_event(scope, %{field: bad_value})
+      {:error, %Ecto.Changeset{}}
+
+      iex> create_event(member_scope, %{field: value})
+      {:error, :unauthorized}
+
+  """
+  def create_event(%Scope{team: %Team{} = team} = scope, attrs) do
+    with :ok <- Tiki.Policy.authorize(:event_create, scope.user, team) do
+      multi =
+        Multi.new()
+        |> Multi.insert(:event, Event.changeset(%Event{team_id: team.id}, attrs),
+          returning: [:id]
+        )
+        |> Multi.run(
+          :default_form,
+          fn _repo, %{event: event} -> Tiki.Forms.create_default_form(event.id) end
+        )
+        |> Multi.update(:update_event_form, fn %{event: event, default_form: form} ->
+          Event.changeset(event, %{default_form_id: form.id})
+        end)
+        |> Repo.transaction()
+
+      case multi do
+        {:ok, %{update_event_form: event}} ->
+          {:ok, event}
+
+        {:error, :event, changeset, _} ->
+          {:error, changeset}
+      end
+    end
+  end
+
+  def create_event(%Scope{team: nil}, _attrs), do: {:error, :unauthorized}
+
+  @doc """
+  Updates an event. Requires `:event_manage` on the event. Its team can't
+  change: `team_id` is ignored.
+
+  ## Examples
+
+      iex> update_event(scope, event, %{field: new_value})
+      {:ok, %Event{}}
+
+      iex> update_event(scope, event, %{field: bad_value})
       {:error, %Ecto.Changeset{}}
 
   """
-  def create_event(attrs \\ %{}) do
-    multi =
-      Multi.new()
-      |> Multi.insert(:event, Event.changeset(%Event{}, attrs), returning: [:id])
-      |> Multi.run(
-        :default_form,
-        fn _repo, %{event: event} -> Tiki.Forms.create_default_form(event.id) end
-      )
-      |> Multi.update(:update_event_form, fn %{event: event, default_form: form} ->
-        Event.changeset(event, %{default_form_id: form.id})
-      end)
-      |> Repo.transaction()
-
-    case multi do
-      {:ok, %{update_event_form: event}} ->
-        {:ok, event}
-
-      {:error, :event, changeset, _} ->
-        {:error, changeset}
+  def update_event(%Scope{} = scope, %Event{} = event, attrs) do
+    with :ok <- Tiki.Policy.authorize(:event_manage, scope.user, event) do
+      event
+      |> Event.changeset(attrs)
+      |> Repo.update()
     end
   end
 
   @doc """
-  Updates an event. Its team can't change: `team_id` is ignored.
-
-  ## Examples
-
-      iex> update_event(event, %{field: new_value})
-      {:ok, %Event{}}
-
-      iex> update_event(event, %{field: bad_value})
-      {:error, %Ecto.Changeset{}}
-
-  """
-  def update_event(%Event{} = event, attrs) do
-    event
-    |> Event.changeset(Map.drop(attrs, [:team_id, "team_id"]))
-    |> Repo.update()
-  end
-
-  @doc """
   Deletes an event together with its ticket batches, ticket types, forms,
-  releases and promo codes.
+  releases and promo codes. Requires `:event_manage` on the event.
 
   Events that have orders can't be deleted, because orders, tickets and
   payments must be kept for bookkeeping. Returns `{:error, :has_orders}` then.
 
   ## Examples
 
-      iex> delete_event(event)
+      iex> delete_event(scope, event)
       {:ok, %Event{}}
 
-      iex> delete_event(event_with_orders)
+      iex> delete_event(scope, event_with_orders)
       {:error, :has_orders}
 
   """
-  def delete_event(%Event{} = event) do
-    Repo.transact(fn ->
-      if Repo.exists?(from o in Tiki.Orders.Order, where: o.event_id == ^event.id) do
-        {:error, :has_orders}
-      else
-        batch_ids =
-          from b in Tiki.Tickets.TicketBatch, where: b.event_id == ^event.id, select: b.id
+  def delete_event(%Scope{} = scope, %Event{} = event) do
+    with :ok <- Tiki.Policy.authorize(:event_manage, scope.user, event) do
+      Repo.transact(fn ->
+        if Repo.exists?(from o in Tiki.Orders.Order, where: o.event_id == ^event.id) do
+          {:error, :has_orders}
+        else
+          batch_ids =
+            from b in Tiki.Tickets.TicketBatch, where: b.event_id == ^event.id, select: b.id
 
-        # Ticket types reference both batches and forms without cascading, and
-        # batches are only detached when an event is deleted, so remove them explicitly.
-        Repo.delete_all(
-          from t in Tiki.Tickets.TicketType, where: t.ticket_batch_id in subquery(batch_ids)
-        )
+          # Ticket types reference both batches and forms without cascading, and
+          # batches are only detached when an event is deleted, so remove them explicitly.
+          Repo.delete_all(
+            from t in Tiki.Tickets.TicketType, where: t.ticket_batch_id in subquery(batch_ids)
+          )
 
-        Repo.delete_all(from b in Tiki.Tickets.TicketBatch, where: b.event_id == ^event.id)
+          Repo.delete_all(from b in Tiki.Tickets.TicketBatch, where: b.event_id == ^event.id)
 
-        Repo.delete(event)
-      end
-    end)
+          Repo.delete(event)
+        end
+      end)
+    end
   end
 
   @doc """
