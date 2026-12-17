@@ -117,16 +117,48 @@ defmodule TikiWeb.UserAuth do
   end
 
   @doc """
-  Assign event to scope.
+  Puts the event from the `event_id` param in the scope.
+
+  On admin pages it also selects the event's team when another team (or none)
+  is selected, so an event page never shows another team as the current one.
+  Only switches to a team the user may read (`:team_read`).
   """
   def assign_event_to_scope(conn, _opts) do
-    current_scope = conn.assigns.current_scope
-
     if event_id = conn.params["event_id"] do
       event = Tiki.Events.get_event!(event_id)
-      assign(conn, :current_scope, Tiki.Accounts.Scope.put_event(current_scope, event))
+      conn = maybe_select_event_team(conn, event)
+      assign(conn, :current_scope, Accounts.Scope.put_event(conn.assigns.current_scope, event))
     else
       conn
+    end
+  end
+
+  defp maybe_select_event_team(%{path_info: ["admin" | _]} = conn, event) do
+    %{current_user: user, current_team: current_team} = conn.assigns
+
+    case event_team_to_select(user, current_team, event) do
+      nil ->
+        conn
+
+      new_team ->
+        conn
+        |> put_session(:current_team_id, new_team.id)
+        |> assign(:current_team, new_team)
+        |> assign(:current_scope, Accounts.Scope.put_team(conn.assigns.current_scope, new_team))
+    end
+  end
+
+  defp maybe_select_event_team(conn, _event), do: conn
+
+  # The event's team, if it isn't selected and the user may select it.
+  defp event_team_to_select(user, current_team, event) do
+    with %Accounts.User{} <- user,
+         false <- match?(%Teams.Team{id: id} when id == event.team_id, current_team),
+         new_team = Teams.get_team!(event.team_id),
+         :ok <- Tiki.Policy.authorize(:team_read, user, new_team) do
+      new_team
+    else
+      _ -> nil
     end
   end
 
@@ -275,22 +307,21 @@ defmodule TikiWeb.UserAuth do
   end
 
   def on_mount(:assign_event_to_scope, %{"event_id" => event_id}, _session, socket) do
-    socket =
-      case socket.assigns.current_scope do
-        %{event: nil} = scope ->
-          event = Tiki.Events.get_event!(event_id)
+    case socket.assigns.current_scope do
+      %{event: nil} = scope ->
+        event = Tiki.Events.get_event!(event_id)
 
-          Phoenix.Component.assign(
-            socket,
-            :current_scope,
-            Tiki.Accounts.Scope.put_event(scope, event)
-          )
+        socket =
+          Phoenix.Component.assign(socket, :current_scope, Accounts.Scope.put_event(scope, event))
 
-        _ ->
-          socket
-      end
+        case event_team_to_select(socket.assigns.current_user, socket.assigns.current_team, event) do
+          nil -> {:cont, socket}
+          new_team -> {:cont, select_event_team(socket, new_team)}
+        end
 
-    {:cont, socket}
+      _ ->
+        {:cont, socket}
+    end
   end
 
   # No event id
@@ -304,6 +335,31 @@ defmodule TikiWeb.UserAuth do
     else
       {:cont, socket}
     end
+  end
+
+  # A LiveView can't write the session cookie,
+  # reload the page over HTTP so the plug saves the team.
+  defp select_event_team(socket, team) do
+    socket
+    |> Phoenix.Component.assign(:current_team, team)
+    |> Phoenix.Component.assign(
+      :current_scope,
+      Accounts.Scope.put_team(socket.assigns.current_scope, team)
+    )
+    |> reload()
+  end
+
+  @doc """
+  Reloads a LiveView over HTTP at its current URL (path and query), once its
+  params are known. Call it from `on_mount`, e.g. when the session must
+  change: only an HTTP request can write it.
+  """
+  def reload(socket) do
+    Phoenix.LiveView.attach_hook(socket, :reload, :handle_params, fn _params, uri, socket ->
+      %URI{path: path, query: query} = URI.parse(uri)
+      to = if query, do: "#{path}?#{query}", else: path
+      {:halt, Phoenix.LiveView.redirect(socket, to: to)}
+    end)
   end
 
   defp mount_current_user(session, socket) do
