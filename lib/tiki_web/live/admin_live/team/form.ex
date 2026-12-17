@@ -14,6 +14,12 @@ defmodule TikiWeb.AdminLive.Team.Form do
 
     <.simple_form for={@form} id="team-form" phx-change="validate" phx-submit="save">
       <.input field={@form[:name]} type="text" label={gettext("Name")} />
+      <.input
+        :if={Tiki.Policy.authorize?(:team_admin, @current_user, @team)}
+        field={@form[:slug]}
+        type="text"
+        label={gettext("Slug")}
+      />
       <.input field={@form[:contact_email]} type="text" label={gettext("Contact email")} />
       <.input field={@form[:description]} type="textarea" label={gettext("Description")} />
       <.image_upload

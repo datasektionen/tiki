@@ -109,8 +109,13 @@ defmodule Tiki.Teams do
 
   """
   def create_team(attrs \\ %{}, opts \\ []) do
-    member_ids = Keyword.get(opts, :members, [])
-    team = Team.changeset(%Team{}, attrs)
+    team = Team.admin_changeset(%Team{}, attrs)
+
+    # A Hive team's members come only from Hive.
+    member_ids =
+      if Ecto.Changeset.get_field(team, :membership_source) == :hive,
+        do: [],
+        else: Keyword.get(opts, :members, [])
 
     multi = Multi.insert(Multi.new(), :team, team)
 
@@ -152,10 +157,28 @@ defmodule Tiki.Teams do
   """
   def update_team(%Tiki.Accounts.Scope{} = scope, %Team{} = team, attrs) do
     with :ok <- Tiki.Policy.authorize(:team_update, scope.user, team) do
-      team
-      |> Team.changeset(attrs)
-      |> Repo.update()
+      # Only site admins may set the slug and member source: they decide who gets access.
+      if Tiki.Policy.authorize?(:team_admin, scope.user, team),
+        do: admin_update_team(team, attrs),
+        else: Repo.update(Team.changeset(team, attrs))
     end
+  end
+
+  # Changing where members come from deletes the local memberships: a `:hive`
+  # team's members come only from Hive, and a team moved back to `:local`
+  # starts with none.
+  defp admin_update_team(team, attrs) do
+    changeset = Team.admin_changeset(team, attrs)
+
+    Repo.transaction(fn ->
+      if Ecto.Changeset.changed?(changeset, :membership_source),
+        do: Repo.delete_all(from m in Membership, where: m.team_id == ^team.id)
+
+      case Repo.update(changeset) do
+        {:ok, team} -> team
+        {:error, changeset} -> Repo.rollback(changeset)
+      end
+    end)
   end
 
   @doc """
@@ -186,7 +209,7 @@ defmodule Tiki.Teams do
 
   """
   def change_team(%Team{} = team, attrs \\ %{}) do
-    Team.changeset(team, attrs)
+    Team.admin_changeset(team, attrs)
   end
 
   alias Tiki.Teams.Membership
