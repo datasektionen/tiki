@@ -142,11 +142,7 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
   end
 
   def handle_event("save", %{"event" => event_params}, socket) do
-    event_params =
-      Map.put(event_params, "team_id", socket.assigns.current_team.id)
-      |> put_image_url(socket)
-
-    save_event(socket, socket.assigns.action, event_params)
+    save_event(socket, socket.assigns.action, put_image_url(event_params, socket))
   end
 
   def handle_event("generate_translation", params, socket) do
@@ -183,6 +179,8 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
   end
 
   defp save_event(socket, :new, event_params) do
+    event_params = Map.put(event_params, "team_id", socket.assigns.current_team.id)
+
     case Events.create_event(event_params) do
       {:ok, event} ->
         notify_parent({:saved, event})

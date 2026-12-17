@@ -202,7 +202,7 @@ defmodule Tiki.Events do
   end
 
   @doc """
-  Updates a event.
+  Updates an event. Its team can't change: `team_id` is ignored.
 
   ## Examples
 
@@ -215,7 +215,7 @@ defmodule Tiki.Events do
   """
   def update_event(%Event{} = event, attrs) do
     event
-    |> Event.changeset(attrs)
+    |> Event.changeset(Map.drop(attrs, [:team_id, "team_id"]))
     |> Repo.update()
   end
 
