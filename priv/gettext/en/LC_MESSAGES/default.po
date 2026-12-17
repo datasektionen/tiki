@@ -339,19 +339,19 @@ msgstr ""
 msgid "Teams"
 msgstr ""
 
-#: lib/tiki_web/user_auth.ex:271
-#: lib/tiki_web/user_auth.ex:416
+#: lib/tiki_web/user_auth.ex:273
+#: lib/tiki_web/user_auth.ex:428
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr ""
 
-#: lib/tiki_web/user_auth.ex:301
+#: lib/tiki_web/user_auth.ex:313
 #, elixir-autogen, elixir-format
 msgid "You must select a team to access this page."
 msgstr ""
 
-#: lib/tiki_web/user_auth.ex:430
 #: lib/tiki_web/user_auth.ex:445
+#: lib/tiki_web/user_auth.ex:460
 #, elixir-autogen, elixir-format
 msgid "You need to be an admin to access this page."
 msgstr ""
@@ -1306,7 +1306,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/ticket/index.ex:178
 #: lib/tiki_web/live/admin_live/users/form_component.ex:231
 #: lib/tiki_web/live/admin_live/users/index.ex:113
-#: lib/tiki_web/user_auth.ex:286
+#: lib/tiki_web/user_auth.ex:288
 #, elixir-autogen, elixir-format
 msgid "You are not authorized to do that."
 msgstr ""

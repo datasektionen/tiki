@@ -200,13 +200,6 @@ defmodule Tiki.TeamsTest do
       assert %Ecto.Changeset{} = Teams.change_membership(membership)
     end
 
-    test "get_teams_for_user/1 returns the teams for a user" do
-      user = Tiki.AccountsFixtures.user_fixture()
-      {:ok, team} = Teams.create_team(@valid_attrs, members: [user.id])
-
-      assert Teams.get_teams_for_user(user.id) == [team]
-    end
-
     test "get_members_for_team/1 returns the members for a team" do
       user = Tiki.AccountsFixtures.user_fixture()
       {:ok, team} = Teams.create_team(@valid_attrs, members: [user.id])

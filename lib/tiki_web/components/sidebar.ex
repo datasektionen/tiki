@@ -321,13 +321,13 @@ defmodule TikiWeb.Component.Sidebar do
           <.menu_group>
             <.form for={%{}} action={~p"/admin/set_team"} method="post">
               <button
-                :for={{membership, index} <- @current_user.memberships |> Enum.with_index(1)}
+                :for={{{team, _role}, index} <- Tiki.Teams.roles(@current_user) |> Enum.with_index(1)}
                 class="w-full"
                 name="team_id"
-                value={membership.team.id}
+                value={team.id}
               >
                 <.menu_item class="hover:cursor-pointer">
-                  <span>{membership.team.name}</span>
+                  <span>{team.name}</span>
                   <.menu_shortcut>⌘{index}</.menu_shortcut>
                 </.menu_item>
               </button>

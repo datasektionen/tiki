@@ -113,6 +113,7 @@ defmodule TikiWeb.Router do
       live_session :require_manager,
         on_mount: [
           {TikiWeb.UserAuth, :ensure_authenticated},
+          {TikiWeb.UserAuth, :load_team_roles},
           {TikiWeb.UserAuth, {:authorize, :tiki_manage}},
           TikiWeb.Nav
         ],
@@ -139,6 +140,7 @@ defmodule TikiWeb.Router do
       live_session :active_group,
         on_mount: [
           {TikiWeb.UserAuth, :ensure_authenticated},
+          {TikiWeb.UserAuth, :load_team_roles},
           {TikiWeb.UserAuth, :ensure_team},
           {TikiWeb.UserAuth, :assign_event_to_scope},
           {TikiWeb.UserAuth, {:authorize, :tiki_manage}},

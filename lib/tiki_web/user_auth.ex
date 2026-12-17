@@ -290,6 +290,16 @@ defmodule TikiWeb.UserAuth do
     end
   end
 
+  def on_mount(:load_team_roles, _params, _session, socket) do
+    user = Teams.load_roles(socket.assigns.current_user)
+
+    {:cont,
+     Phoenix.Component.assign(socket,
+       current_user: user,
+       current_scope: %{socket.assigns.current_scope | user: user}
+     )}
+  end
+
   def on_mount(:ensure_team, _params, session, socket) do
     socket = mount_current_user(session, socket)
 
@@ -424,9 +434,12 @@ defmodule TikiWeb.UserAuth do
 
   def require_manager(conn, opts) do
     conn = require_authenticated_user(conn, opts)
+    user = conn.assigns.current_user && Teams.load_roles(conn.assigns.current_user)
 
-    if Tiki.Policy.authorize?(:tiki_manage, conn.assigns.current_user) do
+    if Tiki.Policy.authorize?(:tiki_manage, user) do
       conn
+      |> assign(:current_user, user)
+      |> assign(:current_scope, %{conn.assigns.current_scope | user: user})
     else
       conn
       |> put_flash(:error, gettext("You need to be an admin to access this page."))

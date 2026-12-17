@@ -338,45 +338,62 @@ defmodule Tiki.Teams do
   end
 
   @doc """
+  Returns the user's roles in teams as `{team, role}`, sorted by team name:
+  local memberships on `:local` teams, and Hive roles on `:hive` teams. An
+  admin is also a member, so each team appears once, with the highest role.
+
+  Uses `user.team_roles` when loaded (`load_roles/1`), and the user's
+  memberships when preloaded (the session lookup preloads them).
+  """
+  def roles(%User{team_roles: roles}) when is_list(roles), do: roles
+  def roles(%User{} = user), do: lookup_roles(user)
+
+  defp lookup_roles(user) do
+    %{memberships: memberships} = Repo.preload(user, memberships: :team)
+
+    local =
+      for %{team: %Team{membership_source: :local} = team, role: role} <- memberships,
+          do: {team, role}
+
+    # `:admin` sorts before `:member`, so uniq_by keeps a team's highest role.
+    (local ++ hive_roles(user))
+    |> Enum.sort_by(fn {team, role} -> {String.downcase(team.name), role} end)
+    |> Enum.uniq_by(fn {team, _role} -> team.id end)
+  end
+
+  # Slugs only count for `:hive` teams; "*" means every Hive team.
+  defp hive_roles(user), do: user |> @permission_service.get_team_roles() |> hive_teams()
+
+  defp hive_teams([]), do: []
+
+  defp hive_teams(roles) do
+    slugs = for {slug, _role} <- roles, do: slug
+    query = where(Team, membership_source: :hive)
+
+    teams =
+      if("*" in slugs,
+        do: query,
+        else: where(query, [t], t.slug in ^slugs)
+      )
+      |> Repo.all()
+
+    for team <- teams,
+        {slug, role} <- roles,
+        slug in [team.slug, "*"],
+        do: {team, role}
+  end
+
+  @doc """
+  Puts the user's team roles in `user.team_roles`, so that policy checks during
+  the request don't look them up again. Done on admin pages only.
+  """
+  def load_roles(%User{} = user), do: %{user | team_roles: lookup_roles(user)}
+
+  @doc """
   Drops cached Hive data for the user, so the next lookup asks Hive. Called on
   login, so a change in Hive shows after logging in again.
   """
   def refresh_hive(%User{} = user), do: @permission_service.evict(user)
-
-  @doc """
-  Returns all the teams that a user is member of.
-
-  ## Examples
-
-      iex> get_teams_for_user(123)
-      [%Team{}, ...]
-
-  """
-  def get_teams_for_user(user_id) do
-    query =
-      from m in Team,
-        join: membership in assoc(m, :members),
-        where: membership.user_id == ^user_id
-
-    Repo.all(query)
-  end
-
-  @doc """
-  Returns all the team meberships for a given user
-
-  ## Examples
-
-      iex> get_memberships_for_user(123)
-      [%Membership{}, ...]
-
-  """
-  def get_memberships_for_user(user_id) do
-    query =
-      from m in Membership,
-        where: m.user_id == ^user_id
-
-    Repo.all(query)
-  end
 
   @doc """
   Preloads all the teams that a user is member of, given a user or

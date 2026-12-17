@@ -16,6 +16,9 @@ defmodule Tiki.Accounts.User do
     field :locale, :string, default: "en"
 
     field :picture_url, :string, virtual: true
+    # [{%Team{}, :admin | :member}], set by Tiki.Teams.load_roles/1
+    field :team_roles, {:array, :any}, virtual: true
+
     has_many :memberships, Tiki.Teams.Membership
 
     timestamps()
