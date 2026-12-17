@@ -54,7 +54,7 @@ defmodule TikiWeb.AdminLive.TeamMembersTest do
 
       {:ok, lv, _html} = conn |> log_in_user(auditor) |> live(~p"/admin/teams/#{team}")
 
-      assert render(element(lv, "#members")) =~ member.email
+      assert has_element?(lv, "#members-#{member.id}")
 
       refute has_element?(lv, "a[href='/admin/teams/#{team.id}/members/new?return_to=show']")
       refute has_element?(lv, "#members [phx-click]")

@@ -396,6 +396,46 @@ defmodule Tiki.Teams do
   def refresh_hive(%User{} = user), do: @permission_service.evict(user)
 
   @doc """
+  Lists a team's members, from its source, as `%{user, kth_id, role,
+  membership}`: `user` is nil for Hive members without a Tiki account,
+  `membership` is nil for Hive members. Admins first, then by name.
+  """
+  def list_members(%Team{membership_source: :hive} = team), do: list_hive_members(team)
+
+  def list_members(%Team{} = team) do
+    members =
+      for m <- get_members_for_team(team.id),
+          do: %{user: m.user, kth_id: m.user.kth_id, role: m.role, membership: m}
+
+    {:ok, sort_members(members)}
+  end
+
+  @doc """
+  Lists who Hive gives access to for the team's slug, in the shape of
+  `list_members/1`. For a `:local` team this is a preview of switching it to
+  Hive.
+  """
+  def list_hive_members(%Team{slug: nil}), do: {:ok, []}
+
+  def list_hive_members(%Team{slug: slug}) do
+    with {:ok, members} <- @permission_service.list_team_members(slug) do
+      kth_ids = Enum.map(members, & &1.username)
+      users = Repo.all(from u in User, where: u.kth_id in ^kth_ids) |> Map.new(&{&1.kth_id, &1})
+
+      members =
+        for m <- members,
+            do: %{user: users[m.username], kth_id: m.username, role: m.role, membership: nil}
+
+      {:ok, sort_members(members)}
+    end
+  end
+
+  defp sort_members(members) do
+    # `:admin` sorts before `:member`.
+    Enum.sort_by(members, &{&1.role, (&1.user && &1.user.full_name) || &1.kth_id})
+  end
+
+  @doc """
   Preloads all the teams that a user is member of, given a user or
   a list of users.
 

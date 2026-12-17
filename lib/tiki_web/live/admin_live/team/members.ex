@@ -1,15 +1,18 @@
 defmodule TikiWeb.AdminLive.Team.Members do
   use TikiWeb, :live_view
 
+  import TikiWeb.AdminLive.Team.MemberComponents
+
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
     %{current_user: user, current_team: team} = socket.assigns
 
     with :ok <- Tiki.Policy.authorize(:team_read, user, team) do
-      members = Tiki.Teams.get_members_for_team(socket.assigns.current_team.id)
-      allowed_update? = Tiki.Policy.authorize?(:team_update, user, team)
-
-      {:ok, assign(socket, allowed_update?: allowed_update?) |> stream(:members, members)}
+      {:ok,
+       socket
+       |> assign(:allowed_update?, Tiki.Policy.authorize?(:team_update, user, team))
+       |> assign(:team, team)
+       |> assign(:members, Tiki.Teams.list_members(team))}
     else
       {:error, :unauthorized} ->
         {:ok,
@@ -34,9 +37,9 @@ defmodule TikiWeb.AdminLive.Team.Members do
 
     case Tiki.Teams.delete_membership(socket.assigns.current_scope, membership) do
       {:ok, _} ->
-        {:noreply, stream_delete(socket, :members, membership)}
+        {:noreply, assign(socket, :members, Tiki.Teams.list_members(socket.assigns.team))}
 
-      {:error, :unauthorized} ->
+      {:error, _} ->
         {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end
   end
@@ -45,32 +48,35 @@ defmodule TikiWeb.AdminLive.Team.Members do
   def render(assigns) do
     ~H"""
     <.header>
-      {gettext("Team members")}
-      <:actions>
-        <.link navigate={~p"/admin/team/members/new"}>
-          <.button>{gettext("Add member")}</.button>
-        </.link>
+      {@team.name}
+      <:subtitle :if={@team.membership_source == :hive}><.hive_badge team={@team} /></:subtitle>
+      <:actions :if={@allowed_update?}>
+        <div class="flex gap-2">
+          <.link navigate={~p"/admin/team/edit"}>
+            <.button variant="outline">{gettext("Edit team")}</.button>
+          </.link>
+          <.link :if={@team.membership_source == :local} navigate={~p"/admin/team/members/new"}>
+            <.button>{gettext("Add member")}</.button>
+          </.link>
+        </div>
       </:actions>
     </.header>
-    <.table id="members" rows={@streams.members}>
-      <:col :let={{_id, membership}} label={gettext("Name")}>{membership.user.full_name}</:col>
-      <:col :let={{_id, membership}} label={gettext("Email")}>{membership.user.email}</:col>
-      <:col :let={{_id, membership}} label={gettext("Role")}>{membership.role}</:col>
 
-      <:action :let={{_id, membership}} :if={@allowed_update?}>
-        <.link navigate={~p"/admin/team/members/#{membership}/edit"}>
+    <.members_table id="members" members={@members} source={@team.membership_source}>
+      <:action :let={member} :if={@allowed_update? and @team.membership_source == :local}>
+        <.link navigate={~p"/admin/team/members/#{member.membership}/edit"}>
           {gettext("Edit")}
         </.link>
       </:action>
-      <:action :let={{id, membership}} :if={@allowed_update?}>
+      <:action :let={member} :if={@allowed_update? and @team.membership_source == :local}>
         <.link
-          phx-click={JS.push("delete", value: %{id: membership.id}) |> hide("##{id}")}
+          phx-click={JS.push("delete", value: %{id: member.membership.id})}
           data-confirm={gettext("Are you sure?")}
         >
           {gettext("Delete")}
         </.link>
       </:action>
-    </.table>
+    </.members_table>
     """
   end
 end

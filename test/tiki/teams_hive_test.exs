@@ -156,4 +156,21 @@ defmodule Tiki.TeamsHiveTest do
       assert updated.slug == team.slug
     end
   end
+
+  describe "list_hive_members/1" do
+    test "matches Hive usernames to Tiki users, admins first" do
+      team = hive_team()
+      member = oidc_user_fixture()
+      admin = oidc_user_fixture()
+      Hive.grant_team_role(member, team.slug, :member)
+      Hive.grant_team_role(admin, team.slug, :admin)
+
+      assert {:ok, members} = Teams.list_hive_members(team)
+
+      assert Enum.map(members, &{&1.kth_id, &1.user.id, &1.role}) == [
+               {admin.kth_id, admin.id, :admin},
+               {member.kth_id, member.id, :member}
+             ]
+    end
+  end
 end

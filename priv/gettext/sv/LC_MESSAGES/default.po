@@ -165,10 +165,8 @@ msgstr "Plats"
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:34
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:29
 #: lib/tiki_web/live/admin_live/releases/index.ex:34
-#: lib/tiki_web/live/admin_live/team/form.ex:16
+#: lib/tiki_web/live/admin_live/team/form.ex:19
 #: lib/tiki_web/live/admin_live/team/index.ex:23
-#: lib/tiki_web/live/admin_live/team/members.ex:56
-#: lib/tiki_web/live/admin_live/team/show.ex:18
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:28
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:35
 #: lib/tiki_web/live/admin_live/users/index.ex:49
@@ -230,7 +228,7 @@ msgstr "Hem"
 #: lib/tiki_web/live/admin_live/event/form_component.ex:38
 #: lib/tiki_web/live/admin_live/forms/form.ex:22
 #: lib/tiki_web/live/admin_live/forms/form.ex:116
-#: lib/tiki_web/live/admin_live/team/form.ex:24
+#: lib/tiki_web/live/admin_live/team/form.ex:96
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:45
 #, elixir-autogen, elixir-format
 msgid "Description"
@@ -291,7 +289,7 @@ msgstr "Evenemang uppdaterades"
 #: lib/tiki_web/live/admin_live/forms/form.ex:287
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:98
 #: lib/tiki_web/live/admin_live/releases/form_component.ex:73
-#: lib/tiki_web/live/admin_live/team/form.ex:32
+#: lib/tiki_web/live/admin_live/team/form.ex:105
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:32
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:44
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:161
@@ -318,6 +316,7 @@ msgid "Type the full name of the event"
 msgstr "Skriv hela namnet på evenemanget"
 
 #: lib/tiki_web/components/sidebar.ex:202
+#: lib/tiki_web/live/admin_live/team/form.ex:28
 #, elixir-autogen, elixir-format
 msgid "Members"
 msgstr "Medlemmar"
@@ -450,8 +449,6 @@ msgstr "från förra månaden"
 #: lib/tiki_web/live/account_live/settings.ex:22
 #: lib/tiki_web/live/admin_live/attendees/index.ex:386
 #: lib/tiki_web/live/admin_live/orders/show.ex:16
-#: lib/tiki_web/live/admin_live/team/members.ex:57
-#: lib/tiki_web/live/admin_live/team/show.ex:19
 #: lib/tiki_web/live/admin_live/users/form_component.ex:29
 #: lib/tiki_web/live/admin_live/users/index.ex:48
 #: lib/tiki_web/live/order_live/attendees.ex:276
@@ -462,15 +459,14 @@ msgstr "från förra månaden"
 msgid "Email"
 msgstr "Epostadress"
 
-#: lib/tiki_web/live/admin_live/team/members.ex:58
+#: lib/tiki_web/live/admin_live/team/member_components.ex:54
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:30
-#: lib/tiki_web/live/admin_live/team/show.ex:20
 #, elixir-autogen, elixir-format
 msgid "Role"
 msgstr "Roll"
 
-#: lib/tiki_web/live/admin_live/team/members.ex:51
-#: lib/tiki_web/live/admin_live/team/show.ex:12
+#: lib/tiki_web/live/admin_live/team/members.ex:59
+#: lib/tiki_web/live/admin_live/team/show.ex:21
 #, elixir-autogen, elixir-format
 msgid "Add member"
 msgstr "Lägg till medlem"
@@ -483,8 +479,8 @@ msgstr "Tillbaka"
 
 #: lib/tiki_web/live/admin_live/forms/index.ex:36
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:49
-#: lib/tiki_web/live/admin_live/team/members.ex:70
-#: lib/tiki_web/live/admin_live/team/show.ex:32
+#: lib/tiki_web/live/admin_live/team/members.ex:76
+#: lib/tiki_web/live/admin_live/team/show.ex:38
 #, elixir-autogen, elixir-format
 msgid "Delete"
 msgstr "Ta bort"
@@ -493,8 +489,8 @@ msgstr "Ta bort"
 #: lib/tiki_web/live/admin_live/forms/index.ex:27
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:40
 #: lib/tiki_web/live/admin_live/releases/index.ex:47
-#: lib/tiki_web/live/admin_live/team/members.ex:62
-#: lib/tiki_web/live/admin_live/team/show.ex:24
+#: lib/tiki_web/live/admin_live/team/members.ex:68
+#: lib/tiki_web/live/admin_live/team/show.ex:30
 #: lib/tiki_web/live/admin_live/users/index.ex:69
 #: lib/tiki_web/live/order_live/attendees.ex:168
 #, elixir-autogen, elixir-format
@@ -516,15 +512,11 @@ msgstr "Medlemskap uppdaterades"
 msgid "New Membership"
 msgstr "Ny medlem"
 
+#: lib/tiki_web/live/admin_live/team/member_components.ex:51
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:23
 #, elixir-autogen, elixir-format
 msgid "User"
 msgstr "Användare"
-
-#: lib/tiki_web/live/admin_live/team/members.ex:48
-#, elixir-autogen
-msgid "Team members"
-msgstr "Teammedlemmar"
 
 msgid "Edit member"
 msgstr "Redigera medlem"
@@ -575,8 +567,8 @@ msgstr "Ny biljettyp"
 #: lib/tiki_web/live/admin_live/forms/index.ex:34
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:47
 #: lib/tiki_web/live/admin_live/team/index.ex:30
-#: lib/tiki_web/live/admin_live/team/members.ex:68
-#: lib/tiki_web/live/admin_live/team/show.ex:30
+#: lib/tiki_web/live/admin_live/team/members.ex:74
+#: lib/tiki_web/live/admin_live/team/show.ex:36
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:54
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:171
 #, elixir-autogen, elixir-format
@@ -876,7 +868,7 @@ msgstr "Obligatorisk"
 msgid "Save form"
 msgstr "Spara formulär"
 
-#: lib/tiki_web/live/admin_live/team/form.ex:33
+#: lib/tiki_web/live/admin_live/team/form.ex:108
 #, elixir-autogen, elixir-format
 msgid "Save team"
 msgstr "Spara team"
@@ -1074,7 +1066,7 @@ msgstr "Lägg till biljett"
 msgid "Already registered?"
 msgstr "Redan registrerad?"
 
-#: lib/tiki_web/live/admin_live/team/form.ex:23
+#: lib/tiki_web/live/admin_live/team/form.ex:95
 #, elixir-autogen, elixir-format
 msgid "Contact email"
 msgstr "Kontaktepost"
@@ -1198,8 +1190,10 @@ msgid "Accepts"
 msgstr "Tillåter"
 
 #: lib/tiki_web/components/sidebar.ex:206
-#: lib/tiki_web/live/admin_live/team/form.ex:61
-#: lib/tiki_web/live/admin_live/team/form.ex:82
+#: lib/tiki_web/live/admin_live/team/form.ex:137
+#: lib/tiki_web/live/admin_live/team/form.ex:158
+#: lib/tiki_web/live/admin_live/team/members.ex:56
+#: lib/tiki_web/live/admin_live/team/show.ex:15
 #, elixir-autogen, elixir-format
 msgid "Edit team"
 msgstr "Redigera team"
@@ -1209,17 +1203,12 @@ msgstr "Redigera team"
 msgid "Event cover image"
 msgstr "Omslagsbild"
 
-#: lib/tiki_web/live/admin_live/team/show.ex:9
-#, elixir-autogen, elixir-format
-msgid "Manage memberships for your team."
-msgstr "Hantera medlemskap för ditt team."
-
-#: lib/tiki_web/live/admin_live/team/form.ex:12
+#: lib/tiki_web/live/admin_live/team/form.ex:15
 #, elixir-autogen, elixir-format
 msgid "Manage public information about your team."
 msgstr "Hantera publik information om ditt team."
 
-#: lib/tiki_web/live/admin_live/team/form.ex:100
+#: lib/tiki_web/live/admin_live/team/form.ex:176
 #: lib/tiki_web/live/admin_live/team/index.ex:13
 #, elixir-autogen, elixir-format
 msgid "New Team"
@@ -1235,17 +1224,17 @@ msgstr "Föredraget språk"
 msgid "Select team"
 msgstr "Välj team"
 
-#: lib/tiki_web/live/admin_live/team/form.ex:148
+#: lib/tiki_web/live/admin_live/team/form.ex:241
 #, elixir-autogen, elixir-format
 msgid "Team created successfully"
 msgstr "Teamet skapades"
 
-#: lib/tiki_web/live/admin_live/team/form.ex:28
+#: lib/tiki_web/live/admin_live/team/form.ex:100
 #, elixir-autogen, elixir-format
 msgid "Team logo"
 msgstr "Logga"
 
-#: lib/tiki_web/live/admin_live/team/form.ex:132
+#: lib/tiki_web/live/admin_live/team/form.ex:225
 #, elixir-autogen, elixir-format
 msgid "Team updated successfully"
 msgstr "Team uppdaterades"
@@ -1285,21 +1274,21 @@ msgstr "Ladda upp en fil"
 #: lib/tiki_web/live/admin_live/releases/show.ex:226
 #: lib/tiki_web/live/admin_live/releases/show.ex:254
 #: lib/tiki_web/live/admin_live/releases/show.ex:273
-#: lib/tiki_web/live/admin_live/team/form.ex:72
-#: lib/tiki_web/live/admin_live/team/form.ex:90
-#: lib/tiki_web/live/admin_live/team/form.ex:111
-#: lib/tiki_web/live/admin_live/team/form.ex:139
+#: lib/tiki_web/live/admin_live/team/form.ex:148
+#: lib/tiki_web/live/admin_live/team/form.ex:166
+#: lib/tiki_web/live/admin_live/team/form.ex:187
+#: lib/tiki_web/live/admin_live/team/form.ex:232
 #: lib/tiki_web/live/admin_live/team/index.ex:56
 #: lib/tiki_web/live/admin_live/team/index.ex:70
-#: lib/tiki_web/live/admin_live/team/members.ex:17
-#: lib/tiki_web/live/admin_live/team/members.ex:40
+#: lib/tiki_web/live/admin_live/team/members.ex:20
+#: lib/tiki_web/live/admin_live/team/members.ex:43
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:57
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:75
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:88
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:145
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:168
-#: lib/tiki_web/live/admin_live/team/show.ex:59
-#: lib/tiki_web/live/admin_live/team/show.ex:73
+#: lib/tiki_web/live/admin_live/team/show.ex:65
+#: lib/tiki_web/live/admin_live/team/show.ex:79
 #: lib/tiki_web/live/admin_live/ticket/index.ex:114
 #: lib/tiki_web/live/admin_live/ticket/index.ex:140
 #: lib/tiki_web/live/admin_live/ticket/index.ex:158
@@ -3836,7 +3825,88 @@ msgstr "När biljettypen börjar säljas. I tidszonen 'Europe/Stockholm'. Lämna
 msgid "You're ready to sell tickets. Optional extras below."
 msgstr "Du är redo att sälja biljetter. Valfria tillägg nedan."
 
-#: lib/tiki_web/live/admin_live/team/form.ex:21
+#: lib/tiki_web/live/admin_live/team/member_components.ex:47
+#, elixir-autogen, elixir-format
+msgid "1 Tiki-managed member"
+msgid_plural "%{count} Tiki-managed members"
+msgstr[0] "1 medlem hanterad i Tiki"
+msgstr[1] "%{count} medlemmar hanterade i Tiki"
+
+#: lib/tiki_web/live/admin_live/team/form.ex:73
+#: lib/tiki_web/live/admin_live/team/member_components.ex:45
+#, elixir-autogen, elixir-format
+msgid "1 member from Hive"
+msgid_plural "%{count} members from Hive"
+msgstr[0] "1 medlem från Hive"
+msgstr[1] "%{count} medlemmar från Hive"
+
+#: lib/tiki_web/live/admin_live/team/form.ex:88
+#: lib/tiki_web/live/admin_live/team/member_components.ex:33
+#, elixir-autogen, elixir-format
+msgid "Hive could not be reached"
+msgstr "Kunde inte nå Hive"
+
+#: lib/tiki_web/live/admin_live/team/member_components.ex:16
+#, elixir-autogen, elixir-format
+msgid "Hive slug:"
+msgstr "Hive-slug:"
+
+#: lib/tiki_web/live/admin_live/team/member_components.ex:71
+#, elixir-autogen, elixir-format
+msgid "KTH ID, no Tiki account yet"
+msgstr "KTH-id, inget Tiki-konto ännu"
+
+#: lib/tiki_web/live/admin_live/team/member_components.ex:34
+#, elixir-autogen, elixir-format
+msgid "Members cannot be listed right now."
+msgstr "Medlemmarna kan inte visas just nu."
+
+#: lib/tiki_web/live/admin_live/team/member_components.ex:56
+#, elixir-autogen, elixir-format
+msgid "No members"
+msgstr "Inga medlemmar"
+
+#: lib/tiki_web/live/admin_live/team/form.ex:43
 #, elixir-autogen, elixir-format
 msgid "Slug"
 msgstr "Slug"
+
+#: lib/tiki_web/live/admin_live/team/form.ex:60
+#, elixir-autogen, elixir-format
+msgid "Preview Hive members"
+msgstr "Förhandsvisa medlemmar från Hive"
+
+#: lib/tiki_web/live/admin_live/team/form.ex:46
+#, elixir-autogen, elixir-format
+msgid "Matches groups and permissions in"
+msgstr "Matchar grupper och behörigheter i"
+
+#: lib/tiki_web/live/admin_live/team/form.ex:29
+#, elixir-autogen, elixir-format
+msgid "From Hive"
+msgstr "Från Hive"
+
+#: lib/tiki_web/live/admin_live/team/form.ex:29
+#, elixir-autogen, elixir-format
+msgid "Managed in Tiki"
+msgstr "Hanteras i Tiki"
+
+#: lib/tiki_web/live/admin_live/team/form.ex:37
+#, elixir-autogen, elixir-format
+msgid "Current members are removed when you save."
+msgstr "Nuvarande medlemmar tas bort när du sparar."
+
+#: lib/tiki_web/live/admin_live/team/form.ex:106
+#, elixir-autogen, elixir-format
+msgid "Current members will be removed."
+msgstr "Nuvarande medlemmar tas bort."
+
+#: lib/tiki_web/live/admin_live/team/form.ex:64
+#, elixir-autogen, elixir-format
+msgid "Looked up in Hive:"
+msgstr "Uppslaget i Hive:"
+
+#: lib/tiki_web/live/admin_live/team/form.ex:66
+#, elixir-autogen, elixir-format
+msgid "and"
+msgstr "och"
