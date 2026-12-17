@@ -56,20 +56,40 @@ defmodule Tiki.TeamsTest do
       team = team_fixture()
       update_attrs = %{name: "some updated name"}
 
-      assert {:ok, %Team{} = team} = Teams.update_team(team, update_attrs)
+      assert {:ok, %Team{} = team} = Teams.update_team(team_admin_scope(team), team, update_attrs)
       assert team.name == "some updated name"
     end
 
     test "update_team/2 with invalid data returns error changeset" do
       team = team_fixture()
-      assert {:error, %Ecto.Changeset{}} = Teams.update_team(team, @invalid_attrs)
+
+      assert {:error, %Ecto.Changeset{}} =
+               Teams.update_team(team_admin_scope(team), team, @invalid_attrs)
+
       assert team == Teams.get_team!(team.id)
     end
 
-    test "delete_team/1 deletes the team" do
+    test "update_team/3 rejects admins of another team" do
       team = team_fixture()
-      assert {:ok, %Team{}} = Teams.delete_team(team)
+      scope = team_admin_scope(team_fixture())
+
+      assert {:error, :unauthorized} = Teams.update_team(scope, team, %{name: "taken over"})
+      assert Teams.get_team!(team.id).name == team.name
+    end
+
+    test "delete_team/2 deletes the team" do
+      team = team_fixture()
+      scope = Scope.for(user: Tiki.AccountsFixtures.admin_user_fixture().id)
+
+      assert {:ok, %Team{}} = Teams.delete_team(scope, team)
       assert_raise Ecto.NoResultsError, fn -> Teams.get_team!(team.id) end
+    end
+
+    test "delete_team/2 rejects team admins" do
+      team = team_fixture()
+
+      assert {:error, :unauthorized} = Teams.delete_team(team_admin_scope(team), team)
+      assert Teams.get_team!(team.id)
     end
 
     test "change_team/1 returns a team changeset" do
@@ -154,10 +174,25 @@ defmodule Tiki.TeamsTest do
       assert membership == Teams.get_membership!(membership.id)
     end
 
-    test "delete_membership/1 deletes the membership" do
+    test "delete_membership/2 deletes the membership" do
       membership = membership_fixture()
-      assert {:ok, %Membership{}} = Teams.delete_membership(membership)
+      admin = Tiki.AccountsFixtures.user_fixture()
+      Tiki.Repo.insert!(%Membership{user_id: admin.id, team_id: membership.team_id, role: :admin})
+      scope = Scope.for(user: admin.id, team: membership.team_id)
+
+      assert {:ok, %Membership{}} = Teams.delete_membership(scope, membership)
       assert_raise Ecto.NoResultsError, fn -> Teams.get_membership!(membership.id) end
+    end
+
+    test "delete_membership/2 rejects admins of another team" do
+      membership = membership_fixture()
+      other_team = team_fixture()
+      admin = Tiki.AccountsFixtures.user_fixture()
+      Tiki.Repo.insert!(%Membership{user_id: admin.id, team_id: other_team.id, role: :admin})
+      scope = Scope.for(user: admin.id, team: other_team.id)
+
+      assert {:error, :unauthorized} = Teams.delete_membership(scope, membership)
+      assert Teams.get_membership!(membership.id)
     end
 
     test "change_membership/1 returns a membership changeset" do
@@ -201,5 +236,11 @@ defmodule Tiki.TeamsTest do
       assert {:error, :unauthorized} =
                Teams.update_membership(scope, membership, %{role: :member})
     end
+  end
+
+  defp team_admin_scope(team) do
+    admin = Tiki.AccountsFixtures.user_fixture()
+    Tiki.Repo.insert!(%Tiki.Teams.Membership{user_id: admin.id, team_id: team.id, role: :admin})
+    Scope.for(user: admin.id, team: team.id)
   end
 end

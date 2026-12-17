@@ -59,10 +59,10 @@ defmodule TikiWeb.AdminLive.Team.Index do
   def handle_event("delete", %{"id" => id}, socket) do
     team = Teams.get_team!(id)
 
-    with :ok <- Tiki.Policy.authorize(:team_admin, socket.assigns.current_user, team),
-         {:ok, _} = Teams.delete_team(team) do
-      {:noreply, stream_delete(socket, :teams, team)}
-    else
+    case Teams.delete_team(socket.assigns.current_scope, team) do
+      {:ok, _} ->
+        {:noreply, stream_delete(socket, :teams, team)}
+
       {:error, :unauthorized} ->
         {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end
