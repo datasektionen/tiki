@@ -93,4 +93,33 @@ defmodule TikiWeb.UserSessionControllerTest do
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Logged out successfully"
     end
   end
+
+  describe "GET /admin/set_team/:team_id" do
+    setup %{conn: conn, user: user} do
+      team = Tiki.TeamsFixtures.team_fixture()
+      Tiki.Repo.insert!(%Tiki.Teams.Membership{user_id: user.id, team_id: team.id, role: :member})
+
+      %{conn: log_in_user(conn, user), team: team}
+    end
+
+    test "selects a team the user is in", %{conn: conn, team: team} do
+      conn = get(conn, ~p"/admin/set_team/#{team.id}")
+      assert get_session(conn, :current_team_id) == team.id
+    end
+
+    test "refuses a team the user isn't in", %{conn: conn} do
+      other = Tiki.TeamsFixtures.team_fixture()
+
+      conn = get(conn, ~p"/admin/set_team/#{other.id}")
+      refute get_session(conn, :current_team_id)
+    end
+
+    test "site admins select any team", %{conn: conn} do
+      other = Tiki.TeamsFixtures.team_fixture()
+      admin = admin_user_fixture()
+
+      conn = conn |> log_in_user(admin) |> get(~p"/admin/set_team/#{other.id}")
+      assert get_session(conn, :current_team_id) == other.id
+    end
+  end
 end

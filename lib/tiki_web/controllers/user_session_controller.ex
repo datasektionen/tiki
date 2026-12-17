@@ -54,9 +54,17 @@ defmodule TikiWeb.UserSessionController do
   end
 
   def set_team(conn, %{"team_id" => team_id}) do
-    conn
-    |> put_session(:current_team_id, team_id)
-    |> redirect(to: ~p"/admin")
+    with %Tiki.Teams.Team{} = team <- Tiki.Teams.get_team(team_id),
+         :ok <- Tiki.Policy.authorize(:team_read, conn.assigns.current_user, team) do
+      conn
+      |> put_session(:current_team_id, team.id)
+      |> redirect(to: ~p"/admin")
+    else
+      _ ->
+        conn
+        |> put_flash(:error, gettext("You are not authorized to do that."))
+        |> redirect(to: ~p"/admin/select-team")
+    end
   end
 
   def clear_team(conn, _params) do
