@@ -286,7 +286,7 @@ defmodule TikiWeb.AdminLive.Reports.Index do
   def mount(_params, _session, socket) do
     %{current_scope: scope} = socket.assigns
 
-    with :ok <- Policy.authorize(:report_generate, scope.user, scope.team) do
+    with :ok <- Policy.authorize(:report_generate, scope.user) do
       {:ok,
        socket
        |> assign(:page_title, gettext("Reports"))

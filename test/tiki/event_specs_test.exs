@@ -248,11 +248,20 @@ defmodule Tiki.EventSpecsTest do
       assert %{"batches" => [%{"ticket_types" => [%{"form" => nil}]}]} = export_json!(event)
     end
 
-    test "requires :event_manage" do
+    test "requires :event_view" do
       event = event_fixture()
       other = event_fixture()
 
       assert {:error, :unauthorized} = EventSpecs.export(manager_scope(other), event)
+    end
+
+    test "auditors export any event" do
+      event = event_fixture()
+
+      auditor =
+        Tiki.AccountsFixtures.user_fixture() |> Tiki.AccountsFixtures.grant_permission("audit")
+
+      assert {:ok, _spec} = EventSpecs.export(Tiki.Accounts.Scope.for_user(auditor), event)
     end
   end
 

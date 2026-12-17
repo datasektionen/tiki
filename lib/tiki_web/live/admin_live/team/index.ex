@@ -8,7 +8,7 @@ defmodule TikiWeb.AdminLive.Team.Index do
     ~H"""
     <.header>
       {gettext("All teams")}
-      <:actions>
+      <:actions :if={Tiki.Policy.authorize?(:team_create, @current_user)}>
         <.link navigate={~p"/admin/teams/new"}>
           <.button>{gettext("New Team")}</.button>
         </.link>
@@ -21,10 +21,10 @@ defmodule TikiWeb.AdminLive.Team.Index do
       row_click={fn {_id, team} -> JS.navigate(~p"/admin/teams/#{team}") end}
     >
       <:col :let={{_id, team}} label={gettext("Name")}>{team.name}</:col>
-      <:action :let={{_id, team}}>
+      <:action :let={{_id, team}} :if={@site_admin?}>
         <.link navigate={~p"/admin/teams/#{team}/edit"}>Edit</.link>
       </:action>
-      <:action :let={{id, team}}>
+      <:action :let={{id, team}} :if={@site_admin?}>
         <.link
           phx-click={JS.push("delete", value: %{id: team.id}) |> hide("##{id}")}
           data-confirm={gettext("Are you sure?")}
@@ -42,6 +42,9 @@ defmodule TikiWeb.AdminLive.Team.Index do
       {:ok,
        socket
        |> assign(:page_title, gettext("All teams"))
+       # Site-wide team actions (edit, delete) are for site admins; the
+       # context checks each one again.
+       |> assign(:site_admin?, Tiki.Policy.authorize?(:team_admin, socket.assigns.current_user))
        |> stream(:teams, Teams.list_teams())
        |> assign_breadcrumbs([
          {"Teams", ~p"/admin/teams"}

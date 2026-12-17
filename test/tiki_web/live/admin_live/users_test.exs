@@ -83,4 +83,11 @@ defmodule TikiWeb.AdminLive.UsersTest do
       refute has_element?(view, "#assume-user-form")
     end
   end
+
+  test "opens without a selected team", %{conn: conn, user: user} do
+    conn = Plug.Test.init_test_session(conn, %{current_team_id: nil})
+
+    {:ok, view, _html} = live(conn, ~p"/admin/users")
+    assert has_element?(view, "#users-#{user.id}")
+  end
 end

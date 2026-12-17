@@ -127,6 +127,13 @@ defmodule TikiWeb.Router do
         live "/teams/:team_id/members/:id/edit", Team.MembershipForm, :edit
 
         live "/teams/:id/edit", Team.Form, :edit
+
+        # Site-wide: no team needs to be selected
+        live "/users", Users.Index, :index
+        live "/users/new", Users.Index, :new
+        live "/users/:id/edit", Users.Index, :edit
+
+        live "/reports", Reports.Index, :index
       end
 
       live_session :active_group,
@@ -139,12 +146,6 @@ defmodule TikiWeb.Router do
         ],
         layout: {TikiWeb.Layouts, :admin} do
         live "/", Dashboard.Index, :index
-
-        # User management
-        live "/users", Users.Index, :index
-        live "/users/new", Users.Index, :new
-        live "/users/:id/edit", Users.Index, :edit
-
         # General event stuff
         live "/events", Event.Index, :index
         live "/events/new", Event.Edit, :new
@@ -155,9 +156,6 @@ defmodule TikiWeb.Router do
         live "/team/members/new", Team.MembershipForm, :new
         live "/team/members/:id/edit", Team.MembershipForm, :edit
         live "/team/edit", Team.Form, :manager_edit
-
-        # Reports
-        live "/reports", Reports.Index, :index
 
         scope "/events/:event_id" do
           # Event dashboard

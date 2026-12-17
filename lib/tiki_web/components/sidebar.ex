@@ -24,7 +24,7 @@ defmodule TikiWeb.Component.Sidebar do
         :if={Policy.authorize?(:tiki_view_all, @current_scope.user)}
         class="flex w-full flex-col py-4"
       >
-        <.admin_items active_tab={@active_tab} />
+        <.admin_items active_tab={@active_tab} user={@current_scope.user} />
       </div>
     </nav>
     <!-- sidebar footer -->
@@ -49,7 +49,7 @@ defmodule TikiWeb.Component.Sidebar do
         :if={Policy.authorize?(:tiki_view_all, @current_scope.user)}
         class="flex w-full flex-col py-4"
       >
-        <.admin_items active_tab={@active_tab} />
+        <.admin_items active_tab={@active_tab} user={@current_scope.user} />
       </div>
     </nav>
     <!-- sidebar footer -->
@@ -77,7 +77,7 @@ defmodule TikiWeb.Component.Sidebar do
         :if={Policy.authorize?(:tiki_view_all, @current_scope.user)}
         class="flex w-full flex-col py-4"
       >
-        <.admin_items active_tab={@active_tab} />
+        <.admin_items active_tab={@active_tab} user={@current_scope.user} />
       </div>
     </nav>
     <!-- sidebar footer -->
@@ -217,7 +217,12 @@ defmodule TikiWeb.Component.Sidebar do
         <span>{gettext("Teams")}</span>
       </:header>
       <:item text={gettext("All teams")} to={~p"/admin/teams"} active={@active_tab == :all_teams} />
-      <:item text={gettext("New team")} to={~p"/admin/teams/new"} active={@active_tab == :new_team} />
+      <:item
+        :if={Policy.authorize?(:team_create, @user)}
+        text={gettext("New team")}
+        to={~p"/admin/teams/new"}
+        active={@active_tab == :new_team}
+      />
     </.sidebar_group>
     <.sidebar_group>
       <:header>
@@ -225,7 +230,12 @@ defmodule TikiWeb.Component.Sidebar do
         <span>{gettext("Users")}</span>
       </:header>
       <:item text={gettext("All users")} to={~p"/admin/users"} active={@active_tab == :users} />
-      <:item text={gettext("New user")} to={~p"/admin/users/new"} active={@active_tab == :new_user} />
+      <:item
+        :if={Policy.authorize?(:user_manage, @user)}
+        text={gettext("New user")}
+        to={~p"/admin/users/new"}
+        active={@active_tab == :new_user}
+      />
     </.sidebar_group>
     <.sidebar_group>
       <:header>
@@ -323,7 +333,10 @@ defmodule TikiWeb.Component.Sidebar do
               </button>
             </.form>
 
-            <.link navigate={~p"/admin/teams/new"}>
+            <.link
+              :if={Tiki.Policy.authorize?(:team_create, @current_user)}
+              navigate={~p"/admin/teams/new"}
+            >
               <.menu_item class="hover:cursor-pointer">
                 <.icon name="hero-plus" class="mr-2 size-4" />
                 <span>New team</span>
