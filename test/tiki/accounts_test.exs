@@ -416,6 +416,34 @@ defmodule Tiki.AccountsTest do
     end
   end
 
+  describe "admin user functions" do
+    setup do
+      %{target: user_fixture(), admin: admin_user_fixture(), auditor: auditor_fixture()}
+    end
+
+    defp auditor_fixture, do: user_fixture() |> grant_permission("audit")
+
+    test "site admins update and delete users", %{target: target, admin: admin} do
+      scope = Tiki.Accounts.Scope.for_user(admin)
+
+      assert {:ok, %User{first_name: "New"}} =
+               Accounts.admin_update_user(scope, target, %{first_name: "New"})
+
+      assert {:ok, _} = Accounts.delete_user(scope, target)
+      refute Repo.get(User, target.id)
+    end
+
+    test "auditors can't update or delete users", %{target: target, auditor: auditor} do
+      scope = Tiki.Accounts.Scope.for_user(auditor)
+
+      assert {:error, :unauthorized} =
+               Accounts.admin_update_user(scope, target, %{first_name: "New"})
+
+      assert {:error, :unauthorized} = Accounts.delete_user(scope, target)
+      assert Repo.get(User, target.id).first_name == target.first_name
+    end
+  end
+
   describe "delete_user_session_token/1" do
     test "deletes the token" do
       user = user_fixture()

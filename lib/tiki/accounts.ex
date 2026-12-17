@@ -423,30 +423,32 @@ defmodule Tiki.Accounts do
   end
 
   @doc """
-  Updates user account by an administrator.
-  This function should only be used by administrators.
+  Updates a user account as a site admin (`:user_manage`).
   """
-  def admin_update_user(user, attrs) do
-    user
-    |> Ecto.Changeset.cast(attrs, [
-      :email,
-      :first_name,
-      :last_name,
-      :kth_id,
-      :year_tag,
-      :confirmed_at,
-      :locale
-    ])
-    |> Ecto.Changeset.validate_required([:email])
-    |> Repo.update()
+  def admin_update_user(%Scope{} = scope, user, attrs) do
+    with :ok <- Tiki.Policy.authorize(:user_manage, scope.user) do
+      user
+      |> Ecto.Changeset.cast(attrs, [
+        :email,
+        :first_name,
+        :last_name,
+        :kth_id,
+        :year_tag,
+        :confirmed_at,
+        :locale
+      ])
+      |> Ecto.Changeset.validate_required([:email])
+      |> Repo.update()
+    end
   end
 
   @doc """
-  Deletes a user account.
-  This function should only be used by administrators.
+  Deletes a user account as a site admin (`:user_manage`).
   """
-  def delete_user(user) do
-    Repo.delete(user)
+  def delete_user(%Scope{} = scope, user) do
+    with :ok <- Tiki.Policy.authorize(:user_manage, scope.user) do
+      Repo.delete(user)
+    end
   end
 
   ## Token helper

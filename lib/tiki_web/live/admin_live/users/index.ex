@@ -16,7 +16,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
       <:subtitle>
         {gettext("Manage user accounts.")}
       </:subtitle>
-      <:actions>
+      <:actions :if={Tiki.Policy.authorize?(:user_manage, @current_user)}>
         <.link patch={~p"/admin/users/new?#{@params}"}>
           <.button>{gettext("New User")}</.button>
         </.link>

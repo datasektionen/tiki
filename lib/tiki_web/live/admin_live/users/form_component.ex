@@ -70,7 +70,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
           </div>
         </div>
 
-        <div class="flex flex-row gap-4">
+        <div :if={@can_manage?} class="flex flex-row gap-4">
           <div :if={@action == :edit}>
             <.button
               type="button"
@@ -90,7 +90,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
         </div>
       </.simple_form>
 
-      <div class="mt-4 flex flex-col gap-2">
+      <div :if={@can_manage?} class="mt-4 flex flex-col gap-2">
         <p class="text-sm leading-none font-medium">{gettext("Admin Tools")}</p>
 
         <.form
@@ -128,6 +128,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
     {:ok,
      socket
      |> assign(assigns)
+     |> assign(:can_manage?, Tiki.Policy.authorize?(:user_manage, assigns.current_user))
      |> assign(:form, form)
      |> assign(:user, user)}
   end
@@ -143,11 +144,15 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
   end
 
   def handle_event("save", %{"user" => user_params}, socket) do
-    save_user(socket, socket.assigns.action, user_params)
+    if Tiki.Policy.authorize?(:user_manage, socket.assigns.current_user) do
+      save_user(socket, socket.assigns.action, user_params)
+    else
+      {:noreply, unauthorized(socket)}
+    end
   end
 
   def handle_event("delete_user", _, socket) do
-    case Accounts.delete_user(socket.assigns.user) do
+    case Accounts.delete_user(scope(socket), socket.assigns.user) do
       {:ok, _user} ->
         {:noreply,
          socket
@@ -159,6 +164,9 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
          socket
          |> put_flash(:error, gettext("Error deleting user"))
          |> assign(form: to_form(changeset))}
+
+      {:error, :unauthorized} ->
+        {:noreply, unauthorized(socket)}
     end
   end
 
@@ -177,7 +185,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
         user =
           if Map.get(user_params, "confirmed_at") do
             {:ok, confirmed_user} =
-              Accounts.admin_update_user(user, %{
+              Accounts.admin_update_user(scope(socket), user, %{
                 "confirmed_at" => Map.get(user_params, "confirmed_at")
               })
 
@@ -199,7 +207,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
   end
 
   defp save_user(socket, :edit, user_params) do
-    case Accounts.admin_update_user(socket.assigns.user, user_params) do
+    case Accounts.admin_update_user(scope(socket), socket.assigns.user, user_params) do
       {:ok, user} ->
         # Reload the user with associations
         user = Tiki.Repo.preload(user, memberships: :team)
@@ -216,6 +224,11 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
   end
 
   defp notify_parent(msg), do: send(self(), {__MODULE__, msg})
+
+  defp scope(socket), do: Tiki.Accounts.Scope.for_user(socket.assigns.current_user)
+
+  defp unauthorized(socket),
+    do: put_flash(socket, :error, gettext("You are not authorized to do that."))
 
   defp user_changeset(user, attrs \\ %{}) do
     changeset =

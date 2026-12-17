@@ -122,4 +122,27 @@ defmodule TikiWeb.UserSessionControllerTest do
       assert get_session(conn, :current_team_id) == other.id
     end
   end
+
+  describe "POST /users/hijack" do
+    test "site admins log in as another user", %{conn: conn, user: user} do
+      conn =
+        conn
+        |> log_in_user(admin_user_fixture())
+        |> post(~p"/users/hijack", %{"user_id" => user.id})
+
+      assert Tiki.Accounts.get_user_by_session_token(get_session(conn, :user_token)).id == user.id
+    end
+
+    test "auditors can't log in as another user", %{conn: conn, user: user} do
+      auditor = user_fixture() |> grant_permission("audit")
+
+      conn =
+        conn
+        |> log_in_user(auditor)
+        |> post(~p"/users/hijack", %{"user_id" => user.id})
+
+      refute Tiki.Accounts.get_user_by_session_token(get_session(conn, :user_token)).id ==
+               user.id
+    end
+  end
 end
