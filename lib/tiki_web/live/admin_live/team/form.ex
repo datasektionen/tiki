@@ -64,7 +64,7 @@ defmodule TikiWeb.AdminLive.Team.Form do
       {:error, :unauthorized} ->
         socket
         |> put_flash(:error, gettext("You are not authorized to do that."))
-        |> redirect(to: ~p"/admin")
+        |> redirect(to: ~p"/admin/teams")
     end
   end
 
@@ -103,7 +103,7 @@ defmodule TikiWeb.AdminLive.Team.Form do
       {:error, :unauthorized} ->
         socket
         |> put_flash(:error, gettext("You are not authorized to do that."))
-        |> redirect(to: ~p"/admin")
+        |> redirect(to: ~p"/admin/teams")
     end
   end
 

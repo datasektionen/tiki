@@ -54,11 +54,11 @@ defmodule Tiki.EventSpecs do
   defdelegate version, to: Root
 
   @doc """
-  Exports an event as spec data. Requires `:event_manage`, since a spec
-  contains the promo codes.
+  Exports an event as spec data. Requires `:event_view`: a spec holds
+  nothing an event's admin pages don't show, promo codes included.
   """
   def export(%Scope{} = scope, %Event{} = event) do
-    with :ok <- Tiki.Policy.authorize(:event_manage, scope.user, event) do
+    with :ok <- Tiki.Policy.authorize(:event_view, scope.user, event) do
       {:ok, build(event)}
     end
   end
