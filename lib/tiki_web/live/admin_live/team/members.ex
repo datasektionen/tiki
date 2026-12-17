@@ -30,15 +30,12 @@ defmodule TikiWeb.AdminLive.Team.Members do
 
   @impl Phoenix.LiveView
   def handle_event("delete", %{"id" => id}, socket) do
-    %{current_user: user, current_team: team} = socket.assigns
+    membership = Tiki.Teams.get_membership!(id)
 
-    with :ok <- Tiki.Policy.authorize(:team_update, user, team) do
-      membership = Tiki.Teams.get_membership!(id)
+    case Tiki.Teams.delete_membership(socket.assigns.current_scope, membership) do
+      {:ok, _} ->
+        {:noreply, stream_delete(socket, :members, membership)}
 
-      {:ok, _} = Tiki.Teams.delete_membership(membership)
-
-      {:noreply, stream_delete(socket, :members, membership)}
-    else
       {:error, :unauthorized} ->
         {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end

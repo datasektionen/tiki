@@ -119,7 +119,7 @@ defmodule TikiWeb.AdminLive.Team.Form do
   end
 
   defp save_team(socket, action, team_params) when action in [:edit, :manager_edit] do
-    case Teams.update_team(socket.assigns.team, team_params) do
+    case Teams.update_team(socket.assigns.current_scope, socket.assigns.team, team_params) do
       {:ok, _team} ->
         {:noreply,
          socket
@@ -128,6 +128,9 @@ defmodule TikiWeb.AdminLive.Team.Form do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, form: to_form(changeset))}
+
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end
   end
 

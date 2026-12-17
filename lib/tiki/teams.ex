@@ -140,17 +140,22 @@ defmodule Tiki.Teams do
 
   ## Examples
 
-      iex> update_team(team, %{field: new_value})
+      iex> update_team(scope, team, %{field: new_value})
       {:ok, %Team{}}
 
-      iex> update_team(team, %{field: bad_value})
+      iex> update_team(scope, team, %{field: bad_value})
       {:error, %Ecto.Changeset{}}
 
+      iex> update_team(unauthorized_scope, team, attrs)
+      {:error, :unauthorized}
+
   """
-  def update_team(%Team{} = team, attrs) do
-    team
-    |> Team.changeset(attrs)
-    |> Repo.update()
+  def update_team(%Tiki.Accounts.Scope{} = scope, %Team{} = team, attrs) do
+    with :ok <- Tiki.Policy.authorize(:team_update, scope.user, team) do
+      team
+      |> Team.changeset(attrs)
+      |> Repo.update()
+    end
   end
 
   @doc """
@@ -158,15 +163,17 @@ defmodule Tiki.Teams do
 
   ## Examples
 
-      iex> delete_team(team)
+      iex> delete_team(scope, team)
       {:ok, %Team{}}
 
-      iex> delete_team(team)
-      {:error, %Ecto.Changeset{}}
+      iex> delete_team(unauthorized_scope, team)
+      {:error, :unauthorized}
 
   """
-  def delete_team(%Team{} = team) do
-    Repo.delete(team)
+  def delete_team(%Tiki.Accounts.Scope{} = scope, %Team{} = team) do
+    with :ok <- Tiki.Policy.authorize(:team_admin, scope.user, team) do
+      Repo.delete(team)
+    end
   end
 
   @doc """
@@ -272,19 +279,23 @@ defmodule Tiki.Teams do
   end
 
   @doc """
-  Deletes a membership.
+  Deletes a membership, authorized against the membership's own team.
 
   ## Examples
 
-      iex> delete_membership(membership)
+      iex> delete_membership(scope, membership)
       {:ok, %Membership{}}
 
-      iex> delete_membership(membership)
-      {:error, %Ecto.Changeset{}}
+      iex> delete_membership(unauthorized_scope, membership)
+      {:error, :unauthorized}
 
   """
-  def delete_membership(%Membership{} = membership) do
-    Repo.delete(membership)
+  def delete_membership(%Tiki.Accounts.Scope{} = scope, %Membership{} = membership) do
+    team = get_team!(membership.team_id)
+
+    with :ok <- Tiki.Policy.authorize(:team_update, scope.user, team) do
+      Repo.delete(membership)
+    end
   end
 
   @doc """
