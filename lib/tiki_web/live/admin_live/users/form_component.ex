@@ -47,18 +47,18 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
           description={gettext("Leave empty for unconfirmed accounts")}
         />
 
-        <div :if={is_list(@user.memberships)} class="mt-4">
+        <div :if={is_list(@user.team_roles)} class="mt-4">
           <div class="mt-4">
             <label class="text-sm leading-none font-medium">
               {gettext("Teams")}
             </label>
             <div class="mt-1">
-              <div :for={membership <- @user.memberships || []} class="mt-2 flex items-center gap-2">
-                <span class="text-sm">{membership.team.name}</span>
-                <span class="text-xs text-muted-foreground">({membership.role})</span>
+              <div :for={{team, role} <- @user.team_roles} class="mt-2 flex items-center gap-2">
+                <span class="text-sm">{team.name}</span>
+                <span class="text-xs text-muted-foreground">({role})</span>
               </div>
               <div
-                :if={@user.memberships == [] || @user.memberships == nil}
+                :if={@user.team_roles == []}
                 class="mt-1 text-sm text-muted-foreground"
               >
                 {gettext("No team memberships")}
@@ -118,7 +118,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
     # Always preload memberships for existing users
     user =
       if user.id do
-        Tiki.Repo.preload(user, memberships: :team)
+        Tiki.Teams.load_roles(user)
       else
         user
       end
@@ -210,7 +210,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
     case Accounts.admin_update_user(scope(socket), socket.assigns.user, user_params) do
       {:ok, user} ->
         # Reload the user with associations
-        user = Tiki.Repo.preload(user, memberships: :team)
+        user = Tiki.Teams.load_roles(user)
         notify_parent({:saved, user})
 
         {:noreply,
@@ -252,7 +252,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
       end
 
     # Ensure we properly load the memberships
-    user = if user.id, do: Tiki.Repo.preload(user, memberships: :team), else: user
+    user = if user.id, do: Tiki.Teams.load_roles(user), else: user
 
     %{changeset | data: user}
   end

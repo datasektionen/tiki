@@ -247,7 +247,7 @@ defmodule TikiWeb.CoreComponents do
 
   def back(assigns) do
     ~H"""
-    <div>
+    <div class="mt-8">
       <.link
         navigate={@navigate}
         class="hover:foreground/80 text-sm/6 font-semibold text-foreground"

@@ -8,7 +8,10 @@ defmodule Tiki.Teams do
   alias Ecto.Multi
   alias Tiki.Repo
 
+  alias Tiki.Accounts.User
   alias Tiki.Teams.Team
+
+  @permission_service Application.compile_env(:tiki, :permission_service_module)
 
   @doc """
   Returns the list of teams.
@@ -109,8 +112,13 @@ defmodule Tiki.Teams do
 
   """
   def create_team(attrs \\ %{}, opts \\ []) do
-    member_ids = Keyword.get(opts, :members, [])
-    team = Team.changeset(%Team{}, attrs)
+    team = Team.admin_changeset(%Team{}, attrs)
+
+    # A Hive team's members come only from Hive.
+    member_ids =
+      if Ecto.Changeset.get_field(team, :membership_source) == :hive,
+        do: [],
+        else: Keyword.get(opts, :members, [])
 
     multi = Multi.insert(Multi.new(), :team, team)
 
@@ -152,10 +160,28 @@ defmodule Tiki.Teams do
   """
   def update_team(%Tiki.Accounts.Scope{} = scope, %Team{} = team, attrs) do
     with :ok <- Tiki.Policy.authorize(:team_update, scope.user, team) do
-      team
-      |> Team.changeset(attrs)
-      |> Repo.update()
+      # Only site admins may set the slug and member source: they decide who gets access.
+      if Tiki.Policy.authorize?(:team_admin, scope.user, team),
+        do: admin_update_team(team, attrs),
+        else: Repo.update(Team.changeset(team, attrs))
     end
+  end
+
+  # Changing where members come from deletes the local memberships: a `:hive`
+  # team's members come only from Hive, and a team moved back to `:local`
+  # starts with none.
+  defp admin_update_team(team, attrs) do
+    changeset = Team.admin_changeset(team, attrs)
+
+    Repo.transaction(fn ->
+      if Ecto.Changeset.changed?(changeset, :membership_source),
+        do: Repo.delete_all(from m in Membership, where: m.team_id == ^team.id)
+
+      case Repo.update(changeset) do
+        {:ok, team} -> team
+        {:error, changeset} -> Repo.rollback(changeset)
+      end
+    end)
   end
 
   @doc """
@@ -186,7 +212,7 @@ defmodule Tiki.Teams do
 
   """
   def change_team(%Team{} = team, attrs \\ %{}) do
-    Team.changeset(team, attrs)
+    Team.admin_changeset(team, attrs)
   end
 
   alias Tiki.Teams.Membership
@@ -312,38 +338,101 @@ defmodule Tiki.Teams do
   end
 
   @doc """
-  Returns all the teams that a user is member of.
+  Returns the user's roles in teams as `{team, role}`, sorted by team name:
+  local memberships on `:local` teams, and Hive roles on `:hive` teams. An
+  admin is also a member, so each team appears once, with the highest role.
 
-  ## Examples
-
-      iex> get_teams_for_user(123)
-      [%Team{}, ...]
-
+  Uses `user.team_roles` when loaded (`load_roles/1`), and the user's
+  memberships when preloaded (the session lookup preloads them).
   """
-  def get_teams_for_user(user_id) do
-    query =
-      from m in Team,
-        join: membership in assoc(m, :members),
-        where: membership.user_id == ^user_id
+  def roles(%User{team_roles: roles}) when is_list(roles), do: roles
+  def roles(%User{} = user), do: lookup_roles(user)
 
-    Repo.all(query)
+  defp lookup_roles(user) do
+    %{memberships: memberships} = Repo.preload(user, memberships: :team)
+
+    local =
+      for %{team: %Team{membership_source: :local} = team, role: role} <- memberships,
+          do: {team, role}
+
+    # `:admin` sorts before `:member`, so uniq_by keeps a team's highest role.
+    (local ++ hive_roles(user))
+    |> Enum.sort_by(fn {team, role} -> {String.downcase(team.name), role} end)
+    |> Enum.uniq_by(fn {team, _role} -> team.id end)
+  end
+
+  # Slugs only count for `:hive` teams; "*" means every Hive team.
+  defp hive_roles(user), do: user |> @permission_service.get_team_roles() |> hive_teams()
+
+  defp hive_teams([]), do: []
+
+  defp hive_teams(roles) do
+    slugs = for {slug, _role} <- roles, do: slug
+    query = where(Team, membership_source: :hive)
+
+    teams =
+      if("*" in slugs,
+        do: query,
+        else: where(query, [t], t.slug in ^slugs)
+      )
+      |> Repo.all()
+
+    for team <- teams,
+        {slug, role} <- roles,
+        slug in [team.slug, "*"],
+        do: {team, role}
   end
 
   @doc """
-  Returns all the team meberships for a given user
-
-  ## Examples
-
-      iex> get_memberships_for_user(123)
-      [%Membership{}, ...]
-
+  Puts the user's team roles in `user.team_roles`, so that policy checks during
+  the request don't look them up again. Done on admin pages only.
   """
-  def get_memberships_for_user(user_id) do
-    query =
-      from m in Membership,
-        where: m.user_id == ^user_id
+  def load_roles(%User{} = user), do: %{user | team_roles: lookup_roles(user)}
 
-    Repo.all(query)
+  @doc """
+  Drops cached Hive data for the user, so the next lookup asks Hive. Called on
+  login, so a change in Hive shows after logging in again.
+  """
+  def refresh_hive(%User{} = user), do: @permission_service.evict(user)
+
+  @doc """
+  Lists a team's members, from its source, as `%{user, kth_id, role,
+  membership}`: `user` is nil for Hive members without a Tiki account,
+  `membership` is nil for Hive members. Admins first, then by name.
+  """
+  def list_members(%Team{membership_source: :hive} = team), do: list_hive_members(team)
+
+  def list_members(%Team{} = team) do
+    members =
+      for m <- get_members_for_team(team.id),
+          do: %{user: m.user, kth_id: m.user.kth_id, role: m.role, membership: m}
+
+    {:ok, sort_members(members)}
+  end
+
+  @doc """
+  Lists who Hive gives access to for the team's slug, in the shape of
+  `list_members/1`. For a `:local` team this is a preview of switching it to
+  Hive.
+  """
+  def list_hive_members(%Team{slug: nil}), do: {:ok, []}
+
+  def list_hive_members(%Team{slug: slug}) do
+    with {:ok, members} <- @permission_service.list_team_members(slug) do
+      kth_ids = Enum.map(members, & &1.username)
+      users = Repo.all(from u in User, where: u.kth_id in ^kth_ids) |> Map.new(&{&1.kth_id, &1})
+
+      members =
+        for m <- members,
+            do: %{user: users[m.username], kth_id: m.username, role: m.role, membership: nil}
+
+      {:ok, sort_members(members)}
+    end
+  end
+
+  defp sort_members(members) do
+    # `:admin` sorts before `:member`.
+    Enum.sort_by(members, &{&1.role, (&1.user && &1.user.full_name) || &1.kth_id})
   end
 
   @doc """

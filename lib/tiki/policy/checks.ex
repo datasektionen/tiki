@@ -12,35 +12,25 @@ defmodule Tiki.Policy.Checks do
     |> Enum.any?(fn p -> p == permission end)
   end
 
+  # Team roles come from `Teams.roles/1`: local memberships on local teams,
+  # Hive on Hive teams.
+
   def any_team_role(%Accounts.Scope{user: user}, object, role),
     do: any_team_role(user, object, role)
 
-  def any_team_role(%Accounts.User{id: id}, _object, role) do
-    case Teams.get_memberships_for_user(id) do
-      [] -> false
-      teams when is_list(teams) -> Enum.any?(teams, &(&1.role == role))
-    end
+  def any_team_role(%Accounts.User{} = user, _object, role) do
+    user |> Teams.roles() |> Enum.any?(&match?({_team, ^role}, &1))
   end
 
   def team_role(%Accounts.Scope{user: user}, object, role), do: team_role(user, object, role)
 
-  def team_role(%Accounts.User{id: id}, %Teams.Team{id: team_id}, role) do
-    case Teams.get_members_for_team(team_id) do
-      [] ->
-        false
+  def team_role(%Accounts.User{} = user, %Teams.Team{id: team_id}, role),
+    do: has_team_role?(user, team_id, role)
 
-      members when is_list(members) ->
-        Enum.any?(members, &(&1.user_id == id && &1.role == role))
-    end
-  end
+  def team_role(%Accounts.User{} = user, %Events.Event{team_id: team_id}, role),
+    do: has_team_role?(user, team_id, role)
 
-  def team_role(%Accounts.User{id: id}, %Events.Event{team_id: team_id}, role) do
-    case Teams.get_members_for_team(team_id) do
-      [] ->
-        false
-
-      members when is_list(members) ->
-        Enum.any?(members, &(&1.user_id == id && &1.role == role))
-    end
+  defp has_team_role?(user, team_id, role) do
+    user |> Teams.roles() |> Enum.any?(&match?({%{id: ^team_id}, ^role}, &1))
   end
 end

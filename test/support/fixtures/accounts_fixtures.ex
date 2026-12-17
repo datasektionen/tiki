@@ -79,7 +79,7 @@ defmodule Tiki.AccountsFixtures do
   @doc """
   Creates a user via OIDC (with kth_id and confirmed).
   """
-  def oidc_user_fixture(attrs \\ %{}) do
+  def oidc_user_fixture(attrs \\ []) do
     kth_id = Keyword.get(attrs, :kth_id, "kthid#{System.unique_integer([:positive])}")
     email = Keyword.get(attrs, :email, "#{kth_id}@kth.se")
 
