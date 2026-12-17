@@ -56,7 +56,7 @@ defmodule Tiki.Events do
   end
 
   defp scope_events(query, scope) do
-    if Tiki.Policy.authorize?(:tiki_admin, scope), do: query, else: where(query, false)
+    if Tiki.Policy.authorize?(:tiki_view_all, scope), do: query, else: where(query, false)
   end
 
   defp scope_team_events(query, %Scope{team: %Team{} = team} = scope) do

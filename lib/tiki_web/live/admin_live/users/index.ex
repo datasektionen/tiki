@@ -104,7 +104,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
 
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
-    with :ok <- Tiki.Policy.authorize(:tiki_admin, socket.assigns.current_user) do
+    with :ok <- Tiki.Policy.authorize(:tiki_view_all, socket.assigns.current_user) do
       {:ok, socket}
     else
       {:error, :unauthorized} ->

@@ -31,7 +31,7 @@ defmodule Tiki.Accounts do
   end
 
   defp scope_users(query, scope) do
-    if Tiki.Policy.authorize?(:tiki_admin, scope), do: query, else: where(query, false)
+    if Tiki.Policy.authorize?(:tiki_view_all, scope), do: query, else: where(query, false)
   end
 
   defp filter_users(query, %{"q" => term}) when is_binary(term) and term != "" do
