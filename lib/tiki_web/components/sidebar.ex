@@ -20,7 +20,10 @@ defmodule TikiWeb.Component.Sidebar do
       />
     </div>
     <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-5">
-      <div :if={Policy.authorize?(:tiki_admin, @current_scope.user)} class="flex w-full flex-col py-4">
+      <div
+        :if={Policy.authorize?(:tiki_view_all, @current_scope.user)}
+        class="flex w-full flex-col py-4"
+      >
         <.admin_items active_tab={@active_tab} />
       </div>
     </nav>
@@ -42,7 +45,10 @@ defmodule TikiWeb.Component.Sidebar do
       <div class="flex w-full flex-col py-4">
         <.all_event_items active_tab={@active_tab} />
       </div>
-      <div :if={Policy.authorize?(:tiki_admin, @current_scope.user)} class="flex w-full flex-col py-4">
+      <div
+        :if={Policy.authorize?(:tiki_view_all, @current_scope.user)}
+        class="flex w-full flex-col py-4"
+      >
         <.admin_items active_tab={@active_tab} />
       </div>
     </nav>
@@ -67,7 +73,10 @@ defmodule TikiWeb.Component.Sidebar do
       <div class="flex w-full flex-col py-4">
         <.all_event_items active_tab={@active_tab} />
       </div>
-      <div :if={Policy.authorize?(:tiki_admin, @current_scope.user)} class="flex w-full flex-col py-4">
+      <div
+        :if={Policy.authorize?(:tiki_view_all, @current_scope.user)}
+        class="flex w-full flex-col py-4"
+      >
         <.admin_items active_tab={@active_tab} />
       </div>
     </nav>
@@ -323,7 +332,7 @@ defmodule TikiWeb.Component.Sidebar do
             </.link>
 
             <.link
-              :if={Tiki.Policy.authorize?(:tiki_admin, @current_user)}
+              :if={Tiki.Policy.authorize?(:tiki_view_all, @current_user)}
               navigate={~p"/admin/clear_team"}
             >
               <.menu_item class="hover:cursor-pointer">
