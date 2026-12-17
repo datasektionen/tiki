@@ -68,7 +68,7 @@ defmodule TikiWeb.Component.Sheet do
   defp sheet_overlay(assigns) do
     ~H"""
     <div
-      class={classes(["sheet-overlay bg-black/80 fixed inset-0 z-50 hidden", @class])}
+      class={classes(["sheet-overlay fixed inset-0 z-50 hidden bg-black/80", @class])}
       aria-hidden="true"
     >
     </div>
@@ -117,7 +117,7 @@ defmodule TikiWeb.Component.Sheet do
         role="sheet"
         class={
           classes([
-            "sheet-content-wrap bg-background fixed z-50 hidden shadow-lg transition",
+            "sheet-content-wrap fixed z-50 hidden bg-background shadow-lg transition",
             @variant_class,
             @class
           ])
@@ -133,7 +133,7 @@ defmodule TikiWeb.Component.Sheet do
           <% else %>
             <button
               type="button"
-              class="ring-offset-background rounded-xs absolute top-4 right-4 opacity-70 transition-opacity hover:opacity-100 focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:pointer-events-none"
+              class="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
               phx-click={JS.exec(@on_cancel, "phx-hide-sheet", to: "#" <> @id)}
             >
               <svg
@@ -142,7 +142,7 @@ defmodule TikiWeb.Component.Sheet do
                 viewBox="0 0 24 24"
                 stroke-width="1.5"
                 stroke="currentColor"
-                class="size-6 no-collapse h-4 w-4"
+                class="no-collapse size-4"
               >
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
               </svg>
@@ -172,7 +172,7 @@ defmodule TikiWeb.Component.Sheet do
 
   def sheet_title(assigns) do
     ~H"""
-    <h3 class={classes(["text-foreground text-lg font-semibold", @class])}>
+    <h3 class={classes(["text-lg font-semibold text-foreground", @class])}>
       {render_slot(@inner_block)}
     </h3>
     """
@@ -183,7 +183,7 @@ defmodule TikiWeb.Component.Sheet do
 
   def sheet_description(assigns) do
     ~H"""
-    <p class={classes(["text-muted-foreground text-sm", @class])}>
+    <p class={classes(["text-sm text-muted-foreground", @class])}>
       {render_slot(@inner_block)}
     </p>
     """

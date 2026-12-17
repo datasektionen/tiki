@@ -6,7 +6,7 @@
     <div class="hidden md:flex md:flex-1">
       <.link navigate={~p"/"} class="-m-1.5 p-1.5">
         <span class="sr-only">Tiki</span>
-        <div class="size-6 bg-primary [mask-image:url('/images/logo.svg')] [mask-repeat:no-repeat]" />
+        <div class="size-6 bg-primary mask-[url('/images/logo.svg')] mask-no-repeat" />
       </.link>
     </div>
     <div class="flex md:hidden">
@@ -14,7 +14,7 @@
         <.sheet_trigger target="sidebar-sheet">
           <button
             type="button"
-            class="text-foreground -m-2.5 inline-flex items-center justify-center rounded-md p-2.5"
+            class="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-foreground"
           >
             <span class="sr-only">
               {gettext("Open main menu")}
@@ -40,27 +40,27 @@
           <div class="flex items-center justify-between">
             <a href="#" class="-m-1.5 p-1.5">
               <span class="sr-only">Tiki</span>
-              <div class="min-w-8 size-6 bg-primary [mask-image:url('/images/logo.svg')] [mask-repeat:no-repeat]" />
+              <div class="size-6 min-w-8 bg-primary mask-[url('/images/logo.svg')] mask-no-repeat" />
             </a>
           </div>
           <div class="mt-6 flow-root">
-            <div class="divide-border -my-6 divide-y">
+            <div class="-my-6 divide-y divide-border">
               <div class="space-y-2 py-6">
                 <.link
                   navigate={~p"/events"}
-                  class="text-base/7 text-foreground -mx-3 block rounded-lg px-3 py-2 font-semibold hover:bg-accent"
+                  class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-foreground hover:bg-accent"
                 >
                   {gettext("Events")}
                 </.link>
                 <.link
                   navigate={~p"/about"}
-                  class="text-base/7 text-foreground -mx-3 block rounded-lg px-3 py-2 font-semibold hover:bg-accent"
+                  class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-foreground hover:bg-accent"
                 >
                   {gettext("About")}
                 </.link>
                 <.link
                   navigate={~p"/admin"}
-                  class="text-base/7 text-foreground -mx-3 block rounded-lg px-3 py-2 font-semibold hover:bg-accent"
+                  class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-foreground hover:bg-accent"
                 >
                   {gettext("Admin")}
                 </.link>
@@ -71,13 +71,13 @@
       </.sheet>
     </div>
     <div class="hidden md:flex md:gap-x-12">
-      <.link navigate={~p"/events"} class="text-sm/6 text-foreground font-semibold">
+      <.link navigate={~p"/events"} class="text-sm/6 font-semibold text-foreground">
         {gettext("Events")}
       </.link>
-      <.link navigate={~p"/about"} class="text-sm/6 text-foreground font-semibold">
+      <.link navigate={~p"/about"} class="text-sm/6 font-semibold text-foreground">
         {gettext("About")}
       </.link>
-      <.link navigate={~p"/admin"} class="text-sm/6 text-foreground font-semibold">
+      <.link navigate={~p"/admin"} class="text-sm/6 font-semibold text-foreground">
         {gettext("Admin")}
       </.link>
     </div>
@@ -85,20 +85,20 @@
       <.link
         :if={!@current_user}
         navigate={~p"/users/log_in?#{%{return_to: @current_path}}"}
-        class="text-sm/6 text-foreground font-semibold"
+        class="text-sm/6 font-semibold text-foreground"
       >
         {gettext("Log in")} <span aria-hidden="true">&rarr;</span>
       </.link>
 
       <.dropdown_menu :if={@current_user}>
         <.dropdown_menu_trigger>
-          <button class="text-sm/6 text-foreground flex flex-row items-center font-semibold">
-            <.icon name="hero-user-circle" class="mr-2 inline-block h-5 w-5" />
+          <button class="flex flex-row items-center text-sm/6 font-semibold text-foreground">
+            <.icon name="hero-user-circle" class="mr-2 inline-block size-5" />
             {@current_user.full_name || @current_user.email}
           </button>
         </.dropdown_menu_trigger>
         <.dropdown_menu_content side="bottom" align="end">
-          <.menu class="w-[17rem] top-0 left-full z-40">
+          <.menu class="top-0 left-full z-40 w-68">
             <.link navigate={~p"/account/tickets"}>
               <.menu_item class="font-semibold hover:cursor-pointer">
                 <span>{gettext("Your tickets")}</span>
@@ -108,7 +108,7 @@
             <.menu_separator />
             <.link navigate={~p"/account/settings"}>
               <.menu_item class="hover:cursor-pointer">
-                <.icon name="hero-user" class="mr-2 h-4 w-4" />
+                <.icon name="hero-user" class="mr-2 size-4" />
                 <span>{gettext("Account")}</span>
               </.menu_item>
             </.link>
@@ -116,7 +116,7 @@
 
             <.link href={~p"/account/log_out"} method="delete">
               <.menu_item class="hover:cursor-pointer">
-                <.icon name="hero-arrow-left-end-on-rectangle" class="mr-2 h-4 w-4" />
+                <.icon name="hero-arrow-left-end-on-rectangle" class="mr-2 size-4" />
                 <span>{gettext("Log out")}</span>
               </.menu_item>
             </.link>

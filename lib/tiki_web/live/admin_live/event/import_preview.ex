@@ -85,7 +85,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
         <.button id="create-button" phx-click="create" phx-disable-with={gettext("Creating...")}>
           {gettext("Create event")}
         </.button>
-        <p class="text-muted-foreground text-sm">{gettext("The event is created hidden.")}</p>
+        <p class="text-sm text-muted-foreground">{gettext("The event is created hidden.")}</p>
       </div>
     </div>
 
@@ -110,7 +110,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
     ~H"""
     <div
       id="import-warnings"
-      class="border-warning/50 bg-warning-background text-warning-foreground rounded-lg border p-4 text-sm"
+      class="rounded-lg border border-warning/50 bg-warning-background p-4 text-sm text-warning-foreground"
     >
       <p class="flex items-center gap-2 font-medium">
         <.icon name="hero-exclamation-triangle" class="size-4" />
@@ -141,13 +141,13 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
     assigns = assign(assigns, data: assigns.event.data)
 
     ~H"""
-    <section class="bg-card rounded-xl border p-6">
+    <section class="rounded-xl border bg-card p-6">
       <div class="flex items-start justify-between gap-4">
         <div class="min-w-0">
           <h2 class="text-2xl font-semibold tracking-tight">
             {translation(@data, "name", :primary)}
           </h2>
-          <p :if={translation(@data, "name", :secondary)} class="text-muted-foreground mt-1">
+          <p :if={translation(@data, "name", :secondary)} class="mt-1 text-muted-foreground">
             {translation(@data, "name", :secondary)}
           </p>
         </div>
@@ -163,7 +163,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
         </.button>
       </div>
 
-      <div class="text-muted-foreground mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
         <span class="inline-flex items-center gap-1.5">
           <.icon name="hero-calendar" class="size-4" />
           {format_time(@data["start_time"])}
@@ -203,7 +203,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
         title={gettext("Tickets")}
         subtitle={gettext("Click a batch, ticket type or release to see all its details.")}
       />
-      <p :if={@batches == []} class="text-muted-foreground text-sm">{gettext("No batches")}</p>
+      <p :if={@batches == []} class="text-sm text-muted-foreground">{gettext("No batches")}</p>
       <div class="flex flex-col gap-4">
         <.batch :for={batch <- @batches} batch={batch} ctx={@ctx} />
       </div>
@@ -266,7 +266,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
 
   defp stat(assigns) do
     ~H"""
-    <span class="bg-muted inline-flex items-baseline gap-1 rounded-md px-3 py-1.5 text-sm">
+    <span class="inline-flex items-baseline gap-1 rounded-md bg-muted px-3 py-1.5 text-sm">
       <span class="font-semibold tabular-nums">{@count}</span>
       <span class="text-muted-foreground">{@label}</span>
     </span>
@@ -280,7 +280,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
     ~H"""
     <div class="mb-4">
       <h2 class="text-lg font-semibold">{@title}</h2>
-      <p :if={@subtitle} class="text-muted-foreground text-sm">{@subtitle}</p>
+      <p :if={@subtitle} class="text-sm text-muted-foreground">{@subtitle}</p>
     </div>
     """
   end
@@ -299,7 +299,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
       )
 
     ~H"""
-    <div class="bg-muted/40 rounded-lg border">
+    <div class="rounded-lg border bg-muted/40">
       <.row path={@batch.path} icon={kind_icon(:batch)} ctx={@ctx} class="rounded-t-lg">
         <span class="font-semibold">{translation(@data, "name", :primary)}</span>
         <:aside :if={@data["max_size"]}>
@@ -308,7 +308,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
       </.row>
 
       <div class="flex flex-col gap-2 px-3 pb-3">
-        <div :if={@items != []} class="bg-background divide-y rounded-md border">
+        <div :if={@items != []} class="divide-y rounded-md border bg-background">
           <.batch_item :for={item <- @items} item={item} ctx={@ctx} />
         </div>
 
@@ -331,7 +331,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
         :if={@data["restricted"]}
         text={FieldLabels.label(TicketType, :restricted)}
       >
-        <.icon name="hero-lock-closed" class="text-muted-foreground size-3.5 shrink-0" />
+        <.icon name="hero-lock-closed" class="size-3.5 shrink-0 text-muted-foreground" />
       </.hint>
       <:aside>
         <.hint
@@ -352,7 +352,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
             {title(form)}
           </.badge>
         </.hint>
-        <span class="text-foreground w-20 text-right font-medium tabular-nums">
+        <span class="w-20 text-right font-medium text-foreground tabular-nums">
           {@data["price"]} kr
         </span>
       </:aside>
@@ -391,10 +391,10 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
         @class
       ]}
     >
-      <.icon name={@icon} class="text-muted-foreground size-4 shrink-0" />
+      <.icon name={@icon} class="size-4 shrink-0 text-muted-foreground" />
       <span class="flex min-w-0 items-center gap-2">{render_slot(@inner_block)}</span>
       <.warning_dot :if={has_warning?(@path, @ctx)} />
-      <span class="text-muted-foreground ml-auto flex shrink-0 items-center gap-2">
+      <span class="ml-auto flex shrink-0 items-center gap-2 text-muted-foreground">
         {render_slot(@aside)}
       </span>
     </button>
@@ -404,7 +404,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
   attr :code, :string, required: true
 
   defp code_chip(assigns) do
-    ~H|<code class="bg-muted font-mono rounded px-1.5 py-0.5 text-xs">{@code}</code>|
+    ~H|<code class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{@code}</code>|
   end
 
   attr :class, :string, default: nil
@@ -412,7 +412,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
   defp warning_dot(assigns) do
     ~H"""
     <span
-      class={["size-2 bg-warning inline-block shrink-0 rounded-full", @class]}
+      class={["inline-block size-2 shrink-0 rounded-full bg-warning", @class]}
       title={gettext("Has warnings")}
     />
     """
@@ -425,7 +425,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
     ~H"""
     <div class="flex flex-col gap-4 pr-6">
       <div class="border-b pb-4">
-        <p class="text-muted-foreground flex items-center gap-1.5 text-xs font-medium tracking-wide">
+        <p class="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground">
           <.icon name={kind_icon(@item.kind)} class="size-3.5" />
           {kind_label(@item.kind)}
         </p>
@@ -469,11 +469,11 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
     <.detail_section :if={@rows != []} title={gettext("Settings")}>
       <dl class="divide-y border-t text-sm last:border-b">
         <div :for={key <- @rows} class="grid grid-cols-5 gap-4 py-3">
-          <dt class="text-muted-foreground col-span-2">{FieldLabels.label(@item.schema, key)}</dt>
+          <dt class="col-span-2 text-muted-foreground">{FieldLabels.label(@item.schema, key)}</dt>
           <dd class="col-span-3 min-w-0">
             <div
               :for={{k, i} <- Enum.with_index(row_keys(key, @keys))}
-              class={i > 0 && "text-muted-foreground mt-0.5"}
+              class={i > 0 && "mt-0.5 text-muted-foreground"}
             >
               <.value
                 field={key}
@@ -485,9 +485,9 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
             </div>
             <p
               :if={@ctx.warnings["#{@item.path}.#{key}"]}
-              class="text-warning mt-1 flex items-start gap-1 text-xs"
+              class="mt-1 flex items-start gap-1 text-xs text-warning"
             >
-              <.icon name="hero-exclamation-triangle" class="size-3.5 mt-px shrink-0" />
+              <.icon name="hero-exclamation-triangle" class="mt-px size-3.5 shrink-0" />
               {@ctx.warnings["#{@item.path}.#{key}"]}
             </p>
           </dd>
@@ -503,13 +503,13 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
   defp text_block(assigns) do
     ~H"""
     <div class="mb-3 last:mb-0">
-      <p class="text-muted-foreground mb-1 text-xs">{@label}</p>
+      <p class="mb-1 text-xs text-muted-foreground">{@label}</p>
       <p
         :if={@text not in [nil, ""]}
-        class="whitespace-pre-wrap break-words text-sm leading-relaxed"
+        class="text-sm/relaxed wrap-break-word whitespace-pre-wrap"
         phx-no-format
       >{@text}</p>
-      <p :if={@text in [nil, ""]} class="text-muted-foreground text-sm">—</p>
+      <p :if={@text in [nil, ""]} class="text-sm text-muted-foreground">—</p>
     </div>
     """
   end
@@ -530,14 +530,14 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
 
     ~H"""
     <.detail_section title={gettext("Questions")}>
-      <p :if={@questions == []} class="text-muted-foreground text-sm">{gettext("No questions")}</p>
+      <p :if={@questions == []} class="text-sm text-muted-foreground">{gettext("No questions")}</p>
       <ol class="divide-y rounded-lg border">
         <.question :for={{q, i} <- Enum.with_index(@questions, 1)} question={q} number={i} />
       </ol>
     </.detail_section>
 
     <.detail_section title={gettext("Used by")}>
-      <p :if={@used_by == []} class="text-muted-foreground text-sm">{gettext("No ticket types")}</p>
+      <p :if={@used_by == []} class="text-sm text-muted-foreground">{gettext("No ticket types")}</p>
       <ul class="flex flex-col gap-1 text-sm">
         <li :for={item <- @used_by}>
           <.item_link path={item.path} label={title(item)} icon={kind_icon(item.kind)} />
@@ -566,7 +566,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
   defp question(assigns) do
     ~H"""
     <li class="flex items-start gap-3 p-4 text-sm">
-      <span class="text-muted-foreground w-5 shrink-0 tabular-nums">{@number}.</span>
+      <span class="w-5 shrink-0 text-muted-foreground tabular-nums">{@number}.</span>
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
           <span class="font-medium">{translation(@question, "name", :primary)}</span>
@@ -593,7 +593,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
           phx-no-format
         >{translation(@question, "description", lang)}</p>
         <ul :if={@question["options"] not in [nil, []]} class="mt-2 flex flex-wrap gap-1.5">
-          <li :for={option <- @question["options"]} class="bg-muted rounded px-2 py-0.5 text-xs">
+          <li :for={option <- @question["options"]} class="rounded bg-muted px-2 py-0.5 text-xs">
             {translation(option, "label", :primary)}
             <span :if={translation(option, "label", :secondary)} class="text-muted-foreground">
               / {translation(option, "label", :secondary)}
@@ -665,7 +665,7 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
 
     ~H"""
     <img :if={@src} src={@src} alt="" class="mb-2 max-h-40 rounded-md border" />
-    <span class="text-muted-foreground break-all text-xs">{@value}</span>
+    <span class="text-xs break-all text-muted-foreground">{@value}</span>
     """
   end
 
@@ -687,8 +687,8 @@ defmodule TikiWeb.AdminLive.Event.ImportPreview do
       phx-click="select"
       phx-value-path={@path}
     >
-      <.icon :if={@icon} name={@icon} class="text-muted-foreground size-4 mr-1 align-text-bottom" />
-      {@label}<.icon name="hero-arrow-right" class="size-3 ml-1 align-baseline" />
+      <.icon :if={@icon} name={@icon} class="mr-1 size-4 align-text-bottom text-muted-foreground" />
+      {@label}<.icon name="hero-arrow-right" class="ml-1 size-3 align-baseline" />
     </button>
     """
   end

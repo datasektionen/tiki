@@ -63,7 +63,7 @@ defmodule TikiWeb.Component.AttendeeForm do
 
       <%!-- Required on every form that collects personal data, by the chapter's
       information handling policy (§3.1): who to contact, and a link to the policy. --%>
-      <p id="privacy-notice" class="text-muted-foreground text-sm sm:col-span-6">
+      <p id="privacy-notice" class="text-sm text-muted-foreground sm:col-span-6">
         {gettext("Information collected in this form is processed in accordance with the chapter's")}
         <a href={@policy_url} target="_blank" class="underline">
           {gettext("information handling policy")}</a>. {gettext(

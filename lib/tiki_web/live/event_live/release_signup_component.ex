@@ -9,8 +9,8 @@ defmodule TikiWeb.EventLive.ReleaseSignupComponent do
   def render(assigns) do
     ~H"""
     <div class="flex flex-col">
-      <div class="bg-accent rounded-xl">
-        <div class="flex flex-col gap-2 px-4 py-4">
+      <div class="rounded-xl bg-accent">
+        <div class="flex flex-col gap-2 p-4">
           <div>
             <.badge variant="outline">
               {gettext("Status:")} {signup_status_label(@signup)}
@@ -19,9 +19,9 @@ defmodule TikiWeb.EventLive.ReleaseSignupComponent do
                 <.tooltip_content
                   id={@signup.id <> "tooltip"}
                   side="right"
-                  class="max-w-64 size-fit z-20 w-max whitespace-normal text-sm font-normal"
+                  class="z-20 size-fit w-max max-w-64 text-sm font-normal whitespace-normal"
                 >
-                  <div class="size-max max-w-64 w-full w-fit whitespace-pre-line" phx-no-format>{signup_status_description(@signup)}</div>
+                  <div class="size-max w-full max-w-64 whitespace-pre-line" phx-no-format>{signup_status_description(@signup)}</div>
                 </.tooltip_content>
               </.tooltip>
             </.badge>
@@ -33,7 +33,7 @@ defmodule TikiWeb.EventLive.ReleaseSignupComponent do
             </li>
           </ul>
 
-          <p class="text-muted-foreground flex flex-row text-sm">
+          <p class="flex flex-row text-sm text-muted-foreground">
             {gettext("Draw at %{time}",
               time: time_to_string(lottery_end(@release), format: :short)
             )}

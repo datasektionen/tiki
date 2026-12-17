@@ -20,49 +20,49 @@ defmodule TikiWeb.OrderLive.Ticket do
 
           <div class="flex flex-col gap-4 sm:flex-row sm:gap-8">
             <div class="flex flex-col gap-2">
-              <h2 class="text-foreground text-xl font-semibold tracking-tight">
+              <h2 class="text-xl font-semibold tracking-tight text-foreground">
                 {gettext("Your ticket to %{event}",
                   event: Localizer.localize(@ticket.ticket_type.ticket_batch.event).name
                 )}
               </h2>
-              <h3 class="text-foreground mb-1">
+              <h3 class="mb-1 text-foreground">
                 {Localizer.localize(@ticket.ticket_type).name}
               </h3>
-              <p class="text-muted-foreground flex flex-row items-center gap-1 text-sm">
-                <.icon name="hero-map-pin" class="text-muted-foreground size-4" />
+              <p class="flex flex-row items-center gap-1 text-sm text-muted-foreground">
+                <.icon name="hero-map-pin" class="size-4 text-muted-foreground" />
 
                 {@ticket.ticket_type.ticket_batch.event.location}
               </p>
               <p
                 :if={@ticket.ticket_type.start_time}
-                class="text-muted-foreground flex flex-row items-center gap-1 text-sm"
+                class="flex flex-row items-center gap-1 text-sm text-muted-foreground"
               >
-                <.icon name="hero-calendar" class="text-muted-foreground size-4" />
+                <.icon name="hero-calendar" class="size-4 text-muted-foreground" />
                 <time datetime={@ticket.ticket_type.start_time}>
                   {time_to_string(@ticket.ticket_type.start_time, format: :short)}
                 </time>
               </p>
-              <p class="text-muted-foreground text-sm">
+              <p class="text-sm text-muted-foreground">
                 {Localizer.localize(@ticket.ticket_type).description}
               </p>
             </div>
           </div>
         </div>
 
-        <h2 class="text-foreground text-base/7 mt-8 font-semibold">
+        <h2 class="mt-8 text-base/7 font-semibold text-foreground">
           {gettext("Ticket information")}
         </h2>
-        <hr role="presentation" class="border-border mt-4 w-full border-t" />
+        <hr role="presentation" class="mt-4 w-full border-t border-border" />
         <%= if @ticket.form_response do %>
           <dl
             id="ticket-information"
-            class="text-sm/6 grid grid-cols-1 sm:grid-cols-[min(50%,theme(spacing.80))_auto] sm:text-sm/6"
+            class="grid grid-cols-1 text-sm/6 sm:grid-cols-[min(50%,--spacing(80))_auto] sm:text-sm/6"
           >
             <%= for {label, value} <- information_rows(@ticket.form_response) do %>
-              <dt class="border-border text-muted-foreground col-start-1 border-t pt-3 first:border-none sm:py-3">
+              <dt class="col-start-1 border-t border-border pt-3 text-muted-foreground first:border-none sm:py-3">
                 {label}
               </dt>
-              <dd class="text-foreground pt-1 pb-3 sm:border-border sm:[&amp;:nth-child(2)]:border-none sm:border-t sm:py-3">
+              <dd class="sm:[&amp;:nth-child(2)]:border-none pt-1 pb-3 text-foreground sm:border-t sm:border-border sm:py-3">
                 {value}
               </dd>
             <% end %>
@@ -73,7 +73,7 @@ defmodule TikiWeb.OrderLive.Ticket do
             id="ticket-information-missing"
             class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
           >
-            <p class="text-error flex items-center gap-2 text-sm font-medium">
+            <p class="flex items-center gap-2 text-sm font-medium text-error">
               <.icon name="hero-exclamation-triangle" />
               {(@details_required &&
                   gettext("You need to fill in attendance information for this ticket")) ||

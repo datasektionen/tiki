@@ -56,11 +56,11 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
             <.card_title class="text-sm/6 font-medium">
               {gettext("Total events")}
             </.card_title>
-            <.icon name="hero-calendar" class="text-muted-foreground h-4 w-4" />
+            <.icon name="hero-calendar" class="size-4 text-muted-foreground" />
           </.card_header>
           <.card_content>
             <div class="text-2xl font-bold">{@stats.total_events}</div>
-            <p class="text-muted-foreground text-xs">
+            <p class="text-xs text-muted-foreground">
               +{@stats.total_events - @stats.last_month.total_events} {gettext("from last month")}
             </p>
           </.card_content>
@@ -70,11 +70,11 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
             <.card_title class="text-sm/6 font-medium">
               {gettext("Tickets sold")}
             </.card_title>
-            <.icon name="hero-ticket" class="text-muted-foreground h-4 w-4" />
+            <.icon name="hero-ticket" class="size-4 text-muted-foreground" />
           </.card_header>
           <.card_content>
             <div class="text-2xl font-bold">{@stats.tickets_sold}</div>
-            <p class="text-muted-foreground text-xs">
+            <p class="text-xs text-muted-foreground">
               +{Decimal.sub(@stats.tickets_sold, @stats.last_month.tickets_sold)} {gettext(
                 "from last month"
               )}
@@ -86,13 +86,13 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
             <.card_title class="text-sm/6 font-medium">
               {gettext("Tickets sold per event")}
             </.card_title>
-            <.icon name="hero-banknotes" class="text-muted-foreground h-4 w-4" />
+            <.icon name="hero-banknotes" class="size-4 text-muted-foreground" />
           </.card_header>
           <.card_content>
             <div class="text-2xl font-bold">
               {sold_per_event(@stats)}
             </div>
-            <p class="text-muted-foreground text-xs">
+            <p class="text-xs text-muted-foreground">
               +{sold_per_event(@stats)
               |> Decimal.sub(sold_per_event(@stats.last_month))
               |> Decimal.round(0, :down)} {gettext("from last month")}
@@ -104,11 +104,11 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
             <.card_title class="text-sm/6 font-medium">
               {gettext("Total sales")}
             </.card_title>
-            <.icon name="hero-ticket" class="text-muted-foreground h-4 w-4" />
+            <.icon name="hero-ticket" class="size-4 text-muted-foreground" />
           </.card_header>
           <.card_content>
             <div class="text-2xl font-bold">{format_sek(@stats.total_sales)}</div>
-            <p class="text-muted-foreground text-xs">
+            <p class="text-xs text-muted-foreground">
               +{(@stats.total_sales - @stats.last_month.total_sales) |> format_sek()} {gettext(
                 "from last month"
               )}
@@ -131,7 +131,7 @@ defmodule TikiWeb.AdminLive.Dashboard.Index do
 
               <.button navigate={~p"/admin/events/new"} variant="outline" size="icon">
                 <span class="sr-only">{gettext("New event")}</span>
-                <.icon name="hero-plus-mini" class="h-4 w-4" />
+                <.icon name="hero-plus-mini" class="size-4" />
               </.button>
             </div>
           </.card_header>

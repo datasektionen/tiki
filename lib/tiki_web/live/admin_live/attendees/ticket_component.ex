@@ -89,11 +89,11 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
     ~H"""
     <div class="flex flex-col gap-8">
       <header class="pr-8">
-        <h2 class="text-foreground text-lg font-semibold">
+        <h2 class="text-lg font-semibold text-foreground">
           {(@ticket.form_response && @ticket.form_response.attendee_name) ||
             @order.user.full_name}
         </h2>
-        <p class="text-muted-foreground text-sm">
+        <p class="text-sm text-muted-foreground">
           {(@ticket.form_response && @ticket.form_response.attendee_email) || @order.user.email}
         </p>
       </header>
@@ -103,7 +103,7 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
           <a
             href={~p"/tickets/#{@ticket}"}
             target="_blank"
-            class="text-muted-foreground inline-flex items-center gap-1 text-sm hover:text-foreground hover:underline"
+            class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
           >
             {gettext("View ticket")}
             <.icon name="hero-arrow-top-right-on-square-mini" class="size-4" />
@@ -122,7 +122,7 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
             </.link>
             <button
               type="button"
-              class="text-muted-foreground inline-flex items-center gap-x-1.5 hover:text-foreground hover:underline"
+              class="inline-flex items-center gap-x-1.5 text-muted-foreground hover:text-foreground hover:underline"
               phx-click={show_modal("change-ticket-type-dialog")}
             >
               <.icon name="hero-pencil" class="size-3" />
@@ -131,7 +131,7 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
           </div>
         </.field>
         <.field name={gettext("Checked in")}>
-          <span :if={@ticket.checked_in_at} class="text-success inline-flex items-center gap-1.5">
+          <span :if={@ticket.checked_in_at} class="inline-flex items-center gap-1.5 text-success">
             <.icon name="hero-check-circle-mini" class="size-4" />
             {time_to_string(@ticket.checked_in_at, format: :short)}
           </span>
@@ -261,11 +261,11 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
   defp section(assigns) do
     ~H"""
     <section>
-      <div class="border-border flex items-center justify-between border-b pb-2">
-        <h3 class="text-foreground text-sm font-semibold">{@title}</h3>
+      <div class="flex items-center justify-between border-b border-border pb-2">
+        <h3 class="text-sm font-semibold text-foreground">{@title}</h3>
         {render_slot(@action)}
       </div>
-      <dl class="divide-border divide-y">{render_slot(@inner_block)}</dl>
+      <dl class="divide-y divide-border">{render_slot(@inner_block)}</dl>
     </section>
     """
   end
@@ -277,7 +277,7 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
     ~H"""
     <div class="grid grid-cols-3 gap-4 py-3.5 text-sm">
       <dt class="text-muted-foreground">{@name}</dt>
-      <dd class="text-foreground col-span-2 min-w-0 break-words">{render_slot(@inner_block)}</dd>
+      <dd class="col-span-2 min-w-0 wrap-break-word text-foreground">{render_slot(@inner_block)}</dd>
     </div>
     """
   end
@@ -288,7 +288,7 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
     ~H"""
     <.field name={gettext("Payment")}>
       <div>Stripe</div>
-      <div class="text-muted-foreground font-mono text-xs">{@checkout.payment_intent_id}</div>
+      <div class="font-mono text-xs text-muted-foreground">{@checkout.payment_intent_id}</div>
     </.field>
     <.field name={gettext("Card")}>
       <.async_result :let={payment_method} assign={@payment_method}>
@@ -314,7 +314,7 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
     ~H"""
     <.field name={gettext("Payment")}>
       <div>Swish</div>
-      <div class="text-muted-foreground font-mono text-xs">{@checkout.swish_id}</div>
+      <div class="font-mono text-xs text-muted-foreground">{@checkout.swish_id}</div>
     </.field>
     <.field name={gettext("Swish number")}>
       <.async_result :let={payment_method} assign={@payment_method}>

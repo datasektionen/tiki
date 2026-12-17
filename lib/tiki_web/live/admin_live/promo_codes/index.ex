@@ -219,11 +219,11 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
   defp batch_node(assigns) do
     ~H"""
     <div id={"promo-code-batch-#{@node.batch.id}"} class="flex flex-col">
-      <div class="text-muted-foreground inline-flex items-center gap-2 py-1 text-sm">
+      <div class="inline-flex items-center gap-2 py-1 text-sm text-muted-foreground">
         <.icon name="hero-rectangle-stack" class="size-4" />
         {@node.batch.name}
       </div>
-      <div class="border-border ml-2 flex flex-col border-l pl-4">
+      <div class="ml-2 flex flex-col border-l border-border pl-4">
         <div
           :for={tt <- @node.batch.ticket_types}
           class="flex items-center gap-3 py-1.5 text-sm"
@@ -235,7 +235,7 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
               name="promo_code[ticket_type_ids][]"
               value={tt.id}
               checked={tt.id in @selected_ids}
-              class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
+              class="size-4 rounded-sm border-primary bg-background text-primary shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
             />
             <span>{Localizer.localize(tt).name}</span>
             <span class="text-muted-foreground">{tt.price} kr</span>
@@ -246,7 +246,7 @@ defmodule TikiWeb.AdminLive.PromoCodes.Index do
             id={"promo-code-tt-warning-trigger-#{tt.id}"}
             class="flex items-center"
           >
-            <.icon name="hero-exclamation-triangle" class="text-warning size-4" />
+            <.icon name="hero-exclamation-triangle" class="size-4 text-warning" />
             <span class="sr-only">{gettext("Visible to everyone")}</span>
             <.tooltip_content
               id={"promo-code-tt-warning-#{tt.id}"}

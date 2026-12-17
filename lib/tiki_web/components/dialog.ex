@@ -55,11 +55,11 @@ defmodule TikiWeb.Component.Dialog do
       phx-mounted={@show && show_modal(@id)}
       phx-remove={hide_modal(@id)}
       data-cancel={JS.exec(@on_cancel, "phx-remove")}
-      class="group/dialog z-60 relative hidden"
+      class="group/dialog relative z-60 hidden"
     >
       <div
         id={"#{@id}-bg"}
-        class="bg-black/80 fixed inset-0 transition-opacity group-data-[state=closed]/dialog:animate-out group-data-[state=closed]/dialog:fade-out-0 group-data-[state=open]/dialog:animate-in group-data-[state=open]/dialog:fade-in-0"
+        class="fixed inset-0 bg-black/80 transition-opacity group-data-[state=closed]/dialog:animate-out group-data-[state=closed]/dialog:fade-out-0 group-data-[state=open]/dialog:animate-in group-data-[state=open]/dialog:fade-in-0"
         aria-hidden="true"
       />
       <div class="fixed inset-0 overflow-y-auto" role="dialog" aria-modal="true" tabindex="0">
@@ -75,7 +75,7 @@ defmodule TikiWeb.Component.Dialog do
               id={"#{@id}-content"}
               class={
                 classes([
-                  "bg-background z-60 grid w-full max-w-xl gap-4 border p-6 shadow-lg duration-200 group-data-[state=closed]/dialog:animate-out group-data-[state=closed]/dialog:fade-out-0 group-data-[state=closed]/dialog:zoom-out-95 group-data-[state=open]/dialog:animate-in group-data-[state=open]/dialog:fade-in-0 group-data-[state=open]/dialog:zoom-in-95 sm:rounded-lg",
+                  "z-60 grid w-full max-w-xl gap-4 border bg-background p-6 shadow-lg duration-200 group-data-[state=closed]/dialog:animate-out group-data-[state=closed]/dialog:fade-out-0 group-data-[state=closed]/dialog:zoom-out-95 group-data-[state=open]/dialog:animate-in group-data-[state=open]/dialog:fade-in-0 group-data-[state=open]/dialog:zoom-in-95 sm:rounded-lg",
                   @class
                 ])
               }
@@ -95,7 +95,7 @@ defmodule TikiWeb.Component.Dialog do
     ~H"""
     <button
       type="button"
-      class="rounded-xs ring-offset-background absolute top-4 right-4 opacity-70 transition-opacity group-data-[state=open]/dialog:bg-accent group-data-[state=open]/dialog:text-muted-foreground hover:opacity-100 focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:pointer-events-none"
+      class="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity group-data-[state=open]/dialog:bg-accent group-data-[state=open]/dialog:text-muted-foreground hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
       phx-click={JS.exec("data-cancel", to: "##{@id}")}
       data-confirm={gettext("Are you sure?")}
     >
@@ -105,7 +105,7 @@ defmodule TikiWeb.Component.Dialog do
         viewBox="0 0 24 24"
         stroke-width="1.5"
         stroke="currentColor"
-        class="h-5 w-5"
+        class="size-5"
       >
         <path d="M18 6 6 18"></path>
         <path d="m6 6 12 12"></path>
@@ -119,7 +119,7 @@ defmodule TikiWeb.Component.Dialog do
     ~H"""
     <button
       type="button"
-      class="rounded-xs ring-offset-background absolute top-4 right-4 opacity-70 transition-opacity group-data-[state=open]/dialog:bg-accent group-data-[state=open]/dialog:text-muted-foreground hover:opacity-100 focus:ring-ring focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:pointer-events-none"
+      class="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity group-data-[state=open]/dialog:bg-accent group-data-[state=open]/dialog:text-muted-foreground hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
       phx-click={JS.exec("data-cancel", to: "##{@id}")}
     >
       <svg
@@ -128,7 +128,7 @@ defmodule TikiWeb.Component.Dialog do
         viewBox="0 0 24 24"
         stroke-width="1.5"
         stroke="currentColor"
-        class="h-5 w-5"
+        class="size-5"
       >
         <path d="M18 6 6 18"></path>
         <path d="m6 6 12 12"></path>
@@ -154,7 +154,7 @@ defmodule TikiWeb.Component.Dialog do
 
   def dialog_title(assigns) do
     ~H"""
-    <h3 class={classes(["text-lg font-semibold leading-none tracking-tight", @class])}>
+    <h3 class={classes(["text-lg leading-none font-semibold tracking-tight", @class])}>
       {render_slot(@inner_block)}
     </h3>
     """
@@ -165,7 +165,7 @@ defmodule TikiWeb.Component.Dialog do
 
   def dialog_description(assigns) do
     ~H"""
-    <p class={classes(["text-muted-foreground text-sm", @class])}>
+    <p class={classes(["text-sm text-muted-foreground", @class])}>
       {render_slot(@inner_block)}
     </p>
     """

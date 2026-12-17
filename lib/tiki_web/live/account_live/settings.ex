@@ -44,7 +44,7 @@ defmodule TikiWeb.AccountLive.Settings do
           <.link navigate={~p"/oidcc/authorize/return?return_to=#{~p"/account/settings"}&link=true"}>
             <.button phx-disable-with={gettext("Linking...")}>
               {gettext("Link KTH-id")}
-              <.icon name="hero-arrow-top-right-on-square" class="size-4 ml-1.5" />
+              <.icon name="hero-arrow-top-right-on-square" class="ml-1.5 size-4" />
             </.button>
           </.link>
         </:actions>

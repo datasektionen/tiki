@@ -13,7 +13,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
         <.card_title class="sm:col-span-6">
           {gettext("Form answers")}
         </.card_title>
-        <p class="text-muted-foreground text-sm">
+        <p class="text-sm text-muted-foreground">
           {gettext(
             "Summary of all form answers, just select the form you are interested in. If you wish to export the data to a csv file, click the export button."
           )}
@@ -35,7 +35,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
     <p
       id="anonymization-notice"
       data-anonymized={@anonymized}
-      class="text-muted-foreground mt-4 flex items-center gap-2 text-sm"
+      class="mt-4 flex items-center gap-2 text-sm text-muted-foreground"
     >
       <.icon name="hero-shield-check" class="size-4 shrink-0" />
       {if @anonymized,
@@ -45,12 +45,12 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
     <div class="mt-4 flex flex-col gap-4 lg:mt-8">
       <div
         :if={@forms != []}
-        class="bg-muted text-muted-foreground hidden h-10 items-center justify-center rounded-md p-1 lg:inline-flex xl:max-w-2xl"
+        class="hidden h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground lg:inline-flex xl:max-w-2xl"
       >
         <button
           :for={form <- @forms}
           class={[
-            "rounded-xs ring-offset-background flex inline-flex w-full flex-row items-center justify-center justify-evenly gap-2 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-all focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+            "inline-flex w-full flex-row items-center justify-evenly gap-2 rounded-xs px-3 py-1.5 text-sm font-medium whitespace-nowrap ring-offset-background transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
             @form.id == form.id && "bg-background text-foreground shadow-xs"
           ]}
           phx-click={JS.push("set_form", value: %{form_id: form.id})}
@@ -60,7 +60,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
       </div>
 
       <div :if={@forms != []} class="flex flex-col gap-2 lg:hidden">
-        <p class="text-foreground text-sm font-medium">{gettext("Form")}</p>
+        <p class="text-sm font-medium text-foreground">{gettext("Form")}</p>
         <.form for={%{}} phx-change="set_form" id="form-select-form">
           <.select
             :let={select}
@@ -82,7 +82,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
         </.form>
       </div>
 
-      <p :if={@forms == []} id="no-forms" class="text-muted-foreground text-sm">
+      <p :if={@forms == []} id="no-forms" class="text-sm text-muted-foreground">
         {gettext("This event has no forms.")}
       </p>
 
@@ -92,7 +92,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
         id={"question-#{question.id}"}
         class="rounded-lg border p-4 text-sm"
       >
-        <span class=" font-semibold">{Tiki.Forms.Question.display_name(question)}</span>
+        <span class="font-semibold">{Tiki.Forms.Question.display_name(question)}</span>
         <div class="mt-2 flex max-h-64 flex-col divide-y overflow-y-auto border-t pt-2">
           <%= if @response_counts[question.id] do %>
             <.answer_row
@@ -104,7 +104,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
             <p
               :if={length(@response_counts[question.id]) > @shown_answers}
               id={"more-answers-#{question.id}"}
-              class="text-muted-foreground pt-2"
+              class="pt-2 text-muted-foreground"
             >
               {ngettext(
                 "+ 1 more answer",
@@ -213,7 +213,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
 
   defp answer_count(assigns) do
     ~H"""
-    <div class="min-w-6 min-h-6 bg-accent flex items-center justify-center rounded-full font-medium">
+    <div class="flex min-h-6 min-w-6 items-center justify-center rounded-full bg-accent font-medium">
       {@count}
     </div>
     """

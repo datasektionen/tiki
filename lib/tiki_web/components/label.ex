@@ -18,7 +18,7 @@ defmodule TikiWeb.Component.Label do
     <label
       class={
         classes([
-          "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+          "text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
           @class
         ])
       }

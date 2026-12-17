@@ -85,13 +85,13 @@ defmodule TikiWeb.AdminLive.Event.Index do
             <.menu class="w-48">
               <.link navigate={~p"/admin/events/new"}>
                 <.menu_item>
-                  <.icon name="hero-plus-circle" class="size-4 mr-2" />
+                  <.icon name="hero-plus-circle" class="mr-2 size-4" />
                   {gettext("New event")}
                 </.menu_item>
               </.link>
               <.link navigate={~p"/admin/events/import"}>
                 <.menu_item>
-                  <.icon name="hero-arrow-down-tray" class="size-4 mr-2" />{gettext("Import event")}
+                  <.icon name="hero-arrow-down-tray" class="mr-2 size-4" />{gettext("Import event")}
                 </.menu_item>
               </.link>
             </.menu>
@@ -102,7 +102,7 @@ defmodule TikiWeb.AdminLive.Event.Index do
       <p
         id="event-count"
         data-count={@page.total_count}
-        class="text-muted-foreground -mb-2 text-xs sm:col-span-6"
+        class="-mb-2 text-xs text-muted-foreground sm:col-span-6"
       >
         {ngettext("1 event", "%{formatted} events", @page.total_count,
           formatted: format_number(@page.total_count)

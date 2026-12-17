@@ -33,16 +33,16 @@ defmodule TikiWeb.Component.QuestionInput do
       <.answer_input question={@question} field={@field} />
       <p
         :if={@question.description not in [nil, ""]}
-        class="text-muted-foreground mt-2 text-sm"
+        class="mt-2 text-sm text-muted-foreground"
       >
         {@question.description}
       </p>
       <p
         :if={@question.sensitive}
         id={"question-#{@question.id}-purpose"}
-        class="text-muted-foreground mt-2 flex items-start gap-1.5 text-sm"
+        class="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground"
       >
-        <.icon name="hero-shield-check" class="size-4 mt-0.5 shrink-0" />
+        <.icon name="hero-shield-check" class="mt-0.5 size-4 shrink-0" />
         <span>
           {gettext("Sensitive information. Why we ask: %{purpose}",
             purpose: @question.purpose
@@ -72,7 +72,7 @@ defmodule TikiWeb.Component.QuestionInput do
 
     ~H"""
     <fieldset id={@field.id <> "_choices"}>
-      <legend class="text-foreground text-sm font-medium leading-6">{@question.name}</legend>
+      <legend class="text-sm/6 font-medium text-foreground">{@question.name}</legend>
       <div class="mt-2 flex flex-col gap-2">
         <%!-- Keeps the key in the params when nothing is chosen --%>
         <input type="hidden" name={@field.name <> "[]"} value="" />
@@ -123,7 +123,7 @@ defmodule TikiWeb.Component.QuestionInput do
 
     ~H"""
     <fieldset id={@field.id <> "_choices"}>
-      <legend class="text-foreground text-sm font-medium leading-6">{@question.name}</legend>
+      <legend class="text-sm/6 font-medium text-foreground">{@question.name}</legend>
       <div class="mt-2 flex flex-col gap-2">
         <%!-- Keeps the key in the params when nothing is ticked --%>
         <input type="hidden" name={@field.name <> "[]"} value="" />
@@ -237,7 +237,7 @@ defmodule TikiWeb.Component.QuestionInput do
         value={@value}
         aria-label={gettext("Other")}
         data-other-text
-        class="border-input min-w-0 flex-1 border-0 border-b bg-transparent px-0 py-0.5 text-sm focus:border-primary focus:outline-hidden focus:ring-0"
+        class="min-w-0 flex-1 border-0 border-b border-input bg-transparent px-0 py-0.5 text-sm focus:border-primary focus:ring-0 focus:outline-hidden"
       />
     </div>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".OtherOption">

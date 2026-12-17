@@ -13,18 +13,18 @@ defmodule TikiWeb.OrderLive.Show do
     ~H"""
     <div class="space-y-2 sm:flex sm:items-baseline sm:justify-between sm:space-y-0 sm:px-0">
       <div class="flex sm:items-baseline sm:space-x-4">
-        <h1 class="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+        <h1 class="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           {gettext("Thank you for your order!")}
         </h1>
         <.link
           :if={@live_action in [:show, :receipt]}
           navigate={~p"/orders/#{@order.id}/receipt"}
-          class="text-secondary-foreground hidden text-sm font-medium hover:text-secondary-foreground/80 sm:block"
+          class="hidden text-sm font-medium text-secondary-foreground hover:text-secondary-foreground/80 sm:block"
         >
           {gettext("View receipt")} <span aria-hidden="true"> &rarr;</span>
         </.link>
       </div>
-      <p class="text-muted-foreground text-sm">
+      <p class="text-sm text-muted-foreground">
         <!-- TODO: Proper time  -->
         {gettext("Order placed")}
 
@@ -44,10 +44,10 @@ defmodule TikiWeb.OrderLive.Show do
     <div
       :if={@missing_details > 0 and not @anonymized}
       id="missing-details-banner"
-      class="border-border mt-6 flex flex-col gap-3 rounded-xl border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+      class="mt-6 flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
     >
-      <p class="text-foreground flex items-center gap-2 text-sm font-medium">
-        <.icon name="hero-user-group" class="text-muted-foreground size-5 shrink-0" />
+      <p class="flex items-center gap-2 text-sm font-medium text-foreground">
+        <.icon name="hero-user-group" class="size-5 shrink-0 text-muted-foreground" />
         {ngettext(
           "1 ticket still needs attendee details",
           "%{count} tickets still need attendee details",
@@ -73,15 +73,15 @@ defmodule TikiWeb.OrderLive.Show do
               </.link>
               <div class="ml-6">
                 <.link navigate={ticket_path(ticket)}>
-                  <h3 class="text-foreground text-base font-medium">
+                  <h3 class="text-base font-medium text-foreground">
                     {Localizer.localize(ticket.ticket_type).name}
                     <span aria-hidden="true"> &rarr;</span>
                   </h3>
                 </.link>
-                <p class="text-foreground mt-2 text-sm font-medium">
+                <p class="mt-2 text-sm font-medium text-foreground">
                   {ticket.ticket_type.price} SEK
                 </p>
-                <p class="text-muted-foreground mt-3 text-sm">
+                <p class="mt-3 text-sm text-muted-foreground">
                   {Localizer.localize(ticket.ticket_type).description}
                 </p>
               </div>
@@ -89,20 +89,20 @@ defmodule TikiWeb.OrderLive.Show do
             <div :if={ticket.form_response} class="mt-6 lg:col-span-5 lg:mt-0">
               <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
                 <div>
-                  <dt class="text-foreground font-medium">
+                  <dt class="font-medium text-foreground">
                     {gettext("Name")}
                   </dt>
-                  <dd class="text-muted-foreground mt-3">
+                  <dd class="mt-3 text-muted-foreground">
                     <span class="block">
                       {ticket.form_response.attendee_name}
                     </span>
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-foreground font-medium">
+                  <dt class="font-medium text-foreground">
                     {gettext("Contact information")}
                   </dt>
-                  <dd class="text-muted-foreground mt-3 space-y-3">
+                  <dd class="mt-3 space-y-3 text-muted-foreground">
                     <p>
                       {ticket.form_response.attendee_email}
                     </p>
@@ -115,11 +115,11 @@ defmodule TikiWeb.OrderLive.Show do
           <div
             :if={!ticket.form_response and not @anonymized}
             id={"ticket-details-prompt-#{ticket.id}"}
-            class="border-border flex flex-row items-center justify-between border-t px-4 py-6 sm:px-6 lg:gap-x-8 lg:p-8"
+            class="flex flex-row items-center justify-between border-t border-border px-4 py-6 sm:px-6 lg:gap-x-8 lg:p-8"
           >
             <p
               id={"ticket-details-required-#{ticket.id}"}
-              class="text-error flex items-center gap-2 text-sm font-medium"
+              class="flex items-center gap-2 text-sm font-medium text-error"
             >
               <.icon name="hero-exclamation-triangle" />
               {(MapSet.member?(@required_form_ids, ticket.ticket_type.form_id) &&
@@ -140,13 +140,13 @@ defmodule TikiWeb.OrderLive.Show do
             {gettext("Billing summary")}
           </h2>
 
-          <div class="px-4 py-6 sm:rounded-lg sm:px-6 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:px-8 lg:py-8">
+          <div class="px-4 py-6 sm:rounded-lg sm:px-6 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:p-8">
             <dl class="grid grid-cols-1 gap-6 text-sm sm:grid-cols-2 md:grid-cols-2 md:gap-x-8 lg:col-span-7">
               <div>
-                <dt class="text-foreground font-medium">
+                <dt class="font-medium text-foreground">
                   {gettext("Order information")}
                 </dt>
-                <dd class="text-muted-foreground mt-3">
+                <dd class="mt-3 text-muted-foreground">
                   <span class="block">
                     {@order.user.full_name}
                   </span>
@@ -156,7 +156,7 @@ defmodule TikiWeb.OrderLive.Show do
                 </dd>
               </div>
               <div>
-                <dt class="text-foreground font-medium">
+                <dt class="font-medium text-foreground">
                   {gettext("Payment information")}
                 </dt>
 
@@ -174,12 +174,12 @@ defmodule TikiWeb.OrderLive.Show do
               </div>
             </dl>
 
-            <dl class="divide-border mt-8 divide-y text-sm lg:col-span-5 lg:mt-0">
+            <dl class="mt-8 divide-y divide-border text-sm lg:col-span-5 lg:mt-0">
               <div class="flex items-center justify-between pb-4">
                 <dt class="text-muted-foreground">
                   {gettext("Subtotal")}
                 </dt>
-                <dd class="text-foreground font-medium">
+                <dd class="font-medium text-foreground">
                   {@order.price} SEK
                 </dd>
               </div>
@@ -187,13 +187,13 @@ defmodule TikiWeb.OrderLive.Show do
                 <dt class="text-muted-foreground">
                   {gettext("VAT")}
                 </dt>
-                <dd class="text-foreground font-medium">
+                <dd class="font-medium text-foreground">
                   0 SEK
                 </dd>
               </div>
               <div class="flex items-center justify-between pt-4">
-                <dt class="text-foreground font-medium">{gettext("Order total")}</dt>
-                <dd class="text-accent-foreground font-medium">
+                <dt class="font-medium text-foreground">{gettext("Order total")}</dt>
+                <dd class="font-medium text-accent-foreground">
                   {@order.price} SEK
                 </dd>
               </div>
@@ -214,29 +214,29 @@ defmodule TikiWeb.OrderLive.Show do
 
         <div>
           <p class="text-sm font-semibold">{gettext("Event")}</p>
-          <p class="text-muted-foreground text-sm">{@order.event.name}</p>
+          <p class="text-sm text-muted-foreground">{@order.event.name}</p>
         </div>
 
         <div>
           <p class="text-sm font-semibold">{gettext("Order reference")}</p>
-          <p class="text-muted-foreground text-sm">{@order.id}</p>
+          <p class="text-sm text-muted-foreground">{@order.id}</p>
         </div>
 
         <div>
           <p class="text-sm font-semibold">{gettext("Buyer")}</p>
-          <p class="text-muted-foreground text-sm">{@order.user.full_name}</p>
-          <p class="text-muted-foreground text-sm">{@order.user.email}</p>
+          <p class="text-sm text-muted-foreground">{@order.user.full_name}</p>
+          <p class="text-sm text-muted-foreground">{@order.user.email}</p>
         </div>
         <div>
           <p class="text-sm font-semibold">{gettext("Seller")}</p>
-          <div class="text-muted-foreground whitespace-pre text-sm" phx-no-format>{gettext("Konglig Datasektionen (Org id. 802412-7709)
+          <div class="text-sm whitespace-pre text-muted-foreground" phx-no-format>{gettext("Konglig Datasektionen (Org id. 802412-7709)
     Fack vid THS
     100 44 Stockholm")}
           </div>
         </div>
         <div>
           <p class="text-sm font-semibold">{gettext("Purchase date")}</p>
-          <time datetime={@order.updated_at} class="text-muted-foreground text-sm">
+          <time datetime={@order.updated_at} class="text-sm text-muted-foreground">
             {time_to_string(@order.updated_at, format: :short)}
           </time>
         </div>
@@ -245,30 +245,30 @@ defmodule TikiWeb.OrderLive.Show do
           <tbody class="text-sm">
             <tr :for={%{ticket_type: tt, count: count} <- @order_summary} class="border-t">
               <th class="py-1 pr-2 text-left">{tt.name}</th>
-              <td class="whitespace-nowrap py-1 pr-2 text-right">
+              <td class="py-1 pr-2 text-right whitespace-nowrap">
                 {"#{count} x #{tt.price} kr"}
               </td>
-              <td class="whitespace-nowrap py-1 text-right">
+              <td class="py-1 text-right whitespace-nowrap">
                 {tt.price * count} kr
               </td>
             </tr>
           </tbody>
-          <tr class="border-border border-t-2 text-sm font-semibold">
+          <tr class="border-t-2 border-border text-sm font-semibold">
             <th></th>
-            <td class="whitespace-nowrap py-1 pr-2 text-right uppercase">
+            <td class="py-1 pr-2 text-right whitespace-nowrap uppercase">
               {gettext("Total")}
             </td>
-            <td class="whitespace-nowrap py-1 text-right">
+            <td class="py-1 text-right whitespace-nowrap">
               {@order.price} kr
             </td>
           </tr>
 
           <tr class="text-sm">
             <th></th>
-            <td class="whitespace-nowrap py-1 pr-2 text-right uppercase">
+            <td class="py-1 pr-2 text-right whitespace-nowrap uppercase">
               {gettext("Incl. VAT")}
             </td>
-            <td class="whitespace-nowrap py-1 text-right">
+            <td class="py-1 text-right whitespace-nowrap">
               {@order.price} kr
             </td>
           </tr>

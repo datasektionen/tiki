@@ -33,7 +33,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
       />
     </.form>
 
-    <p id="user-count" data-count={@page.total_count} class="text-muted-foreground mb-2 text-xs">
+    <p id="user-count" data-count={@page.total_count} class="mb-2 text-xs text-muted-foreground">
       {ngettext("1 user", "%{formatted} users", @page.total_count,
         formatted: format_number(@page.total_count)
       )}

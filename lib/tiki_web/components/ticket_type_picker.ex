@@ -42,18 +42,18 @@ defmodule TikiWeb.Component.TicketTypePicker do
         {gettext("Ticket types")}
         <span
           :if={@selected != []}
-          class="bg-primary text-primary-foreground ml-2 rounded-full px-1.5 text-xs tabular-nums"
+          class="ml-2 rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular-nums"
         >
           {length(@selected)}
         </span>
-        <.icon name="hero-chevron-down-mini" class="size-4 text-muted-foreground ml-1" />
+        <.icon name="hero-chevron-down-mini" class="ml-1 size-4 text-muted-foreground" />
       </.button>
 
       <div
         id={"#{@id}-panel"}
-        class="bg-background border-border max-w-[calc(100vw-2rem)] absolute left-0 z-20 mt-1 hidden w-96 overflow-hidden rounded-md border shadow-md"
+        class="absolute left-0 z-20 mt-1 hidden w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-border bg-background shadow-md"
       >
-        <div class="max-h-[28rem] overflow-y-auto p-2">
+        <div class="max-h-112 overflow-y-auto p-2">
           <%!-- so unticking the last box still sends the key --%>
           <input type="hidden" name={@input_name} value="" />
 
@@ -66,12 +66,12 @@ defmodule TikiWeb.Component.TicketTypePicker do
           />
         </div>
 
-        <div :if={@selected != []} class="border-border bg-muted/50 border-t px-2 py-1">
+        <div :if={@selected != []} class="border-t border-border bg-muted/50 px-2 py-1">
           <button
             type="button"
             id={"#{@id}-clear"}
             phx-click={toggle(@input_name, @selected)}
-            class="text-muted-foreground rounded px-2 py-1 text-xs hover:text-foreground"
+            class="rounded px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
           >
             {gettext("Clear")}
           </button>
@@ -102,10 +102,10 @@ defmodule TikiWeb.Component.TicketTypePicker do
         data-state={@state}
         disabled={@ids == []}
         phx-click={toggle(@input_name, @ids)}
-        class="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm font-medium hover:bg-accent disabled:text-muted-foreground disabled:hover:bg-transparent"
+        class="flex w-full items-center gap-3 rounded-md p-2 text-left text-sm font-medium hover:bg-accent disabled:text-muted-foreground disabled:hover:bg-transparent"
       >
         <span class={[
-          "border-primary size-4 flex shrink-0 items-center justify-center rounded-sm border shadow-sm",
+          "flex size-4 shrink-0 items-center justify-center rounded-sm border border-primary shadow-sm",
           @state != :none && "bg-primary text-primary-foreground"
         ]}>
           <.icon :if={@state == :all} name="hero-check-mini" class="size-3.5" />
@@ -116,18 +116,18 @@ defmodule TikiWeb.Component.TicketTypePicker do
 
       <div
         :if={@node.batch.ticket_types != [] or @node.children != []}
-        class="border-border ml-4 flex flex-col border-l pl-2"
+        class="ml-4 flex flex-col border-l border-border pl-2"
       >
         <label
           :for={ticket_type <- @node.batch.ticket_types}
-          class="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 text-sm hover:bg-accent"
+          class="flex cursor-pointer items-center gap-3 rounded-md p-2 text-sm hover:bg-accent"
         >
           <input
             type="checkbox"
             name={@input_name}
             value={ticket_type.id}
             checked={ticket_type.id in @selected}
-            class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
+            class="size-4 rounded-sm border-primary bg-background text-primary shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
           />
           <span class="flex-1 truncate">{Localizer.localize(ticket_type).name}</span>
           <span class="text-muted-foreground tabular-nums">{ticket_type.price} kr</span>

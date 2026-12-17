@@ -52,7 +52,7 @@ defmodule TikiWeb.Component.Pagination do
       <%= for p <- @pages do %>
         <span
           :if={p == :gap}
-          class="text-muted-foreground inline-flex h-8 w-8 items-center justify-center sm:w-10"
+          class="inline-flex size-8 items-center justify-center text-muted-foreground sm:w-10"
         >
           …
         </span>
@@ -83,7 +83,7 @@ defmodule TikiWeb.Component.Pagination do
     ~H"""
     <span
       aria-disabled="true"
-      class="border-input inline-flex h-8 w-8 items-center justify-center rounded-md border opacity-50 sm:w-10"
+      class="inline-flex size-8 items-center justify-center rounded-md border border-input opacity-50 sm:w-10"
       {@rest}
     >
       {render_slot(@inner_block)}
@@ -98,9 +98,9 @@ defmodule TikiWeb.Component.Pagination do
       aria-current={@current && "page"}
       data-page={@page}
       class={[
-        "inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors sm:w-10",
+        "inline-flex size-8 items-center justify-center rounded-md border transition-colors sm:w-10",
         if(@current,
-          do: "bg-primary text-primary-foreground border-primary",
+          do: "border-primary bg-primary text-primary-foreground",
           else: "border-input bg-background hover:bg-accent hover:text-accent-foreground"
         )
       ]}

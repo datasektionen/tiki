@@ -80,12 +80,12 @@ defmodule TikiWeb.Component.Tooltip do
       class={
         classes([
           "absolute",
-          "bg-popover text-popover-foreground rounded-md border px-3 py-1.5 text-sm shadow-md",
+          "rounded-md border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md",
           "animate-in fade-in-0 zoom-in-95",
           "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-          "hidden data-[tooltip-state=open]:block group-hover/tooltip:block",
-          "data-[tooltip-state=open]:pointer-events-auto group-hover/tooltip:pointer-events-auto",
-          "pointer-events-none max-w-xs break-words",
+          "hidden group-hover/tooltip:block data-[tooltip-state=open]:block",
+          "group-hover/tooltip:pointer-events-auto data-[tooltip-state=open]:pointer-events-auto",
+          "pointer-events-none max-w-xs wrap-break-word",
           @variant_class,
           @class,
           "z-20"
@@ -174,7 +174,7 @@ defmodule TikiWeb.Component.Tooltip do
       <span
         role="tooltip"
         class={[
-          "bg-popover text-popover-foreground pointer-events-none absolute bottom-full z-50 mb-2 hidden w-max max-w-xs whitespace-normal rounded-md border px-3 py-1.5 text-left text-xs font-normal shadow-md group-hover/hint:block",
+          "pointer-events-none absolute bottom-full z-50 mb-2 hidden w-max max-w-xs rounded-md border bg-popover px-3 py-1.5 text-left text-xs font-normal whitespace-normal text-popover-foreground shadow-md group-hover/hint:block",
           @align == "center" && "left-1/2 -translate-x-1/2",
           @align == "end" && "right-0"
         ]}

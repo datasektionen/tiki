@@ -110,7 +110,7 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
       <.card_title class="sm:col-span-6">
         {gettext("Check-in")}
       </.card_title>
-      <p class="text-muted-foreground text-sm">
+      <p class="text-sm text-muted-foreground">
         {gettext(
           "Manage check-in for your event. You can either use the table to manually check in users, or scan the qr-code on their ticket. To scan, you need to allow the website to use your camera."
         )}
@@ -148,7 +148,7 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
             <p
               id="attendee-count"
               data-count={@page.total_count}
-              class="text-muted-foreground -mb-2 text-xs sm:col-span-6"
+              class="-mb-2 text-xs text-muted-foreground sm:col-span-6"
             >
               {ngettext("1 ticket", "%{formatted} tickets", @page.total_count,
                 formatted: format_number(@page.total_count)
@@ -169,7 +169,7 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
                 id="tickets"
                 role="list"
                 phx-update="stream"
-                class="divide-accent divide-y"
+                class="divide-y divide-accent"
               >
                 <.ticket_item :for={{id, ticket} <- @streams.tickets} ticket={ticket} id={id} />
               </ul>
@@ -191,7 +191,7 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
           >
             {gettext("Start Scan")}
           </.button>
-          <video id="video" phx-hook="Scanner" class="h-full w-full rounded-xl"></video>
+          <video id="video" phx-hook="Scanner" class="size-full rounded-xl"></video>
         </.tabs_content>
 
         <.sheet>
@@ -202,9 +202,9 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
             on_cancel={JS.push("clear_ticket")}
           >
             <div :if={!@ticket} class="">
-              <h3 class="text-foreground text-lg font-semibold">{gettext("Ticket Details")}</h3>
+              <h3 class="text-lg font-semibold text-foreground">{gettext("Ticket Details")}</h3>
 
-              <dl class="divide-accent border-accent mt-4 divide-y border-y">
+              <dl class="mt-4 divide-y divide-accent border-y border-accent">
                 <div :for={_ <- 1..6}>
                   <.skeleton class="my-3 h-10 w-full" />
                 </div>
@@ -212,9 +212,9 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
             </div>
 
             <div :if={@ticket}>
-              <h3 class="text-foreground text-lg font-semibold">{gettext("Ticket Details")}</h3>
+              <h3 class="text-lg font-semibold text-foreground">{gettext("Ticket Details")}</h3>
 
-              <dl class="divide-accent border-accent mt-4 divide-y border-y">
+              <dl class="mt-4 divide-y divide-accent border-y border-accent">
                 <.list_item name={gettext("Order name")}>
                   {@ticket.order.user.full_name}
                 </.list_item>
@@ -240,14 +240,14 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
                 >
                   <%= if @anonymized do %>
                     <.icon name="hero-shield-check" class="text-muted-foreground" />
-                    <dt id="answers-anonymized" class="text-muted-foreground text-sm">
+                    <dt id="answers-anonymized" class="text-sm text-muted-foreground">
                       {gettext("Answers anonymised on %{date}.",
                         date: time_to_string(Tiki.Forms.anonymization_date(@event))
                       )}
                     </dt>
                   <% else %>
                     <.icon name="hero-exclamation-triangle" class="text-destructive" />
-                    <dt id="missing-details-warning" class="text-foreground text-sm">
+                    <dt id="missing-details-warning" class="text-sm text-foreground">
                       {gettext("Attendee has not filled in the required ticket information")}
                     </dt>
                   <% end %>
@@ -320,14 +320,14 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
           <.sheet_trigger
             :if={@ticket.name}
             target="ticket-details"
-            class="text-foreground text-sm font-semibold leading-6 underline"
+            class="text-sm/6 font-semibold text-foreground underline"
             click={JS.push("select_ticket", value: %{ticket_id: @ticket.id})}
           >
             {@ticket.name}
           </.sheet_trigger>
           <.badge variant="outline">
-            <.icon name="hero-ticket-mini" class="text-muted-foreground mr-1 inline-block h-2 w-2" />
-            <span class="text-muted-foreground text-xs font-normal">
+            <.icon name="hero-ticket-mini" class="mr-1 inline-block size-2 text-muted-foreground" />
+            <span class="text-xs font-normal text-muted-foreground">
               {Localizer.localize(@ticket.ticket_type).name}
             </span>
           </.badge>
@@ -343,8 +343,8 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
   defp list_item(assigns) do
     ~H"""
     <div class="px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-      <dt class="text-muted-foreground text-sm font-medium">{@name}</dt>
-      <dd class="text-foreground mt-1 text-sm sm:col-span-2 sm:mt-0">
+      <dt class="text-sm font-medium text-muted-foreground">{@name}</dt>
+      <dd class="mt-1 text-sm text-foreground sm:col-span-2 sm:mt-0">
         {render_slot(@inner_block)}
       </dd>
     </div>

@@ -186,7 +186,7 @@ defmodule TikiWeb.AdminLive.Event.Import do
             class="text-sm"
             phx-mounted={JS.ignore_attributes(["open"])}
           >
-            <summary class="text-muted-foreground cursor-pointer">
+            <summary class="cursor-pointer text-muted-foreground">
               {gettext("Advanced: edit the spec")}
             </summary>
             <div class="mt-4">
@@ -195,7 +195,7 @@ defmodule TikiWeb.AdminLive.Event.Import do
           </details>
         <% else %>
           <.spec_input field={@form[:spec]} />
-          <div class="text-muted-foreground flex items-center gap-2 text-sm">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
             <label for={@uploads.spec_file.ref}>{gettext("Or upload a .json file:")}</label>
             <.live_file_input upload={@uploads.spec_file} />
           </div>

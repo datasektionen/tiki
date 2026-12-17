@@ -8,12 +8,12 @@ defmodule TikiWeb.UserLive.Registration do
     ~H"""
     <div class="mx-auto max-w-sm">
       <div class="mb-6 text-center">
-        <h1 class="text-foreground mb-2 text-2xl font-semibold">
+        <h1 class="mb-2 text-2xl font-semibold text-foreground">
           {gettext("Register for an account")}
         </h1>
-        <div class="text-muted-foreground text-sm">
+        <div class="text-sm text-muted-foreground">
           {gettext("Already registered?")}
-          <.link navigate={~p"/users/log_in"} class="text-foreground font-semibold hover:underline">
+          <.link navigate={~p"/users/log_in"} class="font-semibold text-foreground hover:underline">
             {gettext("Sign in")}
           </.link>
           {gettext("to your account now.")}

@@ -46,16 +46,16 @@ defmodule TikiWeb.Component.DataTable do
     assigns = assign(assigns, sort: assigns.params["sort"])
 
     ~H"""
-    <div class="bg-card border-border overflow-x-auto rounded-xl border">
+    <div class="overflow-x-auto rounded-xl border border-border bg-card">
       <div
         role="table"
         aria-label={@label}
-        class="md:grid-cols-[var(--table-cols)] md:grid md:w-full md:min-w-min"
+        class="md:grid md:w-full md:min-w-min md:grid-cols-(--table-cols)"
         style={"--table-cols: #{Enum.map_join(@columns, " ", & &1.width)}"}
       >
         <div
           role="row"
-          class="border-border text-muted-foreground hidden border-b text-sm font-medium md:grid-cols-subgrid md:col-span-full md:grid"
+          class="hidden border-b border-border text-sm font-medium text-muted-foreground md:col-span-full md:grid md:grid-cols-subgrid"
         >
           <div
             :for={{column, index} <- Enum.with_index(@columns)}
@@ -63,7 +63,7 @@ defmodule TikiWeb.Component.DataTable do
             data-column={column.key}
             aria-sort={aria_sort(sort_direction(@sort, column.key))}
             title={column.label}
-            class={["flex h-12 min-w-0 items-center px-4", index == 0 && "bg-card sticky left-0 z-10"]}
+            class={["flex h-12 min-w-0 items-center px-4", index == 0 && "sticky left-0 z-10 bg-card"]}
           >
             <.link
               :if={column.sortable}
@@ -90,11 +90,11 @@ defmodule TikiWeb.Component.DataTable do
           id={@id}
           phx-update="stream"
           role="rowgroup"
-          class="divide-border divide-y md:grid-cols-subgrid md:col-span-full md:grid"
+          class="divide-y divide-border md:col-span-full md:grid md:grid-cols-subgrid"
         >
           <div
             id={"#{@id}-empty"}
-            class="text-muted-foreground hidden p-6 text-center text-sm only:block md:col-span-full"
+            class="hidden p-6 text-center text-sm text-muted-foreground only:block md:col-span-full"
           >
             {render_slot(@empty)}
           </div>
@@ -103,7 +103,7 @@ defmodule TikiWeb.Component.DataTable do
             id={id}
             role="row"
             patch={@row_patch.(row)}
-            class="group block p-4 hover:bg-muted/50 md:grid-cols-subgrid md:col-span-full md:grid md:p-0"
+            class="group block p-4 hover:bg-muted/50 md:col-span-full md:grid md:grid-cols-subgrid md:p-0"
           >
             <%= for {column, index} <- Enum.with_index(@columns) do %>
               <%!-- The fixed first column needs a background of its own to scroll
@@ -111,7 +111,7 @@ defmodule TikiWeb.Component.DataTable do
               <div
                 :if={index == 0}
                 role="cell"
-                class="bg-card relative flex min-w-0 items-center gap-2 *:relative *:min-w-0 before:content-[''] before:absolute before:inset-0 group-hover:before:bg-muted/50 md:sticky md:left-0 md:p-4"
+                class="relative flex min-w-0 items-center gap-2 bg-card *:relative *:min-w-0 before:absolute before:inset-0 before:content-[''] group-hover:before:bg-muted/50 md:sticky md:left-0 md:p-4"
               >
                 {render_slot(@cell, {column, row})}
               </div>
@@ -120,7 +120,7 @@ defmodule TikiWeb.Component.DataTable do
                 role="cell"
                 class="mt-1 flex min-w-0 items-baseline gap-2 text-sm *:min-w-0 md:mt-0 md:items-center md:p-4"
               >
-                <span class="text-muted-foreground max-w-[40%] shrink-0 truncate text-xs md:hidden">
+                <span class="max-w-[40%] shrink-0 truncate text-xs text-muted-foreground md:hidden">
                   {column.label}
                 </span>
                 {render_slot(@cell, {column, row})}
@@ -176,7 +176,7 @@ defmodule TikiWeb.Component.DataTable do
       <div
         id={"#{@id}-panel"}
         class={[
-          "bg-background border-border max-h-[28rem] max-w-[calc(100vw-2rem)] absolute z-20 mt-1 hidden overflow-y-auto rounded-md border p-1 text-sm shadow-md",
+          "absolute z-20 mt-1 hidden max-h-112 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-border bg-background p-1 text-sm shadow-md",
           if(@align == "right", do: "right-0", else: "left-0"),
           @panel_class
         ]}
@@ -215,8 +215,8 @@ defmodule TikiWeb.Component.DataTable do
 
   def dropdown_label(assigns) do
     ~H"""
-    <div class="border-border my-1 border-t first:hidden"></div>
-    <p class="text-muted-foreground px-2 py-1 text-xs">{@label}</p>
+    <div class="my-1 border-t border-border first:hidden"></div>
+    <p class="px-2 py-1 text-xs text-muted-foreground">{@label}</p>
     """
   end
 
@@ -232,7 +232,7 @@ defmodule TikiWeb.Component.DataTable do
     ~H"""
     <span
       id={@id}
-      class="border-input bg-background inline-flex h-8 items-center gap-1 rounded-md border pl-3 text-sm"
+      class="inline-flex h-8 items-center gap-1 rounded-md border border-input bg-background pl-3 text-sm"
     >
       <span class="text-muted-foreground">{@label}:</span>
       <span class="max-w-48 truncate font-medium" title={@value}>{@value}</span>
@@ -253,7 +253,7 @@ defmodule TikiWeb.Component.DataTable do
       type="button"
       phx-click={@on_remove}
       aria-label={gettext("Remove filter")}
-      class={["text-muted-foreground flex items-center hover:text-foreground", @class]}
+      class={["flex items-center text-muted-foreground hover:text-foreground", @class]}
     >
       <.icon name="hero-x-mark-mini" class="size-4" />
     </button>
@@ -303,18 +303,18 @@ defmodule TikiWeb.Component.DataTable do
         <span class="max-w-48 truncate" title={@label}>{@label}</span>
         <span
           :if={@count > 0}
-          class="bg-primary text-primary-foreground ml-2 rounded-full px-1.5 text-xs tabular-nums"
+          class="ml-2 rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular-nums"
         >
           {@count}
         </span>
-        <.icon name="hero-chevron-down-mini" class="size-4 text-muted-foreground ml-1" />
+        <.icon name="hero-chevron-down-mini" class="ml-1 size-4 text-muted-foreground" />
       </.button>
-      <.remove_filter_button on_remove={@on_remove} class="border-input h-8 rounded-r-md border px-2" />
+      <.remove_filter_button on_remove={@on_remove} class="h-8 rounded-r-md border border-input px-2" />
 
       <div
         id={"#{@id}-panel"}
         phx-hook=".OptionSearch"
-        class="bg-background border-border max-w-[calc(100vw-2rem)] absolute top-full left-0 z-20 mt-1 hidden w-80 overflow-hidden rounded-md border text-sm shadow-md"
+        class="absolute top-full left-0 z-20 mt-1 hidden w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-border bg-background text-sm shadow-md"
       >
         <input type="hidden" name={@name} value="" />
         <%!-- ignored by updates, so the search stays as typed --%>
@@ -322,18 +322,18 @@ defmodule TikiWeb.Component.DataTable do
           :if={@search}
           id={"#{@id}-search"}
           phx-update="ignore"
-          class="border-border flex items-center gap-2 border-b p-2"
+          class="flex items-center gap-2 border-b border-border p-2"
         >
           <input
             type="search"
             data-search
             placeholder={gettext("Search answers")}
-            class="border-input bg-background h-8 min-w-0 flex-1 rounded-md border px-2 text-sm focus:ring-ring focus:outline-hidden focus:ring-2"
+            class="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm focus:ring-2 focus:ring-ring focus:outline-hidden"
           />
           <button
             type="button"
             data-check-visible
-            class="text-muted-foreground shrink-0 text-xs hover:text-foreground hover:underline"
+            class="shrink-0 text-xs text-muted-foreground hover:text-foreground hover:underline"
           >
             {gettext("Select all")}
           </button>
@@ -342,19 +342,19 @@ defmodule TikiWeb.Component.DataTable do
           <label
             :for={{value, label, count} <- @options}
             data-option={String.downcase(label)}
-            class="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
+            class="flex cursor-pointer items-center gap-3 rounded-md p-2 hover:bg-accent"
           >
             <input
               type="checkbox"
               name={@name}
               value={value}
               checked={@checked?.(value)}
-              class="border-primary text-primary bg-background size-4 rounded-sm shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
+              class="size-4 rounded-sm border-primary bg-background text-primary shadow-sm checked:bg-primary focus:ring-0 dark:checked:bg-dark-checkmark dark:checked:text-primary"
             />
             <span class="flex-1 truncate" title={label}>{label}</span>
             <span class="text-muted-foreground tabular-nums">{count}</span>
           </label>
-          <p :if={@options == []} class="text-muted-foreground px-2 py-2">
+          <p :if={@options == []} class="p-2 text-muted-foreground">
             {gettext("No answers")}
           </p>
         </div>
@@ -434,10 +434,10 @@ defmodule TikiWeb.Component.DataTable do
       <.link
         :for={column <- tl(@columns)}
         patch={url(@path, cols_params(@params, @visible, @default, column.key))}
-        class="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent"
+        class="flex items-center gap-3 rounded-md p-2 hover:bg-accent"
       >
         <span class={[
-          "border-primary size-4 flex shrink-0 items-center justify-center rounded-sm border",
+          "flex size-4 shrink-0 items-center justify-center rounded-sm border border-primary",
           column in @visible && "bg-primary text-primary-foreground"
         ]}>
           <.icon :if={column in @visible} name="hero-check-mini" class="size-3.5" />

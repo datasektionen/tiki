@@ -1,5 +1,5 @@
 <svg
-  class="h-[64rem] stroke-border [mask-image:radial-gradient(32rem_32rem_at_center,var(--color-foreground),transparent)] absolute inset-x-0 top-0 -z-10 w-full"
+  class="absolute inset-x-0 top-0 -z-10 h-256 w-full mask-[radial-gradient(32rem_32rem_at_center,var(--color-foreground),transparent)] stroke-border"
   aria-hidden="true"
 >
   <defs>
@@ -14,7 +14,7 @@
       <path d="M.5 200V.5H200" fill="none" />
     </pattern>
   </defs>
-  <svg x="50%" y="-1" class="fill-accent overflow-visible">
+  <svg x="50%" y="-1" class="overflow-visible fill-accent">
     <path
       d="M-200 0h201v201h-201Z M600 0h201v201h-201Z M-400 600h201v201h-201Z M200 800h201v201h-201Z"
       stroke-width="0"
@@ -32,16 +32,16 @@
   aria-hidden="true"
 >
   <div
-    class="aspect-[801/1036] w-[50.0625rem] from-[#ff80b5] to-[#9089fc] bg-gradient-to-tr opacity-30"
+    class="aspect-801/1036 w-200.25 bg-linear-to-tr from-[#ff80b5] to-[#9089fc] opacity-30"
     style="clip-path: polygon(63.1% 29.5%, 100% 17.1%, 76.6% 3%, 48.4% 0%, 44.6% 4.7%, 54.5% 25.3%, 59.8% 49%, 55.2% 57.8%, 44.4% 57.2%, 27.8% 47.9%, 35.1% 81.5%, 0% 97.7%, 39.2% 100%, 35.2% 81.4%, 97.2% 52.8%, 63.1% 29.5%)"
   >
   </div>
 </div>
 <div class="mx-auto lg:mx-0">
-  <h1 class="text-pretty text-foreground mt-2 max-w-3xl text-2xl font-semibold tracking-tight sm:text-4xl">
+  <h1 class="mt-2 max-w-3xl text-2xl font-semibold tracking-tight text-pretty text-foreground sm:text-4xl">
     {gettext("What is Tiki?")}
   </h1>
-  <p class="text-xl/8 text-foreground mt-6">
+  <p class="mt-6 text-xl/8 text-foreground">
     {gettext(
       "Tiki is an event management platform developed by the Computer Science Chapter at KTH. It is designed to
       be used for both internal and public events, and is built from the ground up to be flexible and easy to use."
@@ -50,7 +50,7 @@
 </div>
 
 <div class="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 lg:mx-0 lg:mt-10 lg:max-w-none lg:grid-cols-12">
-  <div class="text-base/7 text-foreground max-w-2xl lg:col-span-12">
+  <div class="max-w-2xl text-base/7 text-foreground lg:col-span-12">
     <p>
       {gettext(
         "The Computer Science Chapter at KTH has for a long time had issues with event management, and
@@ -62,19 +62,19 @@
         by Adrian Salamon."
       )}
     </p>
-    <ul role="list" class="text-foreground mt-8 max-w-2xl space-y-8">
+    <ul role="list" class="mt-8 max-w-2xl space-y-8 text-foreground">
       <li class="flex gap-x-3">
-        <.icon name="hero-beaker" class="size-5 mt-1 flex-none" />
+        <.icon name="hero-beaker" class="mt-1 size-5 flex-none" />
         <span>
-          <strong class="text-foreground font-semibold">{gettext("Flexible.")}</strong>
+          <strong class="font-semibold text-foreground">{gettext("Flexible.")}</strong>
           {gettext("Tiki is designed to be flexible and easy to use. It is built from the ground
            based on the needs of the Computer Science Chapter.")}
         </span>
       </li>
       <li class="flex gap-x-3">
-        <.icon name="hero-rocket-launch" class="size-5 mt-1 flex-none" />
+        <.icon name="hero-rocket-launch" class="mt-1 size-5 flex-none" />
         <span>
-          <strong class="text-foreground font-semibold">{gettext("Scalable.")}</strong>
+          <strong class="font-semibold text-foreground">{gettext("Scalable.")}</strong>
           {gettext(
             "Tiki is built from the ground up to be scalable and performant. By building on
            the scalable Elixir/BEAM platform, we can use realtime features while remaining performant."
@@ -82,9 +82,9 @@
         </span>
       </li>
       <li class="flex gap-x-3">
-        <.icon name="hero-banknotes" class="size-5 mt-1 flex-none" />
+        <.icon name="hero-banknotes" class="mt-1 size-5 flex-none" />
         <span>
-          <strong class="text-foreground font-semibold">{gettext("Cost effective.")}</strong>
+          <strong class="font-semibold text-foreground">{gettext("Cost effective.")}</strong>
           {gettext(
             "By integrating directly with payment providers, the chapter saves money by eliminating
              needless fees."
@@ -92,9 +92,9 @@
         </span>
       </li>
       <li class="flex gap-x-3">
-        <.icon name="hero-lock-open" class="size-5 mt-1 flex-none" />
+        <.icon name="hero-lock-open" class="mt-1 size-5 flex-none" />
         <span>
-          <strong class="text-foreground font-semibold">{gettext("Open.")}</strong>
+          <strong class="font-semibold text-foreground">{gettext("Open.")}</strong>
           {gettext(
             "Tiki is source-available software, licensed under the Source First License. You can modify and use
             the software for your own purposes."
@@ -115,7 +115,7 @@
     <h2 class="mt-8 text-2xl font-semibold tracking-tight sm:text-4xl">
       {gettext("Frequently asked questions")}
     </h2>
-    <dl class="divide-foreground/10 mt-16 divide-y">
+    <dl class="mt-16 divide-y divide-foreground/10">
       <div class="py-4 first:pt-0 last:pb-0">
         <details class="group/accordion peer/accordion">
           <summary class="flex w-full cursor-pointer items-start justify-between transition-all">
@@ -130,7 +130,7 @@
           </summary>
         </details>
 
-        <div class="grid-rows-[0fr] transition-[grid-template-rows] mt-2 grid overflow-hidden pr-12 text-sm duration-100 peer-open/accordion:grid-rows-[1fr]">
+        <div class="mt-2 grid grid-rows-[0fr] overflow-hidden pr-12 text-sm transition-[grid-template-rows] duration-100 peer-open/accordion:grid-rows-[1fr]">
           <div class="overflow-hidden">
             <div class="text-base/7">
               {gettext(
@@ -157,7 +157,7 @@
           </summary>
         </details>
 
-        <div class="grid-rows-[0fr] transition-[grid-template-rows] mt-2 grid overflow-hidden pr-12 text-sm duration-100 peer-open/accordion:grid-rows-[1fr]">
+        <div class="mt-2 grid grid-rows-[0fr] overflow-hidden pr-12 text-sm transition-[grid-template-rows] duration-100 peer-open/accordion:grid-rows-[1fr]">
           <div class="overflow-hidden">
             <div class="text-base/7">
               {gettext(
@@ -183,7 +183,7 @@
           </summary>
         </details>
 
-        <div class="grid-rows-[0fr] transition-[grid-template-rows] mt-2 grid overflow-hidden pr-12 text-sm duration-100 peer-open/accordion:grid-rows-[1fr]">
+        <div class="mt-2 grid grid-rows-[0fr] overflow-hidden pr-12 text-sm transition-[grid-template-rows] duration-100 peer-open/accordion:grid-rows-[1fr]">
           <div class="overflow-hidden">
             <div class="text-base/7">
               {gettext(
