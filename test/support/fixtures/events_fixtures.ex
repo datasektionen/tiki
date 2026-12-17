@@ -8,7 +8,14 @@ defmodule Tiki.EventsFixtures do
   Generate a event.
   """
   def event_fixture(attrs \\ %{}) do
-    team = Tiki.TeamsFixtures.team_fixture()
+    attrs = Map.new(attrs)
+    team_id = Map.get_lazy(attrs, :team_id, fn -> Tiki.TeamsFixtures.team_fixture().id end)
+
+    admin =
+      Tiki.AccountsFixtures.unconfirmed_user_fixture()
+      |> Tiki.AccountsFixtures.grant_permission("admin")
+
+    scope = Tiki.Accounts.Scope.for(team: team_id, user: admin.id)
 
     {:ok, event} =
       attrs
@@ -19,10 +26,9 @@ defmodule Tiki.EventsFixtures do
         name: "some name",
         name_sv: "något namn",
         location: "some location",
-        team_id: team.id,
         is_hidden: false
       })
-      |> Tiki.Events.create_event()
+      |> then(&Tiki.Events.create_event(scope, &1))
 
     event
   end

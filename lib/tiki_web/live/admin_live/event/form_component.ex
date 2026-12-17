@@ -164,7 +164,7 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
   end
 
   defp save_event(socket, :edit, event_params) do
-    case Events.update_event(socket.assigns.event, event_params) do
+    case Events.update_event(socket.assigns.current_scope, socket.assigns.event, event_params) do
       {:ok, event} ->
         notify_parent({:saved, event})
 
@@ -179,9 +179,7 @@ defmodule TikiWeb.AdminLive.Event.FormComponent do
   end
 
   defp save_event(socket, :new, event_params) do
-    event_params = Map.put(event_params, "team_id", socket.assigns.current_team.id)
-
-    case Events.create_event(event_params) do
+    case Events.create_event(socket.assigns.current_scope, event_params) do
       {:ok, event} ->
         notify_parent({:saved, event})
 

@@ -50,7 +50,10 @@ defmodule Tiki.Events.Event do
     timestamps()
   end
 
-  @doc false
+  @doc """
+  Casts the editable fields. `team_id` is not cast: an event gets its team
+  when it is created (`%Event{team_id: ...}`) and never changes team.
+  """
   def changeset(event, attrs) do
     event
     |> cast(attrs, [
@@ -63,7 +66,6 @@ defmodule Tiki.Events.Event do
       :location,
       :image_url,
       :is_hidden,
-      :team_id,
       :default_form_id,
       :max_order_size
     ])

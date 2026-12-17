@@ -432,19 +432,19 @@ defmodule Tiki.PerformanceCase do
         contact_email: "#{unique("perf")}@test"
       })
 
+    admin_id = ensure_perf_admin()
+
     {:ok, event} =
-      Tiki.Events.create_event(%{
+      Tiki.Events.create_event(Tiki.Accounts.Scope.for(team: team.id, user: admin_id), %{
         name: unique("perf-event"),
         name_sv: unique("perf-event"),
         description: "performance test event",
         description_sv: "performance test event",
         start_time: DateTime.utc_now() |> DateTime.shift_zone!("Europe/Stockholm"),
         location: "test",
-        team_id: team.id,
         is_hidden: true
       })
 
-    admin_id = ensure_perf_admin()
     scope = Tiki.Accounts.Scope.for(event: event.id, user: admin_id)
 
     batches = create_batches(scope, batch_specs, nil, scale)

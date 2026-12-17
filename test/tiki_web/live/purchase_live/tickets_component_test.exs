@@ -115,7 +115,7 @@ defmodule TikiWeb.PurchaseLive.TicketsComponentTest do
     end
 
     test "can't select more than the event's max order size, across ticket types", ctx do
-      {:ok, _} = Tiki.Events.update_event(ctx.event, %{max_order_size: 3})
+      Tiki.Repo.update!(Ecto.Changeset.change(ctx.event, max_order_size: 3))
 
       other = ticket_type_fixture(%{ticket_batch_id: ctx.batch.id})
       view = open(ctx.conn, ctx.event)
