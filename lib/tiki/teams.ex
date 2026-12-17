@@ -8,7 +8,10 @@ defmodule Tiki.Teams do
   alias Ecto.Multi
   alias Tiki.Repo
 
+  alias Tiki.Accounts.User
   alias Tiki.Teams.Team
+
+  @permission_service Application.compile_env(:tiki, :permission_service_module)
 
   @doc """
   Returns the list of teams.
@@ -333,6 +336,12 @@ defmodule Tiki.Teams do
   def change_membership(%Membership{} = membership, attrs \\ %{}) do
     Membership.changeset(membership, attrs)
   end
+
+  @doc """
+  Drops cached Hive data for the user, so the next lookup asks Hive. Called on
+  login, so a change in Hive shows after logging in again.
+  """
+  def refresh_hive(%User{} = user), do: @permission_service.evict(user)
 
   @doc """
   Returns all the teams that a user is member of.

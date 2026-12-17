@@ -30,6 +30,8 @@ defmodule TikiWeb.UserAuth do
   if you are not using LiveView.
   """
   def log_in_user(conn, user, params \\ %{}) do
+    # Ask Hive again for this user's permissions and team roles.
+    Teams.refresh_hive(user)
     token = Accounts.generate_user_session_token(user)
     user_return_to = get_session(conn, :user_return_to)
 
