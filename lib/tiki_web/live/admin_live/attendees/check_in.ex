@@ -75,7 +75,7 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
     do: toggle_check_in(socket, ticket_id)
 
   def handle_event("select_ticket", %{"ticket_id" => ticket_id}, socket) do
-    ticket = Orders.get_ticket!(ticket_id)
+    ticket = Orders.get_event_ticket!(socket.assigns.event.id, ticket_id)
 
     {:noreply, assign(socket, ticket: ticket)}
   end

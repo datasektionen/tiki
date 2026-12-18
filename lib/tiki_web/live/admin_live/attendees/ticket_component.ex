@@ -24,11 +24,8 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
   end
 
   defp load_ticket(socket, ticket_id) do
-    ticket = Orders.get_ticket!(ticket_id)
+    ticket = Orders.get_event_ticket!(socket.assigns.event.id, ticket_id)
     order = Orders.get_order!(ticket.order_id)
-
-    if order.event_id != socket.assigns.event.id,
-      do: raise(Ecto.NoResultsError, queryable: Orders.Ticket)
 
     socket
     |> assign(

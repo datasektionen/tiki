@@ -220,6 +220,17 @@ defmodule Tiki.OrdersTest do
 
       assert Orders.get_ticket!(ticket.id) == ticket
     end
+
+    test "get_event_ticket!/2 only finds tickets of the given event" do
+      ticket = ticket_fixture() |> Tiki.Repo.preload(:order)
+      other_event = Tiki.EventsFixtures.event_fixture()
+
+      assert Orders.get_event_ticket!(ticket.order.event_id, ticket.id).id == ticket.id
+
+      assert_raise Ecto.NoResultsError, fn ->
+        Orders.get_event_ticket!(other_event.id, ticket.id)
+      end
+    end
   end
 
   describe "order reservation" do

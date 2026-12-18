@@ -12,6 +12,7 @@ defmodule Tiki.Releases do
   alias Tiki.Repo
 
   alias Tiki.Accounts
+  alias Tiki.Policy
   alias Tiki.Events.Event
   alias Tiki.Releases.Release
   alias Tiki.Releases.Signup
@@ -278,74 +279,52 @@ defmodule Tiki.Releases do
   end
 
   @doc """
-  Marks a signup as see ded (guaranteed winner). Only allowed before the draw.
-  Takes a spot off capacity — the draw fills `capacity - seeds` from the rest.
+  Marks a signup as seeded (guaranteed winner), or a seeded one back to queued.
+  Only allowed before the draw. Takes a spot off capacity — the draw fills
+  `capacity - seeds` from the rest. Authorizes against the signup's own event.
   """
-  def seed_signup(signup_id, decided_by_id) do
-    Repo.transact(fn ->
-      signup = Repo.get!(Signup, signup_id)
-
-      new_status =
-        case signup.status do
-          :seeded -> :queued
-          s when s in [:queued, :rejected] -> :seeded
-          _ -> nil
-        end
-
-      if new_status do
-        now = DateTime.utc_now()
-
-        with {:ok, updated} <-
-               signup
-               |> Signup.changeset(%{
-                 status: new_status,
-                 decided_at: now,
-                 decided_by_id: decided_by_id
-               })
-               |> Repo.update() do
-          updated = Repo.preload(updated, [:user, :release, items: [:ticket_type], order: []])
-          broadcast_signup_updated(updated, updated.release.event_id)
-          {:ok, updated}
-        end
-      else
-        Repo.rollback(:invalid_status)
-      end
+  def seed_signup(%Accounts.Scope{} = scope, signup_id) do
+    decide_signup(scope, signup_id, fn
+      :seeded -> :queued
+      s when s in [:queued, :rejected] -> :seeded
+      _ -> nil
     end)
   end
 
   @doc """
-  Marks a signup as rejected (excluded from the draw). Only allowed before the draw.
-  The rejected person sees a normal loss — indistinguishable from not being selected.
-  Re-entry into this release is blocked by the unique constraint.
+  Marks a signup as rejected (excluded from the draw), or a rejected one back to
+  queued. Only allowed before the draw. The rejected person sees a normal loss —
+  indistinguishable from not being selected. Re-entry into this release is
+  blocked by the unique constraint. Authorizes against the signup's own event.
   """
-  def reject_signup(signup_id, decided_by_id) do
+  def reject_signup(%Accounts.Scope{} = scope, signup_id) do
+    decide_signup(scope, signup_id, fn
+      :rejected -> :queued
+      s when s in [:queued, :seeded] -> :rejected
+      _ -> nil
+    end)
+  end
+
+  defp decide_signup(scope, signup_id, next_status) do
     Repo.transact(fn ->
-      signup = Repo.get!(Signup, signup_id)
+      signup = Repo.get!(Signup, signup_id) |> Repo.preload(release: :event)
 
-      new_status =
-        case signup.status do
-          :rejected -> :queued
-          s when s in [:queued, :seeded] -> :rejected
-          _ -> nil
-        end
-
-      if new_status do
-        now = DateTime.utc_now()
-
-        with {:ok, updated} <-
-               signup
-               |> Signup.changeset(%{
-                 status: new_status,
-                 decided_at: now,
-                 decided_by_id: decided_by_id
-               })
-               |> Repo.update() do
-          updated = Repo.preload(updated, [:user, :release, items: [:ticket_type], order: []])
-          broadcast_signup_updated(updated, updated.release.event_id)
-          {:ok, updated}
-        end
+      with :ok <- Policy.authorize(:event_manage, scope.user, signup.release.event),
+           new_status when not is_nil(new_status) <- next_status.(signup.status),
+           {:ok, updated} <-
+             signup
+             |> Signup.changeset(%{
+               status: new_status,
+               decided_at: DateTime.utc_now(),
+               decided_by_id: scope.user.id
+             })
+             |> Repo.update() do
+        updated = Repo.preload(updated, [:user, :release, items: [:ticket_type], order: []])
+        broadcast_signup_updated(updated, updated.release.event_id)
+        {:ok, updated}
       else
-        Repo.rollback(:invalid_status)
+        nil -> {:error, :invalid_status}
+        error -> error
       end
     end)
   end

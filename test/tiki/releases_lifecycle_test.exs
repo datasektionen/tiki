@@ -251,7 +251,7 @@ defmodule Tiki.ReleasesLifecycleTest do
 
       {:ok, signup} = Releases.sign_up(scope, release.id, %{tt.id => 1})
 
-      assert {:ok, updated} = Releases.seed_signup(signup.id, admin.id)
+      assert {:ok, updated} = Releases.seed_signup(Scope.for_user(admin), signup.id)
       assert updated.status == :seeded
       assert updated.decided_by_id == admin.id
       assert updated.decided_at != nil
@@ -264,10 +264,10 @@ defmodule Tiki.ReleasesLifecycleTest do
       scope = Scope.for_user(user)
 
       {:ok, signup} = Releases.sign_up(scope, release.id, %{tt.id => 1})
-      {:ok, seeded} = Releases.seed_signup(signup.id, admin.id)
+      {:ok, seeded} = Releases.seed_signup(Scope.for_user(admin), signup.id)
       assert seeded.status == :seeded
 
-      assert {:ok, toggled} = Releases.seed_signup(signup.id, admin.id)
+      assert {:ok, toggled} = Releases.seed_signup(Scope.for_user(admin), signup.id)
       assert toggled.status == :queued
     end
 
@@ -277,9 +277,9 @@ defmodule Tiki.ReleasesLifecycleTest do
       admin = admin_user_fixture()
       scope = Scope.for_user(user)
       {:ok, signup} = Releases.sign_up(scope, release.id, %{tt.id => 1})
-      {:ok, _} = Releases.reject_signup(signup.id, admin.id)
+      {:ok, _} = Releases.reject_signup(Scope.for_user(admin), signup.id)
 
-      assert {:ok, updated} = Releases.seed_signup(signup.id, admin.id)
+      assert {:ok, updated} = Releases.seed_signup(Scope.for_user(admin), signup.id)
       assert updated.status == :seeded
     end
 
@@ -296,7 +296,7 @@ defmodule Tiki.ReleasesLifecycleTest do
         set: [status: :drawn]
       )
 
-      assert {:error, :invalid_status} = Releases.seed_signup(signup.id, admin.id)
+      assert {:error, :invalid_status} = Releases.seed_signup(Scope.for_user(admin), signup.id)
     end
 
     test "broadcasts :signup_updated on success" do
@@ -307,10 +307,23 @@ defmodule Tiki.ReleasesLifecycleTest do
       {:ok, signup} = Releases.sign_up(scope, release.id, %{tt.id => 1})
 
       Releases.subscribe(release.id, sign_ups: true)
-      {:ok, _} = Releases.seed_signup(signup.id, admin.id)
+      {:ok, _} = Releases.seed_signup(Scope.for_user(admin), signup.id)
 
       assert_received {:signup_updated, _}
     end
+  end
+
+  test "seed_signup/2 and reject_signup/2 need event_manage on the signup's event" do
+    {release, tt} = open_release_with_ticket_type()
+    {:ok, signup} = Releases.sign_up(Scope.for_user(user_fixture()), release.id, %{tt.id => 1})
+    other_manager = Tiki.FormsFixtures.manager_scope(Tiki.EventsFixtures.event_fixture())
+
+    assert {:error, :unauthorized} = Releases.seed_signup(other_manager, signup.id)
+    assert {:error, :unauthorized} = Releases.reject_signup(other_manager, signup.id)
+    assert Repo.get!(Signup, signup.id).status == :queued
+
+    manager = Tiki.FormsFixtures.manager_scope(release.event_id)
+    assert {:ok, %{status: :seeded}} = Releases.seed_signup(manager, signup.id)
   end
 
   # ---------------------------------------------------------------------------
@@ -325,7 +338,7 @@ defmodule Tiki.ReleasesLifecycleTest do
       scope = Scope.for_user(user)
       {:ok, signup} = Releases.sign_up(scope, release.id, %{tt.id => 1})
 
-      assert {:ok, updated} = Releases.reject_signup(signup.id, admin.id)
+      assert {:ok, updated} = Releases.reject_signup(Scope.for_user(admin), signup.id)
       assert updated.status == :rejected
       assert updated.decided_by_id == admin.id
     end
@@ -336,9 +349,9 @@ defmodule Tiki.ReleasesLifecycleTest do
       admin = admin_user_fixture()
       scope = Scope.for_user(user)
       {:ok, signup} = Releases.sign_up(scope, release.id, %{tt.id => 1})
-      {:ok, _} = Releases.reject_signup(signup.id, admin.id)
+      {:ok, _} = Releases.reject_signup(Scope.for_user(admin), signup.id)
 
-      assert {:ok, toggled} = Releases.reject_signup(signup.id, admin.id)
+      assert {:ok, toggled} = Releases.reject_signup(Scope.for_user(admin), signup.id)
       assert toggled.status == :queued
     end
 
@@ -348,9 +361,9 @@ defmodule Tiki.ReleasesLifecycleTest do
       admin = admin_user_fixture()
       scope = Scope.for_user(user)
       {:ok, signup} = Releases.sign_up(scope, release.id, %{tt.id => 1})
-      {:ok, _} = Releases.seed_signup(signup.id, admin.id)
+      {:ok, _} = Releases.seed_signup(Scope.for_user(admin), signup.id)
 
-      assert {:ok, updated} = Releases.reject_signup(signup.id, admin.id)
+      assert {:ok, updated} = Releases.reject_signup(Scope.for_user(admin), signup.id)
       assert updated.status == :rejected
     end
 
@@ -366,7 +379,7 @@ defmodule Tiki.ReleasesLifecycleTest do
         set: [status: :lost]
       )
 
-      assert {:error, :invalid_status} = Releases.reject_signup(signup.id, admin.id)
+      assert {:error, :invalid_status} = Releases.reject_signup(Scope.for_user(admin), signup.id)
     end
   end
 
@@ -529,7 +542,7 @@ defmodule Tiki.ReleasesLifecycleTest do
         Scope.for_user(u) |> Releases.sign_up(release.id, %{tt.id => 1})
       end)
 
-      {:ok, _} = Releases.seed_signup(favored_signup.id, admin.id)
+      {:ok, _} = Releases.seed_signup(Scope.for_user(admin), favored_signup.id)
 
       Repo.update_all(
         from(r in Tiki.Releases.Release, where: r.id == ^release.id),
@@ -562,7 +575,7 @@ defmodule Tiki.ReleasesLifecycleTest do
         Scope.for_user(u) |> Releases.sign_up(release.id, %{tt.id => 1})
       end)
 
-      {:ok, _} = Releases.reject_signup(outcast_signup.id, admin.id)
+      {:ok, _} = Releases.reject_signup(Scope.for_user(admin), outcast_signup.id)
 
       Repo.update_all(
         from(r in Tiki.Releases.Release, where: r.id == ^release.id),
@@ -934,8 +947,8 @@ defmodule Tiki.ReleasesLifecycleTest do
         Scope.for_user(u) |> Releases.sign_up(release.id, %{tt.id => 1})
       end)
 
-      {:ok, _} = Releases.seed_signup(s1.id, admin.id)
-      {:ok, _} = Releases.seed_signup(s2.id, admin.id)
+      {:ok, _} = Releases.seed_signup(Scope.for_user(admin), s1.id)
+      {:ok, _} = Releases.seed_signup(Scope.for_user(admin), s2.id)
 
       Repo.update_all(
         from(r in Tiki.Releases.Release, where: r.id == ^release.id),
@@ -986,7 +999,7 @@ defmodule Tiki.ReleasesLifecycleTest do
           s
         end)
 
-      Enum.each(signups, fn s -> Releases.reject_signup(s.id, admin.id) end)
+      Enum.each(signups, fn s -> Releases.reject_signup(Scope.for_user(admin), s.id) end)
 
       Repo.update_all(
         from(r in Tiki.Releases.Release, where: r.id == ^release.id),
