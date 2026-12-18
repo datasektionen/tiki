@@ -91,7 +91,9 @@ defmodule TikiWeb.AdminLive.Event.Index do
               </.link>
               <.link navigate={~p"/admin/events/import"}>
                 <.menu_item>
-                  <.icon name="hero-arrow-down-tray" class="mr-2 size-4" />{gettext("Import event")}
+                  <.icon name="hero-arrow-down-on-square" class="mr-2 size-4" />{gettext(
+                    "Import event"
+                  )}
                 </.menu_item>
               </.link>
             </.menu>

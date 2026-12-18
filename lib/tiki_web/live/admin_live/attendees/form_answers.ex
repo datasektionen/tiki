@@ -22,11 +22,11 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
 
       <.link
         href={~p"/admin/events/#{@event}/attendees/form-answers/export"}
-        target="_blank"
+        download
         class="ml-auto h-fit w-full sm:w-auto"
       >
         <.button variant="outline" class="flex w-full flex-row items-center gap-1 sm:w-auto">
-          <.icon name="hero-arrow-down-on-square-stack" class="size-4" />
+          <.icon name="hero-arrow-down-tray" class="size-4" />
           {gettext("Export all")}
         </.button>
       </.link>
