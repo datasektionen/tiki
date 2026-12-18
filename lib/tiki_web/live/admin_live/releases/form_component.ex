@@ -138,7 +138,11 @@ defmodule TikiWeb.AdminLive.Releases.FormComponent do
   end
 
   defp save_release(socket, :edit, release_params) do
-    case Releases.update_release(socket.assigns.release, release_params) do
+    case Releases.update_release(
+           socket.assigns.current_scope,
+           socket.assigns.release,
+           release_params
+         ) do
       {:ok, release} ->
         notify_parent({:saved, release})
 
@@ -149,6 +153,9 @@ defmodule TikiWeb.AdminLive.Releases.FormComponent do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign_form(socket, changeset)}
+
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end
   end
 
@@ -164,6 +171,9 @@ defmodule TikiWeb.AdminLive.Releases.FormComponent do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign_form(socket, changeset)}
+
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end
   end
 

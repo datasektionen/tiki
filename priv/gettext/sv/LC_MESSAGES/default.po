@@ -1279,6 +1279,8 @@ msgstr "Ladda upp en fil"
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:157
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:197
 #: lib/tiki_web/live/admin_live/promo_codes/index.ex:210
+#: lib/tiki_web/live/admin_live/releases/form_component.ex:158
+#: lib/tiki_web/live/admin_live/releases/form_component.ex:176
 #: lib/tiki_web/live/admin_live/releases/index.ex:88
 #: lib/tiki_web/live/admin_live/releases/index.ex:118
 #: lib/tiki_web/live/admin_live/releases/index.ex:142
@@ -2182,12 +2184,12 @@ msgstr "Nytt biljettsläpp"
 msgid "Open time"
 msgstr "Öppningstid"
 
-#: lib/tiki_web/live/admin_live/releases/form_component.ex:162
+#: lib/tiki_web/live/admin_live/releases/form_component.ex:169
 #, elixir-autogen, elixir-format
 msgid "Release created successfully"
 msgstr "Biljettsläpp skapades"
 
-#: lib/tiki_web/live/admin_live/releases/form_component.ex:147
+#: lib/tiki_web/live/admin_live/releases/form_component.ex:151
 #, elixir-autogen, elixir-format
 msgid "Release updated successfully"
 msgstr "Biljettsläppet uppdaterades"
