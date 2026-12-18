@@ -68,6 +68,27 @@ defmodule Tiki.TicketsTest do
                })
     end
 
+    test "a parent batch must belong to the same event" do
+      batch = ticket_batch_fixture()
+      other = ticket_batch_fixture()
+      scope = Scope.for(event: batch.event_id)
+
+      assert {:error, changeset} =
+               Tickets.create_ticket_batch(scope, %{
+                 name: "x",
+                 max_size: 1,
+                 parent_batch_id: other.id
+               })
+
+      assert %{parent_batch_id: [_]} = errors_on(changeset)
+
+      assert {:error, changeset} =
+               Tickets.update_ticket_batch(scope, batch, %{parent_batch_id: other.id})
+
+      assert %{parent_batch_id: [_]} = errors_on(changeset)
+      assert Tickets.get_ticket_batch!(batch.id).parent_batch_id == nil
+    end
+
     test "update_ticket_batch/2 rejects a two-batch cycle" do
       event = Tiki.EventsFixtures.event_fixture()
       scope = %Scope{event: event}
@@ -155,7 +176,13 @@ defmodule Tiki.TicketsTest do
 
     test "create_ticket_type/1 with valid data creates a ticket_types" do
       batch = ticket_batch_fixture()
-      form = Tiki.FormsFixtures.form_fixture()
+      event = Tiki.Events.get_event!(batch.event_id)
+
+      {:ok, form} =
+        Tiki.Forms.create_form(Tiki.FormsFixtures.manager_scope(event), event, %{
+          name: "f",
+          description: "d"
+        })
 
       Tiki.Orders.subscribe(batch.event_id)
 
@@ -195,6 +222,34 @@ defmodule Tiki.TicketsTest do
       }
 
       assert {:error, %Ecto.Changeset{}} = Tickets.create_ticket_type(scope, @invalid_attrs)
+    end
+
+    test "a ticket type's form must belong to its event" do
+      batch = ticket_batch_fixture()
+      ticket_type = ticket_type_fixture(%{ticket_batch_id: batch.id})
+      other_form = Tiki.FormsFixtures.form_fixture()
+
+      scope = %Scope{
+        event: Tiki.Events.get_event!(batch.event_id),
+        user: Tiki.AccountsFixtures.admin_user_fixture()
+      }
+
+      assert {:error, changeset} =
+               Tickets.create_ticket_type(scope, %{
+                 name: "x",
+                 name_sv: "x",
+                 price: 1,
+                 ticket_batch_id: batch.id,
+                 form_id: other_form.id
+               })
+
+      assert %{form_id: [_]} = errors_on(changeset)
+
+      assert {:error, changeset} =
+               Tickets.update_ticket_type(scope, ticket_type, %{form_id: other_form.id})
+
+      assert %{form_id: [_]} = errors_on(changeset)
+      assert Tickets.get_ticket_type!(ticket_type.id).form_id == ticket_type.form_id
     end
 
     test "create_ticket_type/1 with unauthorized user returns error changeset" do
