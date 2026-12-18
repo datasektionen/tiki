@@ -19,7 +19,7 @@ defmodule Tiki.Events.Event do
              :max_order_size
            ],
            refs: [:default_form],
-           skip: [:forms, :ticket_batches, :orders, :team],
+           skip: [:forms, :ticket_batches, :orders, :team, :form_answers_anonymized_at],
            docs: [
              default_form: "The key of the form in `forms` that is the event's default form.",
              is_hidden: "Imported events are always created hidden."
@@ -38,6 +38,9 @@ defmodule Tiki.Events.Event do
 
     # maximum number of tickets that can be purchased in one order
     field :max_order_size, :integer
+
+    # set by Tiki.Forms.anonymize_responses/1, not cast
+    field :form_answers_anonymized_at, :utc_datetime
 
     has_many :forms, Tiki.Forms.Form
     belongs_to :default_form, Tiki.Forms.Form

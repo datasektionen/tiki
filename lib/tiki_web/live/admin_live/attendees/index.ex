@@ -72,7 +72,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
               <.dropdown_label label={gettext("Form answers")} />
               <p id="answers-anonymized-note" class="px-2 py-1.5 text-muted-foreground">
                 {gettext("Anonymised on %{date}",
-                  date: time_to_string(Forms.anonymization_date(@event))
+                  date: date_to_string(@event.form_answers_anonymized_at)
                 )}
               </p>
             <% end %>

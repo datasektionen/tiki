@@ -319,7 +319,9 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
 
       {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}/attendees")
 
-      date = TikiWeb.LiveHelpers.time_to_string(Tiki.Forms.anonymization_date(event))
+      date =
+        TikiWeb.LiveHelpers.date_to_string(Tiki.Forms.anonymization_date(event))
+
       assert has_element?(view, "#privacy-notice", date)
       assert has_element?(view, "#privacy-notice", "party@datasektionen.se")
       assert has_element?(view, "#privacy-notice", "drek@datasektionen.se")
@@ -522,6 +524,7 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
       Tiki.Events.get_event!(order.event_id)
       |> Ecto.Changeset.change(start_time: ~U[2024-01-01 18:00:00Z], end_time: nil)
       |> Tiki.Repo.update!()
+      |> Tiki.Forms.anonymize_responses()
 
       {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}")
       refute has_element?(view, "#missing-details-banner")

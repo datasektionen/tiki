@@ -68,7 +68,7 @@ defmodule TikiWeb.Component.AttendeeForm do
         <a href={@policy_url} target="_blank" class="underline">
           {gettext("information handling policy")}</a>. {gettext(
           "Your answers will be anonymised on %{date}.",
-          date: TikiWeb.LiveHelpers.time_to_string(@stored_until)
+          date: TikiWeb.LiveHelpers.date_to_string(@stored_until)
         )}
         <%= if @contact_email not in [nil, ""] do %>
           {gettext("Contact %{email} or the board at %{board} if you have any questions.",

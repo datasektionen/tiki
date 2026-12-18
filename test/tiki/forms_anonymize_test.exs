@@ -113,6 +113,7 @@ defmodule Tiki.FormsAnonymizeTest do
     test "the export has the answers without order details and no non-answered list" do
       %{event: event, form: form} = answered_event()
       {:ok, _} = Forms.anonymize_responses(event)
+      event = Tiki.Events.get_event!(event.id)
 
       scope = manager_scope(event)
       {:ok, {_name, zip}} = Forms.export_event_forms(scope, event)
@@ -142,6 +143,19 @@ defmodule Tiki.FormsAnonymizeTest do
 
       {:ok, _} = Forms.anonymize_responses(event)
       assert Forms.events_to_anonymize() == []
+    end
+
+    test "finds ended events without responses that aren't marked yet" do
+      event =
+        Tiki.EventsFixtures.event_fixture()
+        |> Ecto.Changeset.change(start_time: ~U[2024-01-01 18:00:00Z], end_time: nil)
+        |> Repo.update!()
+
+      assert event.id in Enum.map(Forms.events_to_anonymize(), & &1.id)
+
+      assert {:ok, 0} = Forms.anonymize_responses(event)
+      assert Forms.anonymized?(Tiki.Events.get_event!(event.id))
+      refute event.id in Enum.map(Forms.events_to_anonymize(), & &1.id)
     end
 
     test "the worker anonymises every event that is due" do

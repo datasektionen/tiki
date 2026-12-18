@@ -32,6 +32,27 @@ defmodule TikiWeb.LiveHelpers do
     |> String.capitalize()
   end
 
+  @doc """
+  Formats the date of a `Date` or `DateTime`, for use inside a sentence: "13 January
+  2023", "13 januari 2023". A `DateTime` is first shifted to `:timezone` (default
+  Europe/Stockholm). `:format` defaults to `:long`.
+  """
+  def date_to_string(date, opts \\ [])
+
+  def date_to_string(%DateTime{} = time, opts) do
+    time
+    |> DateTime.shift_zone!(Keyword.get(opts, :timezone, "Europe/Stockholm"))
+    |> DateTime.to_date()
+    |> date_to_string(opts)
+  end
+
+  def date_to_string(%Date{} = date, opts) do
+    Tiki.Cldr.Date.to_string!(
+      date,
+      [format: Keyword.get(opts, :format, :long)] ++ Keyword.take(opts, [:locale])
+    )
+  end
+
   def image_url(path, opts \\ [])
   def image_url(nil, _opts), do: nil
 

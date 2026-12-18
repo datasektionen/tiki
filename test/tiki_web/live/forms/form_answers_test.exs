@@ -32,7 +32,7 @@ defmodule TikiWeb.Forms.FormAnswersTest do
     conn = FormsLiveHelpers.as_team_admin(conn, user, event)
 
     date =
-      TikiWeb.LiveHelpers.time_to_string(Tiki.Forms.anonymization_date(event), locale: "en_SE")
+      TikiWeb.LiveHelpers.date_to_string(Tiki.Forms.anonymization_date(event), locale: "en_SE")
 
     {:ok, view, _html} =
       live(conn, ~p"/admin/events/#{event}/attendees/form-answers") |> follow_redirect(conn)
@@ -45,7 +45,19 @@ defmodule TikiWeb.Forms.FormAnswersTest do
       |> Tiki.Repo.update!()
 
     date =
-      TikiWeb.LiveHelpers.time_to_string(Tiki.Forms.anonymization_date(event), locale: "en_SE")
+      TikiWeb.LiveHelpers.date_to_string(Tiki.Forms.anonymization_date(event), locale: "en_SE")
+
+    {:ok, view, _html} =
+      live(conn, ~p"/admin/events/#{event}/attendees/form-answers") |> follow_redirect(conn)
+
+    # past the date, but not anonymised yet
+    assert has_element?(view, "#anonymization-notice:not([data-anonymized])", date)
+
+    {:ok, _} = Tiki.Forms.anonymize_responses(event)
+    event = Tiki.Events.get_event!(event.id)
+
+    date =
+      TikiWeb.LiveHelpers.date_to_string(event.form_answers_anonymized_at, locale: "en_SE")
 
     {:ok, view, _html} =
       live(conn, ~p"/admin/events/#{event}/attendees/form-answers") |> follow_redirect(conn)
@@ -97,6 +109,7 @@ defmodule TikiWeb.Forms.FormAnswersTest do
     event
     |> Ecto.Changeset.change(start_time: ~U[2024-01-01 18:00:00Z], end_time: nil)
     |> Tiki.Repo.update!()
+    |> Tiki.Forms.anonymize_responses()
 
     {:ok, view, _html} =
       live(conn, ~p"/admin/events/#{event}/attendees/form-answers?form=#{form.id}")

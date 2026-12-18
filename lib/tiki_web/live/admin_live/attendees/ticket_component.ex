@@ -141,7 +141,7 @@ defmodule TikiWeb.AdminLive.Attendees.TicketComponent do
             <.icon name="hero-shield-check" class="size-5 text-muted-foreground" />
             <span id="answers-anonymized" class="text-muted-foreground">
               {gettext("Answers anonymised on %{date}.",
-                date: time_to_string(Tiki.Forms.anonymization_date(@event))
+                date: date_to_string(@event.form_answers_anonymized_at)
               )}
             </span>
           <% else %>

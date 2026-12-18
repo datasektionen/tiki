@@ -39,8 +39,14 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
     >
       <.icon name="hero-shield-check" class="size-4 shrink-0" />
       {if @anonymized,
-        do: gettext("Answers anonymised on %{date}.", date: @anonymization_date),
-        else: gettext("Answers will be anonymised on %{date}.", date: @anonymization_date)}
+        do:
+          gettext("Answers anonymised on %{date}.",
+            date: date_to_string(@event.form_answers_anonymized_at)
+          ),
+        else:
+          gettext("Answers will be anonymised on %{date}.",
+            date: date_to_string(Tiki.Forms.anonymization_date(@event))
+          )}
     </p>
     <div class="mt-4 flex flex-col gap-4 lg:mt-8">
       <div
@@ -139,8 +145,7 @@ defmodule TikiWeb.AdminLive.Attendees.FormAnswers do
          shown_answers: 15,
          forms: forms,
          event: event,
-         anonymized: Tiki.Forms.anonymized?(event),
-         anonymization_date: time_to_string(Tiki.Forms.anonymization_date(event))
+         anonymized: Tiki.Forms.anonymized?(event)
        )
        |> assign_breadcrumbs([
          {"Dashboard", ~p"/admin"},
