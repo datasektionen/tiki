@@ -47,7 +47,6 @@ defmodule Tiki.Releases.Release do
       :max_tickets_per_order,
       :seed,
       :drawn_at,
-      :event_id,
       :ticket_batch_id
     ])
     |> validate_required([

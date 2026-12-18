@@ -48,14 +48,19 @@ defmodule Tiki.Releases do
   end
 
   @doc """
-  Creates a release.
+  Creates a release in the scope's event. Its ticket batch must belong to that
+  event.
   """
-  def create_release(%Tiki.Accounts.Scope{event: event}, attrs \\ %{}) do
-    changeset = %Release{event_id: event.id} |> Release.changeset(attrs)
+  def create_release(%Accounts.Scope{event: %Event{} = event} = scope, attrs \\ %{}) do
+    changeset =
+      %Release{event_id: event.id}
+      |> Release.changeset(attrs)
+      |> validate_batch_in_event()
 
     result =
       Repo.transact(fn ->
-        with {:ok, release} <- Repo.insert(changeset, returning: [:id]),
+        with :ok <- Policy.authorize(:event_manage, scope.user, event),
+             {:ok, release} <- Repo.insert(changeset, returning: [:id]),
              :ok <- check_no_subtree_overlap(release) do
           {:ok, release}
         end
@@ -76,14 +81,20 @@ defmodule Tiki.Releases do
   end
 
   @doc """
-  Updates a release.
+  Updates a release. Authorizes against the release's own event; its ticket
+  batch must stay within that event.
   """
-  def update_release(%Release{} = release, attrs) do
-    changeset = release |> Release.changeset(attrs)
+  def update_release(%Accounts.Scope{} = scope, %Release{} = release, attrs) do
+    changeset =
+      release
+      |> Release.changeset(attrs)
+      |> validate_batch_in_event()
 
     result =
       Repo.transact(fn ->
-        with {:ok, updated_release} <- Repo.update(changeset),
+        with :ok <-
+               Policy.authorize(:event_manage, scope.user, Repo.get!(Event, release.event_id)),
+             {:ok, updated_release} <- Repo.update(changeset),
              :ok <- check_no_subtree_overlap(updated_release) do
           {:ok, updated_release}
         end
@@ -104,6 +115,18 @@ defmodule Tiki.Releases do
       error ->
         error
     end
+  end
+
+  defp validate_batch_in_event(changeset) do
+    event_id = Ecto.Changeset.get_field(changeset, :event_id)
+
+    Ecto.Changeset.validate_change(changeset, :ticket_batch_id, fn :ticket_batch_id, batch_id ->
+      if Repo.exists?(
+           from tb in TicketBatch, where: tb.id == ^batch_id and tb.event_id == ^event_id
+         ),
+         do: [],
+         else: [ticket_batch_id: "does not belong to this event"]
+    end)
   end
 
   defp put_overlap_error(changeset),

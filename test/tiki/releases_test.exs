@@ -233,9 +233,13 @@ defmodule Tiki.ReleasesTest do
 
       # Shifting the second release back into the first's window should be rejected
       assert {:error, %Ecto.Changeset{}} =
-               Releases.update_release(second, %{
-                 opens_at: DateTime.add(opens_at, 20, :minute)
-               })
+               Releases.update_release(
+                 Tiki.Accounts.Scope.for_user(admin_user_fixture()),
+                 second,
+                 %{
+                   opens_at: DateTime.add(opens_at, 20, :minute)
+                 }
+               )
     end
 
     test "update_release/2 does not treat the release as overlapping with itself" do
@@ -255,7 +259,12 @@ defmodule Tiki.ReleasesTest do
                })
 
       # Updating a field unrelated to timing should not trigger an overlap error
-      assert {:ok, _} = Releases.update_release(release, %{name: "updated name"})
+      assert {:ok, _} =
+               Releases.update_release(
+                 Tiki.Accounts.Scope.for_user(admin_user_fixture()),
+                 release,
+                 %{name: "updated name"}
+               )
     end
 
     test "update_release/2 with valid data updates the release" do
@@ -269,7 +278,13 @@ defmodule Tiki.ReleasesTest do
         purchase_window_minutes: 90
       }
 
-      assert {:ok, %Release{} = release} = Releases.update_release(release, update_attrs)
+      assert {:ok, %Release{} = release} =
+               Releases.update_release(
+                 Tiki.Accounts.Scope.for_user(admin_user_fixture()),
+                 release,
+                 update_attrs
+               )
+
       assert release.name == "some updated name"
       assert release.name_sv == "some updated name_sv"
       assert release.opens_at == ~U[2025-09-11 13:05:00Z]
@@ -279,8 +294,69 @@ defmodule Tiki.ReleasesTest do
 
     test "update_release/2 with invalid data returns error changeset" do
       release = release_fixture() |> Repo.preload(:ticket_batch)
-      assert {:error, %Ecto.Changeset{}} = Releases.update_release(release, @invalid_attrs)
+
+      assert {:error, %Ecto.Changeset{}} =
+               Releases.update_release(
+                 Tiki.Accounts.Scope.for_user(admin_user_fixture()),
+                 release,
+                 @invalid_attrs
+               )
+
       assert release == Releases.get_release!(release.id)
+    end
+
+    test "a release stays in its event and uses only its event's batches" do
+      batch = ticket_batch_fixture()
+      other_batch = ticket_batch_fixture()
+      event = Tiki.Events.get_event!(batch.event_id)
+      scope = Tiki.Accounts.Scope.put_event(Tiki.FormsFixtures.manager_scope(event), event)
+
+      assert {:error, changeset} =
+               Releases.create_release(scope, %{release_attrs() | ticket_batch_id: other_batch.id})
+
+      assert %{ticket_batch_id: [_]} = errors_on(changeset)
+
+      assert {:ok, release} =
+               Releases.create_release(
+                 scope,
+                 %{release_attrs() | ticket_batch_id: batch.id}
+                 |> Map.put(:event_id, other_batch.event_id)
+               )
+
+      assert release.event_id == event.id
+
+      assert {:error, changeset} =
+               Releases.update_release(scope, release, %{
+                 event_id: other_batch.event_id,
+                 ticket_batch_id: other_batch.id
+               })
+
+      assert %{ticket_batch_id: [_]} = errors_on(changeset)
+      assert Releases.get_release!(release.id).event_id == event.id
+    end
+
+    test "create_release/2 and update_release/3 need event_manage on the release's event" do
+      release = release_fixture()
+      other_event = event_fixture()
+
+      scope =
+        Tiki.Accounts.Scope.put_event(
+          Tiki.FormsFixtures.manager_scope(other_event),
+          Tiki.Events.get_event!(release.event_id)
+        )
+
+      assert {:error, :unauthorized} = Releases.update_release(scope, release, %{name: "x"})
+    end
+
+    defp release_attrs do
+      %{
+        name: "some name",
+        name_sv: "some name_sv",
+        opens_at: ~U[2025-09-10 13:05:00Z],
+        signup_window_minutes: 60,
+        purchase_window_minutes: 60,
+        ticket_batch_id: nil
+      }
     end
 
     test "change_release/1 returns a release changeset" do
