@@ -121,7 +121,7 @@ defmodule Tiki.ReleasesFixtures do
 
     if base_release.drawn_at do
       release
-      |> Tiki.Releases.Release.changeset(%{drawn_at: base_release.drawn_at})
+      |> Tiki.Releases.Release.draw_changeset(%{drawn_at: base_release.drawn_at})
       |> Tiki.Repo.update!()
     else
       release
