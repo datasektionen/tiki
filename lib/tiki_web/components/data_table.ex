@@ -160,6 +160,7 @@ defmodule TikiWeb.Component.DataTable do
   attr :id, :string, required: true
   attr :align, :string, default: "left", values: ~w(left right)
   attr :panel_class, :string, default: "sm:w-56"
+  attr :trigger_class, :string, default: "h-10"
   slot :trigger, required: true
   slot :inner_block, required: true
 
@@ -169,7 +170,7 @@ defmodule TikiWeb.Component.DataTable do
       <.button
         type="button"
         variant="outline"
-        class="h-10"
+        class={@trigger_class}
         phx-click={JS.toggle(to: "##{@id}-panel")}
       >
         {render_slot(@trigger)}
