@@ -333,6 +333,13 @@ defmodule Tiki.ReleasesTest do
 
       assert %{ticket_batch_id: [_]} = errors_on(changeset)
       assert Releases.get_release!(release.id).event_id == event.id
+
+      # only the draw sets these
+      assert {:ok, updated} =
+               Releases.update_release(scope, release, %{drawn_at: DateTime.utc_now(), seed: "x"})
+
+      assert updated.drawn_at == nil
+      assert updated.seed == release.seed
     end
 
     test "create_release/2 and update_release/3 need event_manage on the release's event" do

@@ -45,8 +45,6 @@ defmodule Tiki.Releases.Release do
       :signup_window_minutes,
       :purchase_window_minutes,
       :max_tickets_per_order,
-      :seed,
-      :drawn_at,
       :ticket_batch_id
     ])
     |> validate_required([
@@ -62,6 +60,11 @@ defmodule Tiki.Releases.Release do
     |> foreign_key_constraint(:event_id)
     |> foreign_key_constraint(:ticket_batch_id)
   end
+
+  @doc """
+  Records the draw. Only the draw engine sets these, never a form.
+  """
+  def draw_changeset(release, attrs), do: cast(release, attrs, [:drawn_at, :seed])
 end
 
 defimpl Tiki.Localization, for: Tiki.Releases.Release do

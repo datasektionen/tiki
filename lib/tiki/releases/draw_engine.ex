@@ -102,7 +102,7 @@ defmodule Tiki.Releases.DrawEngine do
         set: [status: :lost, decided_at: now]
       )
 
-      case release |> Release.changeset(%{drawn_at: now, seed: seed}) |> Repo.update() do
+      case release |> Release.draw_changeset(%{drawn_at: now, seed: seed}) |> Repo.update() do
         {:ok, _} -> {:ok, :ok}
         {:error, changeset} -> {:error, changeset}
       end
