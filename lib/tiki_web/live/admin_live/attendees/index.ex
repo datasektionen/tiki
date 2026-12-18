@@ -29,7 +29,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
       <h1 class="text-2xl font-semibold text-foreground">{gettext("Attendees")}</h1>
 
       <.form for={%{}} id="attendee-search" phx-change="filter" class="flex flex-col gap-2">
-        <div class="flex flex-row items-center gap-2">
+        <div class="@container relative flex flex-row items-center gap-2">
           <.leading_logo_input
             name="q"
             value={@params["q"]}
@@ -39,7 +39,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
             class="min-w-0 flex-1 sm:max-w-sm"
           />
 
-          <.dropdown id="add-filter" panel_class="w-60">
+          <.dropdown id="add-filter" panel_class="sm:w-60">
             <:trigger>
               <.icon name="hero-funnel-mini" class="size-4 sm:mr-1.5" />
               <span class="sr-only sm:not-sr-only">{gettext("Filter")}</span>
@@ -107,7 +107,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
         <div
           :if={@ticket_type_chip? or @answer_chips != [] or chosen_filters(@params) != []}
           id="filter-chips"
-          class="flex flex-wrap items-center gap-2"
+          class="relative flex flex-wrap items-center gap-2"
         >
           <div
             :if={@ticket_type_chip?}

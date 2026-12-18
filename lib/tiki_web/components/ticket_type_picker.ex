@@ -12,6 +12,7 @@ defmodule TikiWeb.Component.TicketTypePicker do
   `id1,id2`). Clicking a batch ticks every ticket type under it, sub-batches too,
   or unticks them when they are all ticked already. That happens in the browser,
   so the form's `phx-change` is all a LiveView needs.
+  Put it in a `relative` row.
 
   ## Examples
 
@@ -31,7 +32,7 @@ defmodule TikiWeb.Component.TicketTypePicker do
     assigns = assign(assigns, input_name: assigns.name <> "[]")
 
     ~H"""
-    <div id={@id} class="relative" phx-click-away={JS.hide(to: "##{@id}-panel")}>
+    <div id={@id} class="sm:relative" phx-click-away={JS.hide(to: "##{@id}-panel")}>
       <.button
         type="button"
         variant="outline"
@@ -51,7 +52,7 @@ defmodule TikiWeb.Component.TicketTypePicker do
 
       <div
         id={"#{@id}-panel"}
-        class="absolute left-0 z-20 mt-1 hidden w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-border bg-background shadow-md"
+        class="absolute top-full z-20 mt-1 hidden overflow-hidden rounded-md border border-border bg-background shadow-md max-sm:inset-x-0 sm:left-0 sm:w-96"
       >
         <div class="max-h-112 overflow-y-auto p-2">
           <%!-- so unticking the last box still sends the key --%>

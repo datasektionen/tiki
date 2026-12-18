@@ -155,16 +155,17 @@ defmodule TikiWeb.Component.DataTable do
 
   @doc """
   A button that opens a panel below it; clicking elsewhere closes it.
+  Put it in a `@container relative` row.
   """
   attr :id, :string, required: true
   attr :align, :string, default: "left", values: ~w(left right)
-  attr :panel_class, :string, default: "w-56"
+  attr :panel_class, :string, default: "sm:w-56"
   slot :trigger, required: true
   slot :inner_block, required: true
 
   def dropdown(assigns) do
     ~H"""
-    <div id={@id} class="relative" phx-click-away={JS.hide(to: "##{@id}-panel")}>
+    <div id={@id} class="sm:relative" phx-click-away={JS.hide(to: "##{@id}-panel")}>
       <.button
         type="button"
         variant="outline"
@@ -176,8 +177,8 @@ defmodule TikiWeb.Component.DataTable do
       <div
         id={"#{@id}-panel"}
         class={[
-          "absolute z-20 mt-1 hidden max-h-112 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-border bg-background p-1 text-sm shadow-md",
-          if(@align == "right", do: "right-0", else: "left-0"),
+          "absolute top-full z-20 mt-1 hidden max-h-112 overflow-y-auto rounded-md border border-border bg-background p-1 text-sm shadow-md max-sm:inset-x-0",
+          if(@align == "right", do: "sm:right-0", else: "sm:right-0 @2xl:right-auto @2xl:left-0"),
           @panel_class
         ]}
       >
@@ -269,6 +270,7 @@ defmodule TikiWeb.Component.DataTable do
   in lower case). With `search`, the list shows the `limit` first options and
   the ticked ones, and a search box narrows them in the browser, without a
   request, with a button that ticks all it shows.
+  Put it in a `relative` container.
   """
   attr :id, :string, required: true
   attr :label, :string, required: true
@@ -293,7 +295,7 @@ defmodule TikiWeb.Component.DataTable do
     assigns = assign(assigns, options: options, checked?: checked?, count: MapSet.size(selected))
 
     ~H"""
-    <div id={@id} class="relative flex items-center" phx-click-away={JS.hide(to: "##{@id}-panel")}>
+    <div id={@id} class="flex items-center sm:relative" phx-click-away={JS.hide(to: "##{@id}-panel")}>
       <.button
         type="button"
         variant="outline"
@@ -314,7 +316,7 @@ defmodule TikiWeb.Component.DataTable do
       <div
         id={"#{@id}-panel"}
         phx-hook=".OptionSearch"
-        class="absolute top-full left-0 z-20 mt-1 hidden w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-border bg-background text-sm shadow-md"
+        class="absolute top-full z-20 mt-1 hidden overflow-hidden rounded-md border border-border bg-background text-sm shadow-md max-sm:inset-x-0 sm:left-0 sm:w-80"
       >
         <input type="hidden" name={@name} value="" />
         <%!-- ignored by updates, so the search stays as typed --%>
@@ -426,7 +428,7 @@ defmodule TikiWeb.Component.DataTable do
 
   def column_picker(assigns) do
     ~H"""
-    <.dropdown id={@id} align="right" panel_class="w-72">
+    <.dropdown id={@id} align="right" panel_class="sm:w-72">
       <:trigger>
         <.icon name="hero-view-columns-mini" class="size-4 sm:mr-1.5" />
         <span class="sr-only sm:not-sr-only">{gettext("Columns")}</span>
