@@ -147,12 +147,12 @@ defmodule TikiWeb.AdminLive.Orders.Show do
 
   @impl Phoenix.LiveView
   def mount(%{"event_id" => event_id, "order_id" => order_id}, _session, socket) do
-    order = Orders.get_order!(order_id)
     event = Tiki.Events.get_event!(event_id)
 
-    order_log = Orders.get_order_logs(order_id)
-
     with :ok <- Tiki.Policy.authorize(:event_view, socket.assigns.current_user, event) do
+      order = Orders.get_event_order!(event.id, order_id)
+      order_log = Orders.get_order_logs(order.id)
+
       {:ok,
        assign(socket,
          order: order,

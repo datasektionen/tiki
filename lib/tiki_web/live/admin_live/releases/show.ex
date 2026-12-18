@@ -244,10 +244,7 @@ defmodule TikiWeb.AdminLive.Releases.Show do
 
   @impl Phoenix.LiveView
   def handle_event("seed", %{"id" => signup_id}, socket) do
-    with :ok <-
-           Tiki.Policy.authorize(:event_manage, socket.assigns.current_user, socket.assigns.event),
-         {:ok, _signup} <-
-           Releases.seed_signup(signup_id, socket.assigns.current_user.id) do
+    with {:ok, _signup} <- Releases.seed_signup(socket.assigns.current_scope, signup_id) do
       {:noreply, socket}
     else
       {:error, :unauthorized} ->
@@ -263,10 +260,7 @@ defmodule TikiWeb.AdminLive.Releases.Show do
 
   @impl Phoenix.LiveView
   def handle_event("reject", %{"id" => signup_id}, socket) do
-    with :ok <-
-           Tiki.Policy.authorize(:event_manage, socket.assigns.current_user, socket.assigns.event),
-         {:ok, _signup} <-
-           Releases.reject_signup(signup_id, socket.assigns.current_user.id) do
+    with {:ok, _signup} <- Releases.reject_signup(socket.assigns.current_scope, signup_id) do
       {:noreply, socket}
     else
       {:error, :unauthorized} ->

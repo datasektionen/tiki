@@ -43,6 +43,18 @@ defmodule Tiki.Orders do
     |> Repo.one!()
   end
 
+  @doc """
+  Gets a single order of the given event, like `get_order!/1`.
+
+  Raises `Ecto.NoResultsError` if the order does not exist or belongs to
+  another event.
+  """
+  def get_event_order!(event_id, id) do
+    order_query()
+    |> where([o], o.id == ^id and o.event_id == ^event_id)
+    |> Repo.one!()
+  end
+
   defp order_query(_opts \\ []) do
     from o in Order,
       join: e in assoc(o, :event),
@@ -78,23 +90,35 @@ defmodule Tiki.Orders do
       ** (Ecto.NoResultsError)
 
   """
-  def get_ticket!(id) do
-    query =
-      from t in Ticket,
-        where: t.id == ^id,
-        join: tt in assoc(t, :ticket_type),
-        join: o in assoc(t, :order),
-        join: u in assoc(o, :user),
-        left_join: fr in assoc(t, :form_response),
-        left_join: f in assoc(fr, :form),
-        left_join: q in assoc(f, :questions),
-        preload: [
-          ticket_type: tt,
-          order: {o, user: u},
-          form_response: {fr, form: {f, questions: q}}
-        ]
+  def get_ticket!(id), do: Repo.one!(ticket_with_details_query(id))
 
-    Repo.one!(query)
+  @doc """
+  Gets a single ticket of the given event, like `get_ticket!/1`.
+
+  Raises `Ecto.NoResultsError` if the ticket does not exist or belongs to
+  another event.
+  """
+  def get_event_ticket!(event_id, id) do
+    ticket_with_details_query(id)
+    |> where([order: o], o.event_id == ^event_id)
+    |> Repo.one!()
+  end
+
+  defp ticket_with_details_query(id) do
+    from t in Ticket,
+      where: t.id == ^id,
+      join: tt in assoc(t, :ticket_type),
+      join: o in assoc(t, :order),
+      as: :order,
+      join: u in assoc(o, :user),
+      left_join: fr in assoc(t, :form_response),
+      left_join: f in assoc(fr, :form),
+      left_join: q in assoc(f, :questions),
+      preload: [
+        ticket_type: tt,
+        order: {o, user: u},
+        form_response: {fr, form: {f, questions: q}}
+      ]
   end
 
   @doc """
