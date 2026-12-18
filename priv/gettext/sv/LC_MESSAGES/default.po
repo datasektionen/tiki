@@ -302,7 +302,7 @@ msgid "Saving..."
 msgstr "Sparar..."
 
 #: lib/tiki_web/live/admin_live/event/edit.ex:88
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:124
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:131
 #, elixir-autogen, elixir-format
 msgid "Something went wrong"
 msgstr "Något gick fel"
@@ -534,14 +534,14 @@ msgstr "Redigera medlem"
 msgid "Manage the tickets for this event. Each ticket type needs to be assigned to a batch before they can be created."
 msgstr "Hantera biljetter for detta evenemang. Varje biljetttyp måste tilldelas en batch innan de kan skapas."
 
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:140
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:150
 #: lib/tiki_web/live/admin_live/ticket/index.ex:27
 #, elixir-autogen, elixir-format
 msgid "New batch"
 msgstr "Ny batch"
 
 #: lib/tiki_web/live/admin_live/ticket/index.ex:33
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:274
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:284
 #, elixir-autogen, elixir-format
 msgid "New ticket type"
 msgstr "Ny biljettyp"
@@ -583,7 +583,7 @@ msgstr "Ny biljettyp"
 msgid "Are you sure?"
 msgstr "Är du säker?"
 
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:119
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:126
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Batch created successfully"
 msgstr "Batch skapades"
@@ -593,7 +593,7 @@ msgstr "Batch skapades"
 msgid "Batch deleted successfully"
 msgstr "Batch raderades"
 
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:106
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:110
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Batch updated successfully"
 msgstr "Batch uppdaterades"
@@ -614,12 +614,12 @@ msgstr "Ta bort biljettyp"
 msgid "Deleting..."
 msgstr "Tar bort..."
 
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:139
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:149
 #, elixir-autogen, elixir-format
 msgid "Edit batch"
 msgstr "Redigera batch"
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:273
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:283
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Edit ticket type"
 msgstr "Redigera biljettyp"
@@ -677,7 +677,7 @@ msgstr "Spara biljettyp"
 msgid "Ticket batch"
 msgstr "Batch"
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:252
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:259
 #, elixir-autogen, elixir-format
 msgid "Ticket type created successfully"
 msgstr "Biljetttypen skapades"
@@ -687,7 +687,7 @@ msgstr "Biljetttypen skapades"
 msgid "Ticket type deleted successfully"
 msgstr "Biljetttypen raderades"
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:239
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:243
 #, elixir-autogen, elixir-format
 msgid "Ticket type updated successfully"
 msgstr "Biljetttypen uppdaterades"
@@ -1302,10 +1302,16 @@ msgstr "Ladda upp en fil"
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:168
 #: lib/tiki_web/live/admin_live/team/show.ex:59
 #: lib/tiki_web/live/admin_live/team/show.ex:73
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:97
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:117
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:134
 #: lib/tiki_web/live/admin_live/ticket/index.ex:114
 #: lib/tiki_web/live/admin_live/ticket/index.ex:140
 #: lib/tiki_web/live/admin_live/ticket/index.ex:158
 #: lib/tiki_web/live/admin_live/ticket/index.ex:178
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:216
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:250
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:266
 #: lib/tiki_web/live/admin_live/users/form_component.ex:231
 #: lib/tiki_web/live/admin_live/users/index.ex:113
 #: lib/tiki_web/user_auth.ex:286

@@ -302,7 +302,7 @@ msgid "Saving..."
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/event/edit.ex:88
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:124
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:131
 #, elixir-autogen, elixir-format
 msgid "Something went wrong"
 msgstr ""
@@ -534,14 +534,14 @@ msgstr ""
 msgid "Manage the tickets for this event. Each ticket type needs to be assigned to a batch before they can be created."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:140
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:150
 #: lib/tiki_web/live/admin_live/ticket/index.ex:27
 #, elixir-autogen, elixir-format
 msgid "New batch"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/ticket/index.ex:33
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:274
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:284
 #, elixir-autogen, elixir-format
 msgid "New ticket type"
 msgstr ""
@@ -583,7 +583,7 @@ msgstr ""
 msgid "Are you sure?"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:119
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:126
 #, elixir-autogen, elixir-format
 msgid "Batch created successfully"
 msgstr ""
@@ -593,7 +593,7 @@ msgstr ""
 msgid "Batch deleted successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:106
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:110
 #, elixir-autogen, elixir-format
 msgid "Batch updated successfully"
 msgstr ""
@@ -614,12 +614,12 @@ msgstr ""
 msgid "Deleting..."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:139
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:149
 #, elixir-autogen, elixir-format
 msgid "Edit batch"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:273
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:283
 #, elixir-autogen, elixir-format
 msgid "Edit ticket type"
 msgstr ""
@@ -677,7 +677,7 @@ msgstr ""
 msgid "Ticket batch"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:252
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:259
 #, elixir-autogen, elixir-format
 msgid "Ticket type created successfully"
 msgstr ""
@@ -687,7 +687,7 @@ msgstr ""
 msgid "Ticket type deleted successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:239
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:243
 #, elixir-autogen, elixir-format
 msgid "Ticket type updated successfully"
 msgstr ""
@@ -1302,10 +1302,16 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:168
 #: lib/tiki_web/live/admin_live/team/show.ex:59
 #: lib/tiki_web/live/admin_live/team/show.ex:73
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:97
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:117
+#: lib/tiki_web/live/admin_live/ticket/batch_form.ex:134
 #: lib/tiki_web/live/admin_live/ticket/index.ex:114
 #: lib/tiki_web/live/admin_live/ticket/index.ex:140
 #: lib/tiki_web/live/admin_live/ticket/index.ex:158
 #: lib/tiki_web/live/admin_live/ticket/index.ex:178
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:216
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:250
+#: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:266
 #: lib/tiki_web/live/admin_live/users/form_component.ex:231
 #: lib/tiki_web/live/admin_live/users/index.ex:113
 #: lib/tiki_web/user_auth.ex:286

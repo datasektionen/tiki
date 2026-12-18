@@ -205,12 +205,16 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
   end
 
   def handle_event("delete", _, socket) do
-    {:ok, _} = Tickets.delete_ticket_type(socket.assigns.ticket_type)
+    case Tickets.delete_ticket_type(socket.assigns.current_scope, socket.assigns.ticket_type) do
+      {:ok, _} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Ticket type deleted successfully"))
+         |> push_navigate(to: return_path(socket.assigns.event))}
 
-    {:noreply,
-     socket
-     |> put_flash(:info, gettext("Ticket type deleted successfully"))
-     |> push_navigate(to: return_path(socket.assigns.event))}
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
+    end
   end
 
   @impl true
@@ -241,6 +245,9 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign_form(socket, changeset)}
+
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end
   end
 
@@ -254,6 +261,9 @@ defmodule TikiWeb.AdminLive.Ticket.TicketTypeFormComponent do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign_form(socket, changeset)}
+
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, gettext("You are not authorized to do that."))}
     end
   end
 
