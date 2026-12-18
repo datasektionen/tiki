@@ -535,8 +535,6 @@ defmodule Tiki.Forms do
     |> Repo.one!()
   end
 
-  NimbleCSV.define(CsvParser, separator: ",", escape: "\"")
-
   @doc """
   Exports all form answers for an event to a zip of csv files. Returns a tuple of
   the file name, and the binary of the zip file. Requires `:event_view` on the event.
@@ -605,7 +603,7 @@ defmodule Tiki.Forms do
         csv =
           [header | rows]
           |> Enum.map(fn row -> Enum.map(row, &csv_cell/1) end)
-          |> CsvParser.dump_to_iodata()
+          |> NimbleCSV.RFC4180.dump_to_iodata()
           |> IO.iodata_to_binary()
 
         # Prefixed with the id: two forms may have the same name.
@@ -664,7 +662,7 @@ defmodule Tiki.Forms do
         ]
         | non_answered_responses
       ]
-      |> CsvParser.dump_to_iodata()
+      |> NimbleCSV.RFC4180.dump_to_iodata()
       |> IO.iodata_to_binary()
 
     {~c"non-answered.csv", non_answered}

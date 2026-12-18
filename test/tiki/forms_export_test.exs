@@ -12,7 +12,7 @@ defmodule Tiki.FormsExportTest do
     {:ok, files} = :zip.extract(zip, [:memory])
 
     Map.new(files, fn {name, csv} ->
-      {List.to_string(name), CsvParser.parse_string(csv, skip_headers: false)}
+      {List.to_string(name), NimbleCSV.RFC4180.parse_string(csv, skip_headers: false)}
     end)
   end
 
