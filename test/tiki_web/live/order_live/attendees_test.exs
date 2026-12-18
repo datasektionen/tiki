@@ -529,10 +529,15 @@ defmodule TikiWeb.OrderLive.AttendeesTest do
       {:ok, view, _html} = live(conn, ~p"/orders/#{order.id}")
       refute has_element?(view, "#missing-details-banner")
       refute has_element?(view, "#ticket-details-prompt-#{ticket.id}")
+      assert has_element?(view, "#ticket-answers-anonymized-#{ticket.id}")
+
+      assert {:error, {:live_redirect, %{to: to}}} = live(conn, ~p"/orders/#{order.id}/attendees")
+      assert to == ~p"/orders/#{order.id}"
 
       {:ok, view, _html} = live(conn, ~p"/tickets/#{ticket.id}")
       refute has_element?(view, "#ticket-information-missing")
       refute has_element?(view, "#ticket-edit-details")
+      assert has_element?(view, "#ticket-answers-anonymized")
     end
 
     test "a ticket without details shows the ticket with a link to fill them in", %{conn: conn} do

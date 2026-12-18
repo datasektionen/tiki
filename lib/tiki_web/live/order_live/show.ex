@@ -133,6 +133,17 @@ defmodule TikiWeb.OrderLive.Show do
               </.button>
             </.link>
           </div>
+
+          <p
+            :if={!ticket.form_response and @anonymized}
+            id={"ticket-answers-anonymized-#{ticket.id}"}
+            class="flex items-center gap-2 border-t border-border px-4 py-6 text-sm text-muted-foreground sm:px-6 lg:p-8"
+          >
+            <.icon name="hero-shield-check" class="size-4 shrink-0" />
+            {gettext("Answers anonymised on %{date}.",
+              date: date_to_string(@order.event.form_answers_anonymized_at)
+            )}
+          </p>
         </.card>
 
         <.card>

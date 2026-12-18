@@ -51,25 +51,22 @@ defmodule Tiki.Forms do
   def anonymized?(%Event{form_answers_anonymized_at: at}), do: not is_nil(at)
 
   @doc """
-  The events past their `anonymization_date/1` that aren't anonymised yet, or have
-  responses that aren't: answers filled in after an earlier run.
+  The events past their `anonymization_date/1` that aren't anonymised yet. Once
+  they are, no responses can be saved (see `save_response/2`), so each event is
+  anonymised once.
   """
   def events_to_anonymize do
     # A day of slack: the query compares times, anonymization_date/1 dates.
     from(e in Event,
-      left_join: f in assoc(e, :forms),
-      left_join: r in assoc(f, :responses),
-      on: is_nil(r.anonymized_at),
-      where: is_nil(e.form_answers_anonymized_at) or not is_nil(r.id),
-      where: coalesce(e.end_time, e.start_time) < ago(^(@retention_days - 1), "day"),
-      distinct: true
+      where: is_nil(e.form_answers_anonymized_at),
+      where: coalesce(e.end_time, e.start_time) < ago(^(@retention_days - 1), "day")
     )
     |> Repo.all()
     |> Enum.filter(&(Date.compare(Date.utc_today(), anonymization_date(&1)) != :lt))
   end
 
   @doc """
-  Anonymises the responses of an event's forms that aren't anonymised yet.
+  Anonymises the responses of an event's forms, unless that's already done.
 
   Each response is replaced by a new row without a ticket, attendee name, email or
   consent. It keeps the answers that can't identify anyone: every answer to a
@@ -79,34 +76,59 @@ defmodule Tiki.Forms do
   and timestamps, so they can't be matched to tickets by order or time.
 
   Orders, tickets and payments are not touched: they are kept for bookkeeping.
-  The event's `form_answers_anonymized_at` is set to now.
+  The event's `form_answers_anonymized_at` is set to now. The event row is locked
+  first, so a response saved at the same time is either anonymised or refused.
   """
   def anonymize_responses(%Event{id: event_id}) do
     Repo.transaction(fn ->
-      responses =
-        Repo.all(
-          from r in Response,
-            join: f in assoc(r, :form),
-            where: f.event_id == ^event_id and is_nil(r.anonymized_at),
-            preload: [form: :questions]
-        )
+      if anonymized_at(event_id),
+        do: Repo.rollback(:already_anonymized),
+        else: do_anonymize_responses(event_id)
+    end)
+  end
 
-      Repo.delete_all(from r in Response, where: r.id in ^Enum.map(responses, & &1.id))
-      now = DateTime.utc_now(:second)
-
-      for response <- Enum.shuffle(responses) do
-        Repo.insert!(%Response{
-          form_id: response.form_id,
-          answers: anonymous_answers(response),
-          anonymized_at: now
-        })
-      end
-
-      Repo.update_all(from(e in Event, where: e.id == ^event_id),
-        set: [form_answers_anonymized_at: now]
+  defp do_anonymize_responses(event_id) do
+    responses =
+      Repo.all(
+        from r in Response,
+          join: f in assoc(r, :form),
+          where: f.event_id == ^event_id,
+          preload: [form: :questions]
       )
 
-      length(responses)
+    Repo.delete_all(from r in Response, where: r.id in ^Enum.map(responses, & &1.id))
+    now = DateTime.utc_now(:second)
+
+    for response <- Enum.shuffle(responses) do
+      Repo.insert!(%Response{
+        form_id: response.form_id,
+        answers: anonymous_answers(response),
+        anonymized_at: now
+      })
+    end
+
+    Repo.update_all(from(e in Event, where: e.id == ^event_id),
+      set: [form_answers_anonymized_at: now]
+    )
+
+    length(responses)
+  end
+
+  # The event's form_answers_anonymized_at, with the event row locked until the
+  # transaction ends, so anonymising and saving a response never overlap.
+  defp anonymized_at(event_id) do
+    Repo.one!(
+      from e in Event,
+        where: e.id == ^event_id,
+        lock: "FOR UPDATE",
+        select: e.form_answers_anonymized_at
+    )
+  end
+
+  # Saves a response unless the event's answers are anonymised.
+  defp save_unless_anonymized(event_id, fun) do
+    Repo.transact(fn ->
+      if anonymized_at(event_id), do: {:error, :anonymized}, else: fun.()
     end)
   end
 
@@ -390,13 +412,17 @@ defmodule Tiki.Forms do
 
   A response always belongs to the form it was first answered on, so changing
   the form of a ticket type only affects tickets without a response.
+
+  Returns `{:error, :anonymized}` once the event's answers are anonymised.
   """
   def save_response(%Orders.Ticket{} = ticket, params) do
     {form, response} = form_and_response(ticket)
 
-    form
-    |> change_response(response, params)
-    |> Repo.insert_or_update()
+    save_unless_anonymized(form.event_id, fn ->
+      form
+      |> change_response(response, params)
+      |> Repo.insert_or_update()
+    end)
   end
 
   @doc """
@@ -406,7 +432,7 @@ defmodule Tiki.Forms do
   left for the buyer to fill in, otherwise they would never be asked it.
 
   Only orders with exactly one ticket are filled in. Does nothing if the ticket already has a
-  response. Returns `{:ok, %Response{}}` or `:skip`.
+  response, or the event's answers are anonymised. Returns `{:ok, %Response{}}` or `:skip`.
 
   The order needs its `:user` and `tickets: :ticket_type` preloaded.
   """
@@ -421,9 +447,11 @@ defmodule Tiki.Forms do
          name when is_binary(name) and name != "" <- user.full_name,
          email when is_binary(email) and email != "" <- user.email,
          {:ok, %Response{id: id} = response} when not is_nil(id) <-
-           %Response{form_id: form.id, ticket_id: ticket.id}
-           |> Response.changeset(%{attendee_name: name, attendee_email: email}, %{})
-           |> Repo.insert(on_conflict: :nothing, conflict_target: :ticket_id) do
+           save_unless_anonymized(form.event_id, fn ->
+             %Response{form_id: form.id, ticket_id: ticket.id}
+             |> Response.changeset(%{attendee_name: name, attendee_email: email}, %{})
+             |> Repo.insert(on_conflict: :nothing, conflict_target: :ticket_id)
+           end) do
       {:ok, response}
     else
       _ -> :skip

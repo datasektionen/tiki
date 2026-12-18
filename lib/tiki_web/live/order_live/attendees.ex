@@ -292,6 +292,12 @@ defmodule TikiWeb.OrderLive.Attendees do
       Orders.get_order!(id)
       |> Tiki.Repo.preload(tickets: [form_response: [form: :questions]], event: :team)
 
+    if Forms.anonymized?(order.event),
+      do: {:ok, push_navigate(socket, to: order_path(order))},
+      else: mount_order(order, params, socket)
+  end
+
+  defp mount_order(order, params, socket) do
     tickets =
       order.tickets
       |> Enum.sort_by(& &1.id)
@@ -366,6 +372,9 @@ defmodule TikiWeb.OrderLive.Attendees do
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign_response_form(socket, changeset)}
+
+      {:error, :anonymized} ->
+        {:noreply, push_navigate(socket, to: socket.assigns.order_path)}
     end
   end
 

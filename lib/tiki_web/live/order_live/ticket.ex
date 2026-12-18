@@ -80,6 +80,16 @@ defmodule TikiWeb.OrderLive.Ticket do
                 gettext("Confirm attendee details")}
             </p>
           </div>
+          <p
+            :if={@anonymized}
+            id="ticket-answers-anonymized"
+            class="flex items-center gap-2 py-4 text-sm text-muted-foreground"
+          >
+            <.icon name="hero-shield-check" class="size-4 shrink-0" />
+            {gettext("Answers anonymised on %{date}.",
+              date: date_to_string(@ticket.order.event.form_answers_anonymized_at)
+            )}
+          </p>
         <% end %>
       </div>
 

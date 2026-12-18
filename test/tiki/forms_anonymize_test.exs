@@ -96,7 +96,16 @@ defmodule Tiki.FormsAnonymizeTest do
       %{event: event} = answered_event()
 
       assert {:ok, 2} = Forms.anonymize_responses(event)
-      assert {:ok, 0} = Forms.anonymize_responses(event)
+      assert {:error, :already_anonymized} = Forms.anonymize_responses(event)
+    end
+
+    test "no response can be saved afterwards" do
+      %{event: event, order: order} = answered_event()
+      {:ok, _} = Forms.anonymize_responses(event)
+
+      for ticket <- order.tickets do
+        assert {:error, :anonymized} = Forms.save_response(ticket, %{})
+      end
     end
 
     test "the summary still counts the kept answers" do
@@ -131,7 +140,7 @@ defmodule Tiki.FormsAnonymizeTest do
   end
 
   describe "events_to_anonymize/0 and the worker" do
-    test "finds ended events with responses that aren't anonymised yet" do
+    test "finds ended events that aren't anonymised yet" do
       %{event: event} = answered_event()
       %{event: other} = answered_event()
 
@@ -143,19 +152,6 @@ defmodule Tiki.FormsAnonymizeTest do
 
       {:ok, _} = Forms.anonymize_responses(event)
       assert Forms.events_to_anonymize() == []
-    end
-
-    test "finds ended events without responses that aren't marked yet" do
-      event =
-        Tiki.EventsFixtures.event_fixture()
-        |> Ecto.Changeset.change(start_time: ~U[2024-01-01 18:00:00Z], end_time: nil)
-        |> Repo.update!()
-
-      assert event.id in Enum.map(Forms.events_to_anonymize(), & &1.id)
-
-      assert {:ok, 0} = Forms.anonymize_responses(event)
-      assert Forms.anonymized?(Tiki.Events.get_event!(event.id))
-      refute event.id in Enum.map(Forms.events_to_anonymize(), & &1.id)
     end
 
     test "the worker anonymises every event that is due" do
