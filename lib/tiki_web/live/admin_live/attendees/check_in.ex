@@ -128,7 +128,7 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
               for={%{}}
               id="check-in-search"
               phx-change="filter"
-              class="flex flex-row flex-wrap items-center gap-2 sm:col-span-6"
+              class="relative flex flex-row flex-wrap items-center gap-2 sm:col-span-6"
             >
               <.ticket_type_picker
                 id="ticket-types"
