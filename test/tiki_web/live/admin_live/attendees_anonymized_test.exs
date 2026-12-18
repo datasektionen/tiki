@@ -26,6 +26,11 @@ defmodule TikiWeb.AdminLive.AttendeesAnonymizedTest do
     |> Tiki.Repo.update!()
   end
 
+  defp anonymize(event) do
+    {:ok, _} = Tiki.Forms.anonymize_responses(event)
+    Tiki.Events.get_event!(event.id)
+  end
+
   test "a ticket without details is flagged until the answers are anonymised", %{
     conn: conn,
     event: event,
@@ -38,7 +43,13 @@ defmodule TikiWeb.AdminLive.AttendeesAnonymizedTest do
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees")
     assert has_element?(view, "#missing-details-#{ticket.id}")
 
+    # past the date, but not anonymised yet
     event = end_event(event)
+
+    {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees/#{ticket.id}")
+    assert has_element?(view, "#missing-details-warning")
+
+    event = anonymize(event)
 
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees/#{ticket.id}")
     assert has_element?(view, "#answers-anonymized")
@@ -56,7 +67,7 @@ defmodule TikiWeb.AdminLive.AttendeesAnonymizedTest do
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees")
     refute has_element?(view, "#answers-anonymized-note")
 
-    event = end_event(event)
+    event = event |> end_event() |> anonymize()
 
     # an old link with an answer filter still lists the attendees
     {:ok, view, _html} = live(conn, ~p"/admin/events/#{event}/attendees?answer[1][]=vegan")

@@ -1156,13 +1156,5 @@ defmodule Tiki.FormsTest do
 
       assert Tiki.Forms.anonymization_date(event) == ~D[2027-02-01]
     end
-
-    test "anonymized?/1 is true from the anonymization date" do
-      ended = %Event{start_time: at("2026-01-01T18:00:00Z"), end_time: nil}
-      upcoming = %Event{start_time: DateTime.add(DateTime.utc_now(), 1, :day), end_time: nil}
-
-      assert Tiki.Forms.anonymized?(ended)
-      refute Tiki.Forms.anonymized?(upcoming)
-    end
   end
 end

@@ -242,7 +242,7 @@ defmodule TikiWeb.AdminLive.Attendees.CheckIn do
                     <.icon name="hero-shield-check" class="text-muted-foreground" />
                     <dt id="answers-anonymized" class="text-sm text-muted-foreground">
                       {gettext("Answers anonymised on %{date}.",
-                        date: time_to_string(Tiki.Forms.anonymization_date(@event))
+                        date: date_to_string(@event.form_answers_anonymized_at)
                       )}
                     </dt>
                   <% else %>

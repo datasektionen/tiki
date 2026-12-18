@@ -44,27 +44,28 @@ defmodule Tiki.Forms do
   end
 
   @doc """
-  Whether the event is past its `anonymization_date/1`. Its responses are then
-  no longer linked to tickets, so pages stop asking attendees to fill them in.
+  Whether the event's answers have been anonymised (by `anonymize_responses/1`).
+  They are then no longer linked to tickets, so pages stop asking attendees to
+  fill them in.
   """
-  def anonymized?(%Event{} = event) do
-    Date.compare(Date.utc_today(), anonymization_date(event)) != :lt
-  end
+  def anonymized?(%Event{form_answers_anonymized_at: at}), do: not is_nil(at)
 
   @doc """
-  The events with responses that are due to be anonymised.
+  The events past their `anonymization_date/1` that aren't anonymised yet, or have
+  responses that aren't: answers filled in after an earlier run.
   """
   def events_to_anonymize do
-    # A day of slack: the query compares times, anonymized?/1 compares dates.
+    # A day of slack: the query compares times, anonymization_date/1 dates.
     from(e in Event,
-      join: f in assoc(e, :forms),
-      join: r in assoc(f, :responses),
-      where: is_nil(r.anonymized_at),
+      left_join: f in assoc(e, :forms),
+      left_join: r in assoc(f, :responses),
+      on: is_nil(r.anonymized_at),
+      where: is_nil(e.form_answers_anonymized_at) or not is_nil(r.id),
       where: coalesce(e.end_time, e.start_time) < ago(^(@retention_days - 1), "day"),
       distinct: true
     )
     |> Repo.all()
-    |> Enum.filter(&anonymized?/1)
+    |> Enum.filter(&(Date.compare(Date.utc_today(), anonymization_date(&1)) != :lt))
   end
 
   @doc """
@@ -78,6 +79,7 @@ defmodule Tiki.Forms do
   and timestamps, so they can't be matched to tickets by order or time.
 
   Orders, tickets and payments are not touched: they are kept for bookkeeping.
+  The event's `form_answers_anonymized_at` is set to now.
   """
   def anonymize_responses(%Event{id: event_id}) do
     Repo.transaction(fn ->
@@ -99,6 +101,10 @@ defmodule Tiki.Forms do
           anonymized_at: now
         })
       end
+
+      Repo.update_all(from(e in Event, where: e.id == ^event_id),
+        set: [form_answers_anonymized_at: now]
+      )
 
       length(responses)
     end)
