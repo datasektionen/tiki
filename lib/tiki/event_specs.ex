@@ -187,7 +187,8 @@ defmodule Tiki.EventSpecs do
     if key in taken, do: unique_key(base, taken, n + 1), else: key
   end
 
-  defp slugify(name, fallback) do
+  @doc "A name as a file name part (`Fest på KTH!` -> `fest-pa-kth`), `fallback` if nothing is left."
+  def slugify(name, fallback) do
     slug =
       (name || "")
       |> String.normalize(:nfd)

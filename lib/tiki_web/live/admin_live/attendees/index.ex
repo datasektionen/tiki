@@ -3,18 +3,18 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
   alias Tiki.Events
   alias Tiki.Forms
+  alias TikiWeb.AdminLive.Attendees.Columns
   alias Tiki.Orders
   alias Tiki.Localizer
   alias Tiki.Tickets
 
   import TikiWeb.Component.Badge
+  import TikiWeb.Component.Copy
   import TikiWeb.Component.DataTable
   import TikiWeb.Component.Sheet
   import TikiWeb.Component.TicketTypePicker
 
   @page_size 50
-  # shown without a `cols` param; the name is always shown
-  @default_columns ~w(email ticket_type purchased checked_in)
 
   def render(assigns) do
     # shown with types picked, or added from the filter menu to pick them
@@ -96,7 +96,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
               id="columns"
               columns={@columns}
               visible={@visible}
-              default={default_columns()}
+              default={Columns.default()}
               path={list_path(@event)}
               params={@params}
             />
@@ -145,22 +145,47 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
         </div>
       </.form>
 
-      <div class="flex items-center justify-between gap-2 text-xs">
+      <div class="@container relative flex items-center justify-between gap-2 text-xs">
         <p id="attendee-count" data-count={@page.total_count} class="text-muted-foreground">
           {ngettext("1 ticket", "%{formatted} tickets", @page.total_count,
             formatted: format_number(@page.total_count)
           )}
         </p>
-        <button
-          :if={@new_tickets > 0}
-          type="button"
-          id="show-new-tickets"
-          phx-click="show_new"
-          class="inline-flex items-center gap-1 font-medium text-foreground hover:underline"
-        >
-          <.icon name="hero-arrow-path-mini" class="size-3.5" />
-          {ngettext("Show 1 new ticket", "Show %{count} new tickets", @new_tickets)}
-        </button>
+        <div class="flex items-center gap-3">
+          <button
+            :if={@new_tickets > 0}
+            type="button"
+            id="show-new-tickets"
+            phx-click="show_new"
+            class="inline-flex items-center gap-1 font-medium text-foreground hover:underline"
+          >
+            <.icon name="hero-arrow-path-mini" class="size-3.5" />
+            {ngettext("Show 1 new ticket", "Show %{count} new tickets", @new_tickets)}
+          </button>
+          <.dropdown id="export" align="right" panel_class="sm:w-48" trigger_class="h-7 px-2 text-xs">
+            <:trigger>
+              <.icon name="hero-arrow-down-tray-mini" class="mr-1 size-3.5" />
+              {gettext("Export")}
+            </:trigger>
+            <.copy_button
+              id="copy-attendees"
+              event="copy_rows"
+              class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-accent"
+            >
+              <.icon name="hero-clipboard-document" class="size-4 text-muted-foreground" />
+              <.copy_label>{gettext("Copy table")}</.copy_label>
+            </.copy_button>
+            <.link
+              id="download-attendees"
+              download
+              href={~p"/admin/events/#{@event}/attendees/export?#{Map.delete(@params, "page")}"}
+              class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 hover:bg-accent"
+            >
+              <.icon name="hero-arrow-down-tray-mini" class="size-4 text-muted-foreground" />
+              {gettext("Download CSV")}
+            </.link>
+          </.dropdown>
+        </div>
       </div>
 
       <.data_table
@@ -221,7 +246,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
        |> assign(event: event, params: nil, adding: MapSet.new())
        |> assign(anonymized: Tiki.Forms.anonymized?(event))
        |> assign(batch_tree: Tickets.list_batch_tree(event.id))
-       |> assign_questions(event_questions(socket.assigns.current_scope, event))
+       |> assign_questions(Columns.questions(socket.assigns.current_scope, event))
        |> assign(:page_title, gettext("Attendees"))
        |> assign_breadcrumbs([
          {"Dashboard", ~p"/admin"},
@@ -258,7 +283,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
     assign(socket,
       params: params,
       ticket_types: Orders.ticket_type_ids(params["ticket_type"]),
-      visible: visible_columns(socket.assigns.columns, params["cols"], @default_columns)
+      visible: Columns.visible(socket.assigns.columns, params)
     )
   end
 
@@ -300,13 +325,19 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
   def handle_event("show_new", _params, socket), do: {:noreply, load_attendees(socket)}
 
+  # the rows of every page, with the visible columns, for the copy button
+  def handle_event("copy_rows", _params, socket) do
+    %{current_scope: scope, event: event, params: params, visible: visible} = socket.assigns
+    tickets = Orders.list_all_attendees(scope, event, params)
+
+    {:reply, %{text: visible |> Columns.rows(tickets) |> Columns.to_tsv()}, socket}
+  end
+
   # a new search or filter starts on the first page
   defp patch_list(socket, params) do
     params = params |> list_url_params() |> Map.delete("page")
     push_patch(socket, to: list_path(socket.assigns.event, params))
   end
-
-  defp default_columns, do: @default_columns
 
   defp list_path(event, params \\ %{}), do: ~p"/admin/events/#{event}/attendees?#{params}"
 
@@ -339,15 +370,10 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
 
   ## Answers
 
-  # None once the answers are anonymised: they aren't linked to tickets any more.
-  defp event_questions(scope, event) do
-    if Forms.anonymized?(event), do: [], else: Forms.list_event_questions(scope, event)
-  end
-
   # The questions of the event's forms, as columns, and the ones to filter by.
   defp assign_questions(socket, questions) do
     assign(socket,
-      columns: columns(questions),
+      columns: Columns.all(questions),
       answer_questions:
         Enum.filter(questions, &(&1.type in [:select, :multi_select, :text, :text_area])),
       answer_counts: %{}
@@ -374,34 +400,6 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
           do: {question.id, Orders.count_answers(scope, event, question, params)}
 
     assign(socket, answer_counts: counts)
-  end
-
-  ## Columns
-
-  defp columns(questions) do
-    sortable = Orders.attendee_sorts()
-
-    [
-      {"name", gettext("Name"), "minmax(14rem, 1.5fr)"},
-      {"email", gettext("Email"), "minmax(14rem, 1.5fr)"},
-      {"ticket_type", gettext("Ticket type"), "minmax(9rem, 1fr)"},
-      {"purchased", gettext("Purchased"), "8rem"},
-      {"checked_in", gettext("Checked in"), "8rem"}
-    ]
-    |> Enum.map(fn {key, label, width} ->
-      %{key: key, label: label, width: width, sortable: key in sortable}
-    end)
-    |> Enum.concat(
-      Enum.map(questions, fn question ->
-        %{
-          key: "q#{question.id}",
-          label: question.name,
-          width: "minmax(10rem, 1fr)",
-          sortable: true,
-          question: question
-        }
-      end)
-    )
   end
 
   ## Cells
@@ -437,7 +435,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
   defp cell(%{column: %{key: "purchased"}} = assigns) do
     ~H"""
     <time class="whitespace-nowrap text-muted-foreground" datetime={@ticket.order.inserted_at}>
-      {Calendar.strftime(@ticket.order.inserted_at, "%b %d %H:%M")}
+      {Calendar.strftime(Columns.local_time(@ticket.order.inserted_at), "%b %d %H:%M")}
     </time>
     """
   end
@@ -446,7 +444,7 @@ defmodule TikiWeb.AdminLive.Attendees.Index do
     ~H"""
     <span :if={@ticket.checked_in_at} class="inline-flex items-center gap-1 text-success">
       <.icon name="hero-check-circle-mini" class="size-4" />
-      {Calendar.strftime(@ticket.checked_in_at, "%H:%M")}
+      {Calendar.strftime(Columns.local_time(@ticket.checked_in_at), "%H:%M")}
     </span>
     <span :if={!@ticket.checked_in_at} class="text-muted-foreground">–</span>
     """

@@ -3,6 +3,8 @@ defmodule TikiWeb.EventController do
 
   require Logger
 
+  alias TikiWeb.AdminLive.Attendees.Columns
+
   def spec_schema(conn, _params) do
     json(conn, Tiki.EventSpecs.JsonSchema.schema())
   end
@@ -21,6 +23,29 @@ defmodule TikiWeb.EventController do
 
       {:error, :unauthorized} ->
         conn |> put_status(403) |> text("Unauthorized")
+    end
+  end
+
+  # The attendee table as CSV: the rows of every page, with the columns shown,
+  # for the same params as the attendee page.
+  def export_attendees(conn, %{"event_id" => event_id} = params) do
+    scope = conn.assigns.current_scope
+    event = Tiki.Events.get_event!(event_id) |> Tiki.Localizer.localize()
+
+    with :ok <- Tiki.Policy.authorize(:event_view, scope.user, event) do
+      columns = Columns.questions(scope, event) |> Columns.all() |> Columns.visible(params)
+      # as the attendee page reads them; anonymised answers aren't linked to tickets
+      drop = if Tiki.Forms.anonymized?(event), do: ["answer"], else: []
+      params = params |> Map.drop(["event_id" | drop]) |> TikiWeb.LiveHelpers.list_url_params()
+      tickets = Tiki.Orders.list_all_attendees(scope, event, params)
+      filename = "#{Tiki.EventSpecs.slugify(event.name, "event")}-attendees.csv"
+
+      conn
+      |> put_resp_content_type("text/csv")
+      |> put_resp_header("content-disposition", ~s(attachment; filename="#{filename}"))
+      |> send_resp(200, columns |> Columns.rows(tickets) |> Columns.to_csv())
+    else
+      {:error, :unauthorized} -> conn |> put_status(403) |> text("Unauthorized")
     end
   end
 

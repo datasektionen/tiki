@@ -421,11 +421,26 @@ defmodule Tiki.Orders do
       %Tiki.Repo.Page{entries: [%Ticket{name: "Adrian Salamon"}], total_count: 1}
   """
   def list_attendees(%Scope{} = scope, %Event{} = event, params \\ %{}, opts \\ []) do
+    scope
+    |> attendees_query(event, params)
+    |> Repo.paginate(page: params["page"], page_size: opts[:page_size])
+  end
+
+  @doc """
+  All the attendees matching `params`, as `list_attendees/4` lists them but
+  without pages (`page` is ignored). For exports.
+  """
+  def list_all_attendees(%Scope{} = scope, %Event{} = event, params \\ %{}) do
+    scope
+    |> attendees_query(event, params)
+    |> Repo.all()
+  end
+
+  defp attendees_query(scope, event, params) do
     tickets_query()
     |> scope_attendees(scope, event)
     |> filter_attendees(params)
     |> order_attendees(params)
-    |> Repo.paginate(page: params["page"], page_size: opts[:page_size])
   end
 
   defp scope_attendees(query, scope, event) do
