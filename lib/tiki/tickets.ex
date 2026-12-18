@@ -61,6 +61,7 @@ defmodule Tiki.Tickets do
   def create_ticket_batch(%Scope{event: %Event{} = event}, attrs \\ %{}) do
     %TicketBatch{event_id: event.id}
     |> TicketBatch.changeset(attrs)
+    |> validate_parent_batch_in_event()
     |> Repo.insert()
   end
 
@@ -79,7 +80,10 @@ defmodule Tiki.Tickets do
   def update_ticket_batch(%Scope{event: event}, %TicketBatch{} = ticket_batch, attrs)
       when event.id == ticket_batch.event_id do
     Repo.transact(fn ->
-      changeset = TicketBatch.changeset(ticket_batch, attrs)
+      changeset =
+        ticket_batch
+        |> TicketBatch.changeset(attrs)
+        |> validate_parent_batch_in_event()
 
       with {:ok, batch} <- Repo.update(changeset),
            {:ok, _} <- check_no_cycle(batch, changeset) do
@@ -90,6 +94,18 @@ defmodule Tiki.Tickets do
 
         {:ok, batch}
       end
+    end)
+  end
+
+  defp validate_parent_batch_in_event(changeset) do
+    event_id = Ecto.Changeset.get_field(changeset, :event_id)
+
+    Ecto.Changeset.validate_change(changeset, :parent_batch_id, fn :parent_batch_id, parent_id ->
+      if Repo.exists?(
+           from tb in TicketBatch, where: tb.id == ^parent_id and tb.event_id == ^event_id
+         ),
+         do: [],
+         else: [parent_batch_id: "does not belong to this event"]
     end)
   end
 
@@ -271,19 +287,22 @@ defmodule Tiki.Tickets do
     end
   end
 
+  # The ticket type's batch and form must both belong to the given event.
   defp validate_ticket_type_belongs_to_event(changeset, event_id) do
-    Ecto.Changeset.validate_change(changeset, :ticket_batch_id, fn :ticket_batch_id,
-                                                                   ticket_batch_id ->
-      # Query to check if the ticket_batch belongs to the given event
-      query =
-        from tb in Tiki.Tickets.TicketBatch,
-          where: tb.id == ^ticket_batch_id and tb.event_id == ^event_id,
-          select: count(tb.id)
-
-      case Tiki.Repo.one(query) do
-        1 -> []
-        _ -> [ticket_batch_id: "does not belong to this event"]
-      end
+    changeset
+    |> Ecto.Changeset.validate_change(:ticket_batch_id, fn :ticket_batch_id, batch_id ->
+      if Repo.exists?(
+           from tb in TicketBatch, where: tb.id == ^batch_id and tb.event_id == ^event_id
+         ),
+         do: [],
+         else: [ticket_batch_id: "does not belong to this event"]
+    end)
+    |> Ecto.Changeset.validate_change(:form_id, fn :form_id, form_id ->
+      if Repo.exists?(
+           from f in Tiki.Forms.Form, where: f.id == ^form_id and f.event_id == ^event_id
+         ),
+         do: [],
+         else: [form_id: "does not belong to this event"]
     end)
   end
 

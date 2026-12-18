@@ -29,9 +29,9 @@ defmodule Tiki.TicketsFixtures do
   """
   def ticket_type_fixture(attrs \\ %{}) do
     batch_id = Map.get(attrs, :ticket_batch_id, ticket_batch_fixture().id)
-    form = Tiki.FormsFixtures.form_fixture()
-
     batch = Tiki.Tickets.get_ticket_batch!(batch_id)
+    # the form must belong to the batch's event: its default form
+    form_id = Tiki.Events.get_event!(batch.event_id).default_form_id
 
     user = Map.get(attrs, :user, Tiki.AccountsFixtures.admin_user_fixture())
     scope = Tiki.Accounts.Scope.for(event: batch.event_id, user: user.id)
@@ -46,7 +46,7 @@ defmodule Tiki.TicketsFixtures do
         price: 42,
         purchasable: true,
         ticket_batch_id: batch_id,
-        form_id: form.id,
+        form_id: form_id,
         purchase_limit: nil
       })
       |> then(&Tiki.Tickets.create_ticket_type(scope, &1))
