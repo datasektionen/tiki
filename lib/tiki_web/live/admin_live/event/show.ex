@@ -149,10 +149,10 @@ defmodule TikiWeb.AdminLive.Event.Show do
               <.link
                 id="export-event-spec"
                 href={~p"/admin/events/#{@event}/spec/export"}
-                target="_blank"
+                download
               >
                 <.menu_item>
-                  <.icon name="hero-arrow-up-tray" class="mr-2 size-4" />
+                  <.icon name="hero-arrow-down-tray" class="mr-2 size-4" />
                   {gettext("Export spec")}
                 </.menu_item>
               </.link>
