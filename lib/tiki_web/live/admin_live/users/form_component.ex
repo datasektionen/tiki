@@ -9,12 +9,15 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
     ~H"""
     <div>
       <.header>
-        {title(@action)}
+        {title(@action, @can_manage?)}
         <:subtitle>
-          <%= if @action == :edit do %>
-            {gettext("Edit user details for %{email}", email: @user.email)}
-          <% else %>
-            {gettext("Create a new user account")}
+          <%= cond do %>
+            <% @action == :edit and not @can_manage? -> %>
+              {@user.email}
+            <% @action == :edit -> %>
+              {gettext("Edit user details for %{email}", email: @user.email)}
+            <% true -> %>
+              {gettext("Create a new user account")}
           <% end %>
         </:subtitle>
       </.header>
@@ -170,14 +173,6 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
     end
   end
 
-  def handle_event("assume_user", %{"user_id" => user_id}, socket) do
-    params = %{
-      "user_id" => user_id
-    }
-
-    {:noreply, push_navigate(socket, to: ~p"/users/hijack?#{params}")}
-  end
-
   defp save_user(socket, :new, user_params) do
     case Accounts.register_user(user_params) do
       {:ok, user} ->
@@ -257,6 +252,7 @@ defmodule TikiWeb.AdminLive.Users.FormComponent do
     %{changeset | data: user}
   end
 
-  defp title(:new), do: gettext("New User")
-  defp title(:edit), do: gettext("Edit User")
+  defp title(:new, _can_manage?), do: gettext("New User")
+  defp title(:edit, true), do: gettext("Edit User")
+  defp title(:edit, false), do: gettext("User")
 end
