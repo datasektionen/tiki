@@ -16,7 +16,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
       <:subtitle>
         {gettext("Manage user accounts.")}
       </:subtitle>
-      <:actions :if={Tiki.Policy.authorize?(:user_manage, @current_user)}>
+      <:actions :if={@can_manage?}>
         <.link patch={~p"/admin/users/new?#{@params}"}>
           <.button>{gettext("New User")}</.button>
         </.link>
@@ -66,7 +66,7 @@ defmodule TikiWeb.AdminLive.Users.Index do
 
         <:action :let={{_id, user}}>
           <.link patch={~p"/admin/users/#{user.id}/edit?#{@params}"}>
-            {gettext("Edit")}
+            {if @can_manage?, do: gettext("Edit"), else: gettext("View")}
           </.link>
         </:action>
         <:empty>{gettext("No users")}</:empty>
@@ -105,7 +105,12 @@ defmodule TikiWeb.AdminLive.Users.Index do
   @impl Phoenix.LiveView
   def mount(_params, _session, socket) do
     with :ok <- Tiki.Policy.authorize(:tiki_view_all, socket.assigns.current_user) do
-      {:ok, socket}
+      {:ok,
+       assign(
+         socket,
+         :can_manage?,
+         Tiki.Policy.authorize?(:user_manage, socket.assigns.current_user)
+       )}
     else
       {:error, :unauthorized} ->
         {:ok,
@@ -142,7 +147,10 @@ defmodule TikiWeb.AdminLive.Users.Index do
   def apply_action(socket, :edit, %{"id" => id} = params) do
     socket
     |> load_users(Map.delete(params, "id"))
-    |> assign(:page_title, gettext("Edit User"))
+    |> assign(
+      :page_title,
+      if(socket.assigns.can_manage?, do: gettext("Edit User"), else: gettext("User"))
+    )
     |> assign(:user, Accounts.get_user!(id))
   end
 

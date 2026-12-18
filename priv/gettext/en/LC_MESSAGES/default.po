@@ -295,7 +295,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:32
 #: lib/tiki_web/live/admin_live/ticket/batch_form.ex:44
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:161
-#: lib/tiki_web/live/admin_live/users/form_component.ex:87
+#: lib/tiki_web/live/admin_live/users/form_component.ex:90
 #: lib/tiki_web/live/order_live/attendees.ex:151
 #, elixir-autogen, elixir-format
 msgid "Saving..."
@@ -334,7 +334,7 @@ msgstr ""
 
 #: lib/tiki_web/components/sidebar.ex:217
 #: lib/tiki_web/live/admin_live/dashboard/team.ex:41
-#: lib/tiki_web/live/admin_live/users/form_component.ex:53
+#: lib/tiki_web/live/admin_live/users/form_component.ex:56
 #, elixir-autogen, elixir-format
 msgid "Teams"
 msgstr ""
@@ -452,7 +452,7 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/orders/show.ex:16
 #: lib/tiki_web/live/admin_live/team/members.ex:57
 #: lib/tiki_web/live/admin_live/team/show.ex:19
-#: lib/tiki_web/live/admin_live/users/form_component.ex:29
+#: lib/tiki_web/live/admin_live/users/form_component.ex:32
 #: lib/tiki_web/live/admin_live/users/index.ex:48
 #: lib/tiki_web/live/order_live/attendees.ex:276
 #: lib/tiki_web/live/order_live/ticket.ex:116
@@ -517,6 +517,8 @@ msgid "New Membership"
 msgstr ""
 
 #: lib/tiki_web/live/admin_live/team/membership_form.ex:23
+#: lib/tiki_web/live/admin_live/users/form_component.ex:257
+#: lib/tiki_web/live/admin_live/users/index.ex:152
 #, elixir-autogen, elixir-format
 msgid "User"
 msgstr ""
@@ -1312,8 +1314,8 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:216
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:250
 #: lib/tiki_web/live/admin_live/ticket/ticket_type_form.ex:266
-#: lib/tiki_web/live/admin_live/users/form_component.ex:231
-#: lib/tiki_web/live/admin_live/users/index.ex:113
+#: lib/tiki_web/live/admin_live/users/form_component.ex:226
+#: lib/tiki_web/live/admin_live/users/index.ex:118
 #: lib/tiki_web/user_auth.ex:286
 #, elixir-autogen, elixir-format
 msgid "You are not authorized to do that."
@@ -1563,7 +1565,7 @@ msgstr ""
 msgid "Confirm my account"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:104
+#: lib/tiki_web/live/admin_live/users/form_component.ex:107
 #: lib/tiki_web/live/user_live/confirmation.ex:29
 #, elixir-autogen, elixir-format
 msgid "Confirming..."
@@ -2226,7 +2228,7 @@ msgstr ""
 msgid "Use this form to manage ticket releases"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:94
+#: lib/tiki_web/live/admin_live/users/form_component.ex:97
 #, elixir-autogen, elixir-format
 msgid "Admin Tools"
 msgstr ""
@@ -2236,12 +2238,12 @@ msgstr ""
 msgid "All users"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:81
+#: lib/tiki_web/live/admin_live/users/form_component.ex:84
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to delete this user? This action cannot be undone."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:105
+#: lib/tiki_web/live/admin_live/users/form_component.ex:108
 #, elixir-autogen, elixir-format
 msgid "Assume User Identity"
 msgstr ""
@@ -2251,12 +2253,12 @@ msgstr ""
 msgid "Confirmed"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:46
+#: lib/tiki_web/live/admin_live/users/form_component.ex:49
 #, elixir-autogen, elixir-format
 msgid "Confirmed At"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:17
+#: lib/tiki_web/live/admin_live/users/form_component.ex:20
 #, elixir-autogen, elixir-format
 msgid "Create a new user account"
 msgstr ""
@@ -2266,49 +2268,49 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:84
+#: lib/tiki_web/live/admin_live/users/form_component.ex:87
 #, elixir-autogen, elixir-format
 msgid "Delete User"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:261
-#: lib/tiki_web/live/admin_live/users/index.ex:145
+#: lib/tiki_web/live/admin_live/users/form_component.ex:256
+#: lib/tiki_web/live/admin_live/users/index.ex:152
 #, elixir-autogen, elixir-format
 msgid "Edit User"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:15
+#: lib/tiki_web/live/admin_live/users/form_component.ex:18
 #, elixir-autogen, elixir-format
 msgid "Edit user details for %{email}"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:165
+#: lib/tiki_web/live/admin_live/users/form_component.ex:168
 #, elixir-autogen, elixir-format
 msgid "Error deleting user"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:30
+#: lib/tiki_web/live/admin_live/users/form_component.ex:33
 #, elixir-autogen, elixir-format
 msgid "First Name"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:32
+#: lib/tiki_web/live/admin_live/users/form_component.ex:35
 #: lib/tiki_web/live/admin_live/users/index.ex:54
 #, elixir-autogen, elixir-format
 msgid "KTH ID"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:31
+#: lib/tiki_web/live/admin_live/users/form_component.ex:34
 #, elixir-autogen, elixir-format
 msgid "Last Name"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:47
+#: lib/tiki_web/live/admin_live/users/form_component.ex:50
 #, elixir-autogen, elixir-format
 msgid "Leave empty for unconfirmed accounts"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:37
+#: lib/tiki_web/live/admin_live/users/form_component.ex:40
 #, elixir-autogen, elixir-format
 msgid "Locale"
 msgstr ""
@@ -2318,9 +2320,9 @@ msgstr ""
 msgid "Manage user accounts."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:260
+#: lib/tiki_web/live/admin_live/users/form_component.ex:255
 #: lib/tiki_web/live/admin_live/users/index.ex:21
-#: lib/tiki_web/live/admin_live/users/index.ex:138
+#: lib/tiki_web/live/admin_live/users/index.ex:143
 #, elixir-autogen, elixir-format
 msgid "New User"
 msgstr ""
@@ -2330,12 +2332,12 @@ msgstr ""
 msgid "New user"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:64
+#: lib/tiki_web/live/admin_live/users/form_component.ex:67
 #, elixir-autogen, elixir-format
 msgid "No team memberships"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:88
+#: lib/tiki_web/live/admin_live/users/form_component.ex:91
 #, elixir-autogen, elixir-format
 msgid "Save User"
 msgstr ""
@@ -2345,12 +2347,12 @@ msgstr ""
 msgid "Search by email, name..."
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:67
+#: lib/tiki_web/live/admin_live/users/form_component.ex:70
 #, elixir-autogen, elixir-format
 msgid "Team memberships must be managed from the Teams section"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:108
+#: lib/tiki_web/live/admin_live/users/form_component.ex:111
 #, elixir-autogen, elixir-format
 msgid "This will log you in as this user for debugging purposes."
 msgstr ""
@@ -2360,29 +2362,29 @@ msgstr ""
 msgid "Unconfirmed"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:201
+#: lib/tiki_web/live/admin_live/users/form_component.ex:196
 #, elixir-autogen, elixir-format
 msgid "User created successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:159
+#: lib/tiki_web/live/admin_live/users/form_component.ex:162
 #, elixir-autogen, elixir-format
 msgid "User deleted successfully"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:218
+#: lib/tiki_web/live/admin_live/users/form_component.ex:213
 #, elixir-autogen, elixir-format
 msgid "User updated successfully"
 msgstr ""
 
 #: lib/tiki_web/components/sidebar.ex:230
 #: lib/tiki_web/live/admin_live/users/index.ex:15
-#: lib/tiki_web/live/admin_live/users/index.ex:131
+#: lib/tiki_web/live/admin_live/users/index.ex:136
 #, elixir-autogen, elixir-format
 msgid "Users"
 msgstr ""
 
-#: lib/tiki_web/live/admin_live/users/form_component.ex:33
+#: lib/tiki_web/live/admin_live/users/form_component.ex:36
 #, elixir-autogen, elixir-format
 msgid "Year Tag"
 msgstr ""
@@ -3872,4 +3874,9 @@ msgstr ""
 #: lib/tiki_web/live/admin_live/event/show.ex:146
 #, elixir-autogen, elixir-format
 msgid "Copy spec"
+msgstr ""
+
+#: lib/tiki_web/live/admin_live/users/index.ex:69
+#, elixir-autogen, elixir-format
+msgid "View"
 msgstr ""
