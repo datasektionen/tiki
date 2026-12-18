@@ -4,6 +4,12 @@ defmodule Tiki.TicketsTest do
   alias Tiki.Tickets
   alias Tiki.Accounts.Scope
 
+  # A Hive admin, who may manage every event.
+  defp admin_scope(nil), do: Scope.for(user: Tiki.AccountsFixtures.admin_user_fixture().id)
+
+  defp admin_scope(event_id),
+    do: Scope.for(event: event_id, user: Tiki.AccountsFixtures.admin_user_fixture().id)
+
   describe "ticket_batch" do
     alias Tiki.Tickets.TicketBatch
 
@@ -26,7 +32,7 @@ defmodule Tiki.TicketsTest do
       valid_attrs = %{max_size: 42, name: "some name"}
 
       assert {:ok, %TicketBatch{} = ticket_batch} =
-               Tickets.create_ticket_batch(%Scope{event: event}, valid_attrs)
+               Tickets.create_ticket_batch(admin_scope(event.id), valid_attrs)
 
       assert ticket_batch.max_size == 42
       assert ticket_batch.name == "some name"
@@ -34,7 +40,7 @@ defmodule Tiki.TicketsTest do
 
     test "create_ticket_batch/1 with invalid data returns error changeset" do
       event = Tiki.EventsFixtures.event_fixture()
-      scope = %Scope{event: event}
+      scope = admin_scope(event.id)
 
       assert {:error, %Ecto.Changeset{}} =
                Tickets.create_ticket_batch(scope, @invalid_attrs)
@@ -43,7 +49,7 @@ defmodule Tiki.TicketsTest do
     test "update_ticket_batch/2 with valid data updates the ticket_batch" do
       ticket_batch = ticket_batch_fixture()
       update_attrs = %{max_size: 43, name: "some updated name"}
-      scope = Scope.for(event: ticket_batch.event_id)
+      scope = admin_scope(ticket_batch.event_id)
 
       assert {:ok, %TicketBatch{} = ticket_batch} =
                Tickets.update_ticket_batch(scope, ticket_batch, update_attrs)
@@ -55,7 +61,7 @@ defmodule Tiki.TicketsTest do
     test "update_ticket_batch/2 with invalid data returns error changeset" do
       ticket_batch = ticket_batch_fixture()
 
-      scope = Scope.for(event: ticket_batch.event_id)
+      scope = admin_scope(ticket_batch.event_id)
 
       assert {:error, %Ecto.Changeset{}} =
                Tickets.update_ticket_batch(scope, ticket_batch, @invalid_attrs)
@@ -71,7 +77,7 @@ defmodule Tiki.TicketsTest do
     test "a parent batch must belong to the same event" do
       batch = ticket_batch_fixture()
       other = ticket_batch_fixture()
-      scope = Scope.for(event: batch.event_id)
+      scope = admin_scope(batch.event_id)
 
       assert {:error, changeset} =
                Tickets.create_ticket_batch(scope, %{
@@ -91,21 +97,21 @@ defmodule Tiki.TicketsTest do
 
     test "update_ticket_batch/2 rejects a two-batch cycle" do
       event = Tiki.EventsFixtures.event_fixture()
-      scope = %Scope{event: event}
+      scope = admin_scope(event.id)
       {:ok, batch_a} = Tickets.create_ticket_batch(scope, %{name: "A", max_size: 10})
 
       {:ok, batch_b} =
         Tickets.create_ticket_batch(scope, %{name: "B", max_size: 10, parent_batch_id: batch_a.id})
 
       assert {:error, %Ecto.Changeset{errors: [parent_batch_id: {"would create a cycle", []}]}} =
-               Tickets.update_ticket_batch(Scope.for(event: event.id), batch_a, %{
+               Tickets.update_ticket_batch(admin_scope(event.id), batch_a, %{
                  parent_batch_id: batch_b.id
                })
     end
 
     test "update_ticket_batch/2 rejects a longer cycle" do
       event = Tiki.EventsFixtures.event_fixture()
-      scope = %Scope{event: event}
+      scope = admin_scope(event.id)
       {:ok, batch_a} = Tickets.create_ticket_batch(scope, %{name: "A", max_size: 10})
 
       {:ok, batch_b} =
@@ -115,14 +121,17 @@ defmodule Tiki.TicketsTest do
         Tickets.create_ticket_batch(scope, %{name: "C", max_size: 10, parent_batch_id: batch_b.id})
 
       assert {:error, %Ecto.Changeset{errors: [parent_batch_id: {"would create a cycle", []}]}} =
-               Tickets.update_ticket_batch(Scope.for(event: event.id), batch_a, %{
+               Tickets.update_ticket_batch(admin_scope(event.id), batch_a, %{
                  parent_batch_id: batch_c.id
                })
     end
 
     test "delete_ticket_batch/1 deletes the ticket_batch" do
       ticket_batch = ticket_batch_fixture()
-      assert {:ok, %TicketBatch{}} = Tickets.delete_ticket_batch(ticket_batch)
+
+      assert {:ok, %TicketBatch{}} =
+               Tickets.delete_ticket_batch(admin_scope(ticket_batch.event_id), ticket_batch)
+
       assert_raise Ecto.NoResultsError, fn -> Tickets.get_ticket_batch!(ticket_batch.id) end
     end
 
@@ -279,7 +288,7 @@ defmodule Tiki.TicketsTest do
 
       assert {:ok, %TicketType{} = ticket_types} =
                Tickets.update_ticket_type(
-                 Scope.for(event: batch.event_id),
+                 admin_scope(batch.event_id),
                  ticket_types,
                  update_attrs
                )
@@ -297,7 +306,7 @@ defmodule Tiki.TicketsTest do
     test "update_ticket_type/2 with invalid data returns error changeset" do
       ticket_type = ticket_type_fixture() |> Repo.preload(:ticket_batch)
 
-      scope = Scope.for(event: ticket_type.ticket_batch.event_id)
+      scope = admin_scope(ticket_type.ticket_batch.event_id)
 
       assert {:error, %Ecto.Changeset{}} =
                Tickets.update_ticket_type(
@@ -309,12 +318,34 @@ defmodule Tiki.TicketsTest do
       assert ticket_type == Tickets.get_ticket_type!(ticket_type.id)
     end
 
+    test "batch and ticket type writes need event_manage on their own event" do
+      batch = ticket_batch_fixture()
+      ticket_type = ticket_type_fixture(%{ticket_batch_id: batch.id})
+      event = Tiki.Events.get_event!(batch.event_id)
+      other_manager = Tiki.FormsFixtures.manager_scope(Tiki.EventsFixtures.event_fixture())
+      scope = Scope.put_event(other_manager, event)
+
+      assert {:error, :unauthorized} =
+               Tickets.create_ticket_batch(scope, %{name: "x", max_size: 1})
+
+      assert {:error, :unauthorized} = Tickets.update_ticket_batch(scope, batch, %{name: "x"})
+
+      assert {:error, :unauthorized} =
+               Tickets.update_ticket_type(scope, ticket_type, %{name: "x"})
+
+      assert {:error, :unauthorized} = Tickets.delete_ticket_type(scope, ticket_type)
+      assert {:error, :unauthorized} = Tickets.delete_ticket_batch(scope, batch)
+
+      assert Tickets.get_ticket_batch!(batch.id).name == batch.name
+      assert Tickets.get_ticket_type!(ticket_type.id).name == ticket_type.name
+    end
+
     test "delete_ticket_type/1 deletes the ticket_types" do
       batch = ticket_batch_fixture()
       ticket_types = ticket_type_fixture(%{ticket_batch_id: batch.id})
       Tiki.Orders.subscribe(batch.event_id)
 
-      assert {:ok, %TicketType{}} = Tickets.delete_ticket_type(ticket_types)
+      assert {:ok, %TicketType{}} = Tickets.delete_ticket_type(admin_scope(nil), ticket_types)
       assert_raise Ecto.NoResultsError, fn -> Tickets.get_ticket_type!(ticket_types.id) end
       assert_received {:tickets_updated, _ticket_types}
     end

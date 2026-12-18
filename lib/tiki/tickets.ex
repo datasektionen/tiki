@@ -58,11 +58,13 @@ defmodule Tiki.Tickets do
       {:error, %Ecto.Changeset{}}
 
   """
-  def create_ticket_batch(%Scope{event: %Event{} = event}, attrs \\ %{}) do
-    %TicketBatch{event_id: event.id}
-    |> TicketBatch.changeset(attrs)
-    |> validate_parent_batch_in_event()
-    |> Repo.insert()
+  def create_ticket_batch(%Scope{event: %Event{} = event} = scope, attrs \\ %{}) do
+    with :ok <- Policy.authorize(:event_manage, scope.user, event) do
+      %TicketBatch{event_id: event.id}
+      |> TicketBatch.changeset(attrs)
+      |> validate_parent_batch_in_event()
+      |> Repo.insert()
+    end
   end
 
   @doc """
@@ -77,15 +79,15 @@ defmodule Tiki.Tickets do
       {:error, %Ecto.Changeset{}}
 
   """
-  def update_ticket_batch(%Scope{event: event}, %TicketBatch{} = ticket_batch, attrs)
-      when event.id == ticket_batch.event_id do
+  def update_ticket_batch(%Scope{} = scope, %TicketBatch{} = ticket_batch, attrs) do
     Repo.transact(fn ->
       changeset =
         ticket_batch
         |> TicketBatch.changeset(attrs)
         |> validate_parent_batch_in_event()
 
-      with {:ok, batch} <- Repo.update(changeset),
+      with :ok <- authorize_event(scope, ticket_batch.event_id),
+           {:ok, batch} <- Repo.update(changeset),
            {:ok, _} <- check_no_cycle(batch, changeset) do
         Tiki.Orders.broadcast(
           ticket_batch.event_id,
@@ -142,16 +144,26 @@ defmodule Tiki.Tickets do
 
   ## Examples
 
-      iex> delete_ticket_batch(ticket_batch)
+      iex> delete_ticket_batch(scope, ticket_batch)
       {:ok, %TicketBatch{}}
 
-      iex> delete_ticket_batch(ticket_batch)
+      iex> delete_ticket_batch(scope, ticket_batch)
       {:error, %Ecto.Changeset{}}
 
   """
-  def delete_ticket_batch(%TicketBatch{} = ticket_batch) do
-    Repo.delete(ticket_batch)
+  def delete_ticket_batch(%Scope{} = scope, %TicketBatch{} = ticket_batch) do
+    with :ok <- authorize_event(scope, ticket_batch.event_id) do
+      Repo.delete(ticket_batch)
+    end
   end
+
+  # Authorizes against the event that owns the data, never one passed in by
+  # the caller.
+  defp authorize_event(%Scope{} = scope, event_id),
+    do: Policy.authorize(:event_manage, scope.user, Repo.get!(Event, event_id))
+
+  defp ticket_type_event_id(%Tiki.Tickets.TicketType{ticket_batch_id: batch_id}),
+    do: Repo.one!(from tb in TicketBatch, where: tb.id == ^batch_id, select: tb.event_id)
 
   @doc """
   Returns an `%Ecto.Changeset{}` for tracking ticket_batch changes.
@@ -273,11 +285,14 @@ defmodule Tiki.Tickets do
       {:error, %Ecto.Changeset{}}
 
   """
-  def update_ticket_type(%Scope{event: %Event{} = event}, %TicketType{} = ticket_type, attrs) do
-    with {:ok, updated_ticket_type} <-
+  def update_ticket_type(%Scope{} = scope, %TicketType{} = ticket_type, attrs) do
+    event_id = ticket_type_event_id(ticket_type)
+
+    with :ok <- authorize_event(scope, event_id),
+         {:ok, updated_ticket_type} <-
            ticket_type
            |> TicketType.changeset(attrs)
-           |> validate_ticket_type_belongs_to_event(event.id)
+           |> validate_ticket_type_belongs_to_event(event_id)
            |> Repo.update() do
       if timing_changed?(ticket_type, updated_ticket_type) do
         EventSchedulerWorker.schedule_ticket_job(updated_ticket_type)
@@ -311,15 +326,16 @@ defmodule Tiki.Tickets do
 
   ## Examples
 
-      iex> delete_ticket_type(ticket_types)
+      iex> delete_ticket_type(scope, ticket_types)
       {:ok, %TicketType{}}
 
-      iex> delete_ticket_type(ticket_types)
+      iex> delete_ticket_type(scope, ticket_types)
       {:error, %Ecto.Changeset{}}
 
   """
-  def delete_ticket_type(%TicketType{} = ticket_type) do
-    with {:ok, deleted_ticket_type} <- Repo.delete(ticket_type) do
+  def delete_ticket_type(%Scope{} = scope, %TicketType{} = ticket_type) do
+    with :ok <- authorize_event(scope, ticket_type_event_id(ticket_type)),
+         {:ok, deleted_ticket_type} <- Repo.delete(ticket_type) do
       EventSchedulerWorker.cancel_ticket_job(ticket_type.id)
       broadcast_updated(deleted_ticket_type)
     end
