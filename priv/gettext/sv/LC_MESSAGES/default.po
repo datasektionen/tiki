@@ -3860,3 +3860,8 @@ msgstr "Ladda ner CSV"
 #, elixir-autogen, elixir-format
 msgid "Export"
 msgstr "Exportera"
+
+#: lib/tiki_web/live/admin_live/event/show.ex:146
+#, elixir-autogen, elixir-format
+msgid "Copy spec"
+msgstr "Kopiera spec"

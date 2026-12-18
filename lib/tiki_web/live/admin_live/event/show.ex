@@ -8,6 +8,7 @@ defmodule TikiWeb.AdminLive.Event.Show do
 
   import TikiWeb.Component.Badge
   import TikiWeb.Component.Card
+  import TikiWeb.Component.Copy
   import TikiWeb.Component.DropdownMenu
   import TikiWeb.Component.Menu
 
@@ -48,6 +49,17 @@ defmodule TikiWeb.AdminLive.Event.Show do
     tickets_in_order = Enum.map(order.tickets, fn ticket -> Map.put(ticket, :order, order) end)
 
     {:noreply, stream(socket, :recent_tickets, tickets_in_order, at: 0, limit: 10)}
+  end
+
+  # The spec as the download has it: from the event as stored, not localized.
+  @impl Phoenix.LiveView
+  def handle_event("copy_spec", _params, socket) do
+    event = Events.get_event!(socket.assigns.event.id)
+
+    case Tiki.EventSpecs.export(socket.assigns.current_scope, event) do
+      {:ok, spec} -> {:reply, %{text: Tiki.EventSpecs.to_json(spec)}, socket}
+      {:error, :unauthorized} -> {:reply, %{}, socket}
+    end
   end
 
   @impl Phoenix.LiveView
@@ -128,6 +140,12 @@ defmodule TikiWeb.AdminLive.Event.Show do
                   {gettext("Duplicate")}
                 </.menu_item>
               </.link>
+              <.copy_button id="copy-event-spec" event="copy_spec" class="w-full text-left">
+                <.menu_item>
+                  <.icon name="hero-clipboard-document" class="mr-2 size-4" />
+                  <.copy_label>{gettext("Copy spec")}</.copy_label>
+                </.menu_item>
+              </.copy_button>
               <.link
                 id="export-event-spec"
                 href={~p"/admin/events/#{@event}/spec/export"}
